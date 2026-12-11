@@ -14,7 +14,7 @@
  *   world's and the compendiums'.
  * - Conjoined Space (apps/party-space.ts): the conjoined space's Level, members, upgrades, tables and description.
  */
-import { partyCrawlers, playerPartyLabel, playerPartyName } from '../actors/party'
+import { currentPartyLabel, partyCrawlers, partyKeyForUser, partyNameOfKey } from '../actors/party'
 import { canLead, leaderActor, registerPartyLeader, setPartyName, setPartyTitle, titleOf } from '../actors/party-leader'
 import { conditionsOf, followerFrames, marksOf } from './frames'
 import { paperDollContext } from '../sheets/paper-doll'
@@ -212,7 +212,7 @@ class PartyScreen extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   get title() {
-    return `${game.i18n.localize('CRAWLSPACE.PartyScreen.Title')}: ${playerPartyLabel()}`
+    return `${game.i18n.localize('CRAWLSPACE.PartyScreen.Title')}: ${currentPartyLabel()}`
   }
 
   async _preparePartContext(partId: string, context: any, options: any) {
@@ -220,7 +220,7 @@ class PartyScreen extends HandlebarsApplicationMixin(ApplicationV2) {
     if (context.tabs?.[partId]) context.tab = context.tabs[partId]
     context.gm = game.user.isGM
     context.canLead = canLead()
-    if (partId === 'tabs') Object.assign(context, { tabList: Object.values(context.tabs ?? {}), partyName: playerPartyName(), partyLabel: playerPartyLabel(), fallback: game.i18n.localize('CRAWLSPACE.Frames.Title') })
+    if (partId === 'tabs') Object.assign(context, { tabList: Object.values(context.tabs ?? {}), partyName: partyNameOfKey(partyKeyForUser()), partyLabel: currentPartyLabel(), fallback: currentPartyLabel() })
     if (partId === 'overview') Object.assign(context, this.#overviewContext())
     if (partId === 'quests') Object.assign(context, await this.#questsContext())
     if (partId === 'space') context.spaces = await Promise.all(conjoinedSpacesOf(partyCrawlers()).map((space: any) => spaceOverview(space)))
@@ -270,7 +270,7 @@ class PartyScreen extends HandlebarsApplicationMixin(ApplicationV2) {
     }))
     return {
       members,
-      partyName: playerPartyLabel(),
+      partyName: currentPartyLabel(),
       partySkills: skills.filter((skill) => skill.kind === 'skill'),
       partySpells: skills.filter((skill) => skill.kind === 'spell'),
     }
@@ -411,7 +411,7 @@ class PartyScreen extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSubmit(this: PartyScreen, _event: Event, _form: HTMLFormElement, formData: any) {
     const data = foundry.utils.expandObject(formData.object)
     if (canLead()) {
-      if (typeof data.partyName === 'string' && data.partyName.trim() !== playerPartyName()) await setPartyName(data.partyName)
+      if (typeof data.partyName === 'string' && data.partyName.trim() !== partyNameOfKey(partyKeyForUser())) await setPartyName(data.partyName)
       for (const [id, title] of Object.entries<any>(data.titles ?? {})) {
         const actor = game.actors.get(id)
         const current = titleOf(actor)

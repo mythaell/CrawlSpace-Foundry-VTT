@@ -1,25 +1,80 @@
 /**
- * Parties. The players' party is the one with crawler frames; the GM adds or removes crawlers from the Actors
- * list's right-click menu and can name it. Other parties (rivals, NPC crawler groups) are only a name and the
+ * Parties. The players' party is the first; the GM adds or removes crawlers from the Actors list's right-click
+ * menu and can name it. Other parties (a second table's crawlers, rivals, NPC crawler groups) are a name and the
  * crawlers who belong to them (flags.crawlspace.partyId); the boss battle overlay groups crawlers by party.
- * The GM manages names in the Parties window (crawler frames header, or game.crawlspace.openParties()).
+ * Every party has frames, a party screen and a party chat, and each user sees one party (rules/party.ts
+ * userPartyKey): a player their own crawler's, a viewer the one they watch, the GM the one they switched to.
+ * The GM manages names and viewers in the Parties window (crawler frames header, or game.crawlspace.openParties()).
  */
 import { TokenMakerApp } from '../apps/token-maker'
 import { HeadshotMakerApp } from '../apps/headshot-maker'
-import { cleanParties, isCrawler, partyFlag, partyNameOf, pickParty, type OtherParty } from '../rules/party'
+import { cleanParties, isCrawler, isPartyKey, partyFlag, partyKeyOf, partyNameOf, pickParty, PLAYERS, userPartyKey, viewerKeyOf, type OtherParty } from '../rules/party'
 
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api
 
 /** Every crawler in the world: crawler actors and mobs marked as crawlers. */
 const allCrawlers = (): any[] => game.actors.contents.filter((actor: any) => isCrawler(actor))
 
-/** The party's crawlers, by name. Every user gets the whole party, including crawlers they can't open. */
-export function partyCrawlers(): any[] {
-  const crawlers = allCrawlers()
-  return pickParty(crawlers).sort((a: any, b: any) => a.name.localeCompare(b.name))
+const byName = (a: any, b: any) => a.name.localeCompare(b.name)
+
+/** The players' party's crawlers, by name. */
+export const playersPartyCrawlers = (): any[] => pickParty(allCrawlers()).sort(byName)
+
+/** A crawler's party key: 'players', an other party's id, or '' (Solo). */
+export function partyKeyFor(actor: any, players = new Set(playersPartyCrawlers().map((member) => member.id))) {
+  const base = actor?.isToken ? (actor.baseActor ?? actor) : actor
+  return base && isCrawler(base) ? partyKeyOf(base, players, otherParties()) : ''
 }
 
-export const inParty = (actor: any) => isCrawler(actor) && partyCrawlers().includes(actor)
+/** A party's crawlers by key, by name ('' has none). */
+export function membersOfParty(key: string): any[] {
+  if (key === PLAYERS) return playersPartyCrawlers()
+  if (!isPartyKey(key, otherParties())) return []
+  const players = new Set(playersPartyCrawlers().map((member) => member.id))
+  return allCrawlers().filter((actor: any) => partyKeyFor(actor, players) === key).sort(byName)
+}
+
+/** The party a viewer watches ('' when the user isn't a viewer). */
+export const viewerPartyOf = (user: any = game.user) => viewerKeyOf(user, otherParties())
+export const isViewer = (user: any = game.user) => !!viewerPartyOf(user)
+
+/** The party a user sees (rules/party.ts userPartyKey); '' for a player whose crawlers are in none. */
+export function partyKeyForUser(user: any = game.user): string {
+  if (!user) return ''
+  const parties = otherParties()
+  const players = new Set(playersPartyCrawlers().map((member) => member.id))
+  const owned = user.isGM ? [] : allCrawlers().filter((actor: any) => actor.testUserPermission(user, 'OWNER'))
+  const character = user.character && isCrawler(user.character) ? partyKeyFor(user.character, players) : ''
+  return userPartyKey({
+    isGM: !!user.isGM,
+    viewerKey: viewerKeyOf(user, parties),
+    gmChoice: user.isSelf ? game.settings.get('crawlspace', 'gmParty') : undefined,
+    characterKey: character,
+    ownedKeys: owned.map((actor: any) => partyKeyFor(actor, players)),
+    parties,
+  })
+}
+
+/**
+ * The crawlers of the party this user sees, by name: their own party, the one they watch, or (the GM) the one
+ * switched to. Every member gets the whole party, including crawlers they can't open; a player in no party gets none.
+ */
+export const partyCrawlers = (user: any = game.user): any[] => membersOfParty(partyKeyForUser(user))
+
+/**
+ * Every played party's crawlers: the players' party, and each other party a player has a crawler in. What
+ * world-wide automation (calm hours, floor announcements) covers, whichever party the GM is showing.
+ */
+export function playedPartiesCrawlers(): any[] {
+  const keys = [PLAYERS, ...otherParties().map((party) => party.id)]
+  return keys.flatMap((key) => {
+    const members = membersOfParty(key)
+    return key === PLAYERS || members.some((actor: any) => actor.hasPlayerOwner) ? members : []
+  })
+}
+
+/** Is the crawler in the players' party. */
+export const inParty = (actor: any) => isCrawler(actor) && playersPartyCrawlers().includes(actor)
 
 const t = (key: string, data?: Record<string, unknown>) => (data ? game.i18n.format(`CRAWLSPACE.Party.${key}`, data) : game.i18n.localize(`CRAWLSPACE.Party.${key}`))
 const esc = (text: string) => foundry.utils.escapeHTML(text)
@@ -30,8 +85,39 @@ export const playerPartyName = () => String(game.settings.get('crawlspace', 'par
 export const playerPartyLabel = () => playerPartyName() || game.i18n.localize('CRAWLSPACE.Frames.Title')
 export const otherParties = (): OtherParty[] => cleanParties(game.settings.get('crawlspace', 'parties'))
 
+/** A party's name to show, by key: its name, or "Crawlers" / "Unnamed party" when it has none. */
+export function partyLabelOf(key: string) {
+  if (key === PLAYERS) return playerPartyLabel()
+  const party = otherParties().find((entry) => entry.id === key)
+  return party ? party.name || t('Unnamed') : ''
+}
+/** A party's own name by key ('' when unnamed). */
+export const partyNameOfKey = (key: string) => (key === PLAYERS ? playerPartyName() : (otherParties().find((entry) => entry.id === key)?.name ?? ''))
+/** The name of the party this user sees, to show. */
+export const currentPartyLabel = () => partyLabelOf(partyKeyForUser()) || playerPartyLabel()
+
+/** Rename a party by key (GM only: the names are world settings). */
+export async function renameParty(key: string, name: string) {
+  const clean = String(name ?? '').trim().slice(0, 80)
+  if (key === PLAYERS) return game.settings.set('crawlspace', 'partyName', clean)
+  if (!otherParties().some((entry) => entry.id === key)) return
+  return game.settings.set('crawlspace', 'parties', otherParties().map((entry) => (entry.id === key ? { ...entry, name: clean } : entry)))
+}
+
+/** The parties the GM can switch to: the players' party and each other party, with their member counts. */
+export function partySwitchChoices() {
+  const current = partyKeyForUser()
+  return [PLAYERS, ...otherParties().map((party) => party.id)].map((key) => ({ key, label: partyLabelOf(key), count: membersOfParty(key).length, selected: key === current }))
+}
+
+/** The GM switches which party their frames, party screen and party chat show. */
+export const switchParty = (key: string) => game.user.isGM && game.settings.set('crawlspace', 'gmParty', key)
+
+/** The users watching a party. */
+export const viewersOf = (key: string) => game.users.filter((user: any) => !!key && viewerPartyOf(user) === key)
+
 /** The name of the party a crawler stands with ('' for Solo). */
-export function partyNameFor(actor: any, members = new Set(partyCrawlers().map((member) => member.id))) {
+export function partyNameFor(actor: any, members = new Set(playersPartyCrawlers().map((member) => member.id))) {
   const base = actor?.isToken ? (actor.baseActor ?? actor) : actor
   if (!base) return ''
   return partyNameOf(base, { members, playerName: playerPartyName(), fallback: game.i18n.localize('CRAWLSPACE.Frames.Title'), parties: otherParties() })
@@ -87,7 +173,7 @@ class PartiesApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext() {
     const crawlers = allCrawlers()
-    const members = partyCrawlers()
+    const members = playersPartyCrawlers()
     const memberIds = new Set(members.map((actor) => actor.id))
     const names = (list: any[]) => list.map((actor) => actor.name).sort((a, b) => a.localeCompare(b)).join(', ')
     const parties = otherParties().map((party) => ({
@@ -147,6 +233,12 @@ const redrawParties = () => {
 export function registerParty() {
   game.settings.register('crawlspace', 'partyName', { scope: 'world', config: false, type: String, default: '', onChange: redrawParties })
   game.settings.register('crawlspace', 'parties', { scope: 'world', config: false, type: Array, default: [], onChange: redrawParties })
+  // The party the GM's frames, party screen and party chat show ('players' or an other party's id).
+  game.settings.register('crawlspace', 'gmParty', { scope: 'client', config: false, type: String, default: PLAYERS, onChange: redrawParties })
+  // A user's assigned character changing can move them to another party; a viewer's party is a flag on the user.
+  Hooks.on('updateUser', (_user: any, changes: any) => {
+    if ('character' in changes || foundry.utils.hasProperty(changes, 'flags.crawlspace.viewerParty') || foundry.utils.hasProperty(changes, 'flags.crawlspace.-=viewerParty')) redrawParties()
+  })
   Hooks.on('getActorContextOptions', (_app: any, options: any[]) => {
     const actorOf = (li: HTMLElement) => game.actors.get(li.closest<HTMLElement>('[data-entry-id]')?.dataset.entryId)
     const crawler = (li: HTMLElement) => game.user.isGM && isCrawler(actorOf(li))
@@ -192,7 +284,7 @@ export function registerParty() {
 
 /** Mark party crawlers in the Actors list: the players' party, and members of other parties with their party's name. */
 export function markPartyInDirectory(root: HTMLElement) {
-  const members = new Set(partyCrawlers().map((actor) => actor.id))
+  const members = new Set(playersPartyCrawlers().map((actor) => actor.id))
   const parties = otherParties()
   for (const li of root.querySelectorAll<HTMLElement>('li.directory-item[data-entry-id]')) {
     li.querySelector('.crawl-party-mark')?.remove()

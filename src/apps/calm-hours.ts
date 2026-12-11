@@ -5,7 +5,7 @@
  * crawler's `calmSince` (actors/calm.ts): when their combat ended or their last rest finished.
  */
 import { calmHeld, restartCalm } from '../actors/calm'
-import { partyCrawlers } from '../actors/party'
+import { playedPartiesCrawlers } from '../actors/party'
 import { calmHoursDue, clockCalmHours } from '../rules/mana-recovery'
 import { actorCombat } from '../settings/mana'
 import { restParty } from './upkeep'
@@ -26,7 +26,7 @@ export async function checkCalmHours() {
   const due: Due[] = []
   asking = true
   try {
-    for (const actor of partyCrawlers()) {
+    for (const actor of playedPartiesCrawlers()) {
       if (actor.type !== 'crawler') continue
       const since = actor.getFlag('crawlspace', 'calmSince')
       // Fighting isn't calm: the count starts again when the combat ends.
@@ -126,7 +126,7 @@ export function registerCalmHours() {
     default: true,
     // Turned on: count from now, not from whenever calm time was last recorded.
     onChange: (value: boolean) => {
-      if (value && game.user.isActiveGM) void restartCalm(partyCrawlers())
+      if (value && game.user.isActiveGM) void restartCalm(playedPartiesCrawlers())
     },
   })
   Hooks.on('updateWorldTime', () => {

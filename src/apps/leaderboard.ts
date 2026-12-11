@@ -5,7 +5,7 @@
  * once the GM shows it. When the party reaches a new floor, the GM's client announces how many crawlers remain, as
  * the books do at floor transitions. Opened from the CarlRPG controls or game.crawlspace.leaderboard.open().
  */
-import { partyCrawlers } from '../actors/party'
+import { playedPartiesCrawlers } from '../actors/party'
 import {
   CANON_LEADERBOARDS,
   CANON_POPULATION,
@@ -30,7 +30,7 @@ const population = () => cleanPopulation(game.settings.get('crawlspace', 'popula
 const FIELDS: (keyof LeaderRow)[] = ['name', 'race', 'className', 'level', 'bounty']
 
 /** The party's floor: the deepest floor any party crawler is on. */
-const partyFloor = () => Math.max(0, ...partyCrawlers().map((actor: any) => Number(actor.system?.details?.floor) || 0))
+const partyFloor = () => Math.max(0, ...playedPartiesCrawlers().map((actor: any) => Number(actor.system?.details?.floor) || 0))
 
 /** The "System Message" card announcing the crawlers left on a floor. */
 export async function announcePopulation(floor: number) {
@@ -214,7 +214,7 @@ export function registerLeaderboard() {
   // Floor transitions: when a party crawler first reaches a deeper floor, announce the crawlers left there.
   Hooks.on('updateActor', (actor: any, changes: any) => {
     if (!game.user.isActiveGM || !leaderboardToolsOn() || !game.settings.get('crawlspace', 'populationAutoAnnounce')) return
-    if (!foundry.utils.hasProperty(changes, 'system.details.floor') || !partyCrawlers().includes(actor)) return
+    if (!foundry.utils.hasProperty(changes, 'system.details.floor') || !playedPartiesCrawlers().includes(actor)) return
     const floor = partyFloor()
     if (floor > (Number(game.settings.get('crawlspace', 'populationAnnounced')) || 0) && population()[floor] != null) void announcePopulation(floor)
   })

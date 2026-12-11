@@ -13,7 +13,7 @@
  * GM's selection.
  */
 import { isBossLike } from '../rules/mob-kinds'
-import { partyCrawlers, partyNameFor } from '../actors/party'
+import { partyCrawlers, partyNameFor, playersPartyCrawlers } from '../actors/party'
 import { isCrawler } from '../rules/party'
 import { followersOf } from '../actors/companions'
 import { battleSides, cleanBattle, groupFighters, soundSource, type BattleSide, type BattleToken, type FighterGroup } from '../rules/boss-battle'
@@ -39,7 +39,8 @@ const levelOf = (actor: any) => (actor?.type === 'crawler' ? actor.system?.detai
 
 function gatherBattle({ useSelection }: { useSelection: boolean }) {
   const members = partyCrawlers()
-  const memberIds = new Set(members.map((actor: any) => actor.id))
+  // Party names go by the players' party's members, whichever party the GM is showing.
+  const playerIds = new Set(playersPartyCrawlers().map((actor: any) => actor.id))
   const fighter = (id: string, actor: any, name: string, tokenImg: unknown, disposition: number): BattleToken => ({
     id,
     actorUuid: actor?.uuid,
@@ -48,7 +49,7 @@ function gatherBattle({ useSelection }: { useSelection: boolean }) {
     disposition,
     crawler: isCrawler(actor),
     boss: actor?.type === 'mob' && isBossLike(actor.system?.kind),
-    party: isCrawler(actor) ? partyNameFor(actor, memberIds) : '',
+    party: isCrawler(actor) ? partyNameFor(actor, playerIds) : '',
     level: levelOf(actor),
   })
   const party = members.map((actor: any) => fighter(actor.id, actor, actor.name, actor.prototypeToken?.texture?.src, 1))

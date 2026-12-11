@@ -7,7 +7,7 @@
  */
 import { followerKind, followersOf } from '../actors/companions'
 import { clickCondition, isStackable } from '../effects/stacks'
-import { openParties, partyCrawlers, playerPartyLabel } from '../actors/party'
+import { currentPartyLabel, openParties, partyCrawlers, partySwitchChoices, switchParty } from '../actors/party'
 import { crawlerMarks, framePlayers } from '../rules/crawler-marks'
 import { healthColor } from '../rules/boss-bar'
 import { openPartyScreen, refreshPartyScreen, registerPartyScreen } from './party-screen'
@@ -18,6 +18,8 @@ import { combatantFor, economyOf, economyOn, economyView } from '../combat/econo
 const economyFrame = (actor: any) => (economyOn() ? economyView(economyOf(game.combat, combatantFor(actor))) : null)
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
+
+const otherPartiesExist = () => (game.settings.get('crawlspace', 'parties') as unknown[] | undefined)?.length
 
 /** Health in 10% steps at a point on the track (rounded down). */
 const healthAt = (clientX: number, track: HTMLElement) => {
@@ -132,7 +134,9 @@ class CrawlerFrames extends HandlebarsApplicationMixin(ApplicationV2) {
         economy: economyFrame(actor),
       }
     })
-    return { frames, gm, collapsed, partyName: playerPartyLabel() }
+    // The GM switches between parties when there is more than one.
+    const switcher = gm && otherPartiesExist() ? partySwitchChoices() : null
+    return { frames, gm, collapsed, partyName: currentPartyLabel(), switcher, showHead: frames.length > 0 || !!switcher }
   }
 
   _onRender(context: any, options: any) {
@@ -149,6 +153,7 @@ class CrawlerFrames extends HandlebarsApplicationMixin(ApplicationV2) {
       button.addEventListener('contextmenu', (event) => this.#onBadge(event, button))
     }
     if (game.user.isGM) for (const track of element.querySelectorAll<HTMLElement>('[data-health-track]')) this.#bindHealth(track)
+    element.querySelector<HTMLSelectElement>('select[name=party]')?.addEventListener('change', (event) => void switchParty((event.target as HTMLSelectElement).value))
   }
 
   /** Set while the panel is being dragged. */
@@ -171,7 +176,7 @@ class CrawlerFrames extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #startDrag(event: PointerEvent) {
     const target = event.target as HTMLElement
-    if (event.button !== 0 || !target.closest('.crawl-frames-head') || target.closest('[data-action]')) return
+    if (event.button !== 0 || !target.closest('.crawl-frames-head') || target.closest('[data-action], select')) return
     event.preventDefault()
     const element = this.element as HTMLElement
     const start = { x: event.clientX, y: event.clientY, left: element.offsetLeft, top: element.offsetTop }

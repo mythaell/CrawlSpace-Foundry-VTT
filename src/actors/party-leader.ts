@@ -7,7 +7,7 @@
  * Players can't write world settings or other players' crawlers, so a leader's change travels over the system
  * socket and the active GM's client checks it (still the leader, still allowed, still in the party) and makes it.
  */
-import { partyCrawlers } from './party'
+import { partyCrawlers, partyKeyForUser, renameParty } from './party'
 import { bestStat, cleanTitle, enhancedTotal, partyLeader, titledName, unenhancedTotal, type PartyTitle } from '../rules/party-screen'
 
 const CHANNEL = 'system.crawlspace'
@@ -33,13 +33,14 @@ export function canLead(user: any = game.user) {
   if (!user) return false
   if (user.isGM) return true
   if (!game.settings.get('crawlspace', 'leaderEdits')) return false
-  return !!leaderActor()?.testUserPermission(user, 'OWNER')
+  return !!leaderActor(partyCrawlers(user))?.testUserPermission(user, 'OWNER')
 }
 
 export const titleOf = (actor: any): PartyTitle => cleanTitle(actor?.getFlag?.('crawlspace', 'partyTitle'))
 export const titledNameOf = (actor: any) => titledName(actor.name, actor.getFlag?.('crawlspace', 'partyTitle'))
 
-const applyName = (name: string) => game.settings.set('crawlspace', 'partyName', String(name ?? '').trim().slice(0, 80))
+/** Rename the party `user` sees (the leader's own party, or the GM's current one). */
+const applyName = (name: string, user: any = game.user) => renameParty(partyKeyForUser(user), name)
 const applyTitle = (actor: any, title: unknown) => actor.update({ 'flags.crawlspace.partyTitle': cleanTitle(title) })
 
 function relay(payload: Record<string, unknown>) {
@@ -63,10 +64,10 @@ export async function setPartyTitle(actor: any, title: unknown) {
 async function perform(request: any) {
   const user = game.users.get(request.userId)
   if (!user || user.isGM || !canLead(user)) return
-  if (typeof request.partyName === 'string') await applyName(request.partyName)
+  if (typeof request.partyName === 'string') await applyName(request.partyName, user)
   if (request.uuid) {
     const actor: any = fromUuidSync(request.uuid)
-    if (actor && partyCrawlers().includes(actor)) await applyTitle(actor, request.title)
+    if (actor && partyCrawlers(user).includes(actor)) await applyTitle(actor, request.title)
   }
 }
 

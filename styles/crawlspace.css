@@ -3072,6 +3072,8 @@
     user-select: none;
   }
   #crawl-frames .crawl-frames-head span { flex: 1; }
+  #crawl-frames .crawl-frames-head select { flex: 1; min-width: 0; height: 20px; padding: 0 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: inherit; background: rgb(0 0 0 / 25%); border: 1px solid rgb(102 223 255 / 50%); cursor: pointer; }
+  #crawl-frames .crawl-frames-head select option { color: #fff; background: #193f6e; text-transform: none; }
   #crawl-frames .crawl-frames-head i.fa-grip-vertical { opacity: 0.7; }
   #crawl-frames a { color: inherit; text-shadow: none; }
   #crawl-frames .crawl-frame {

@@ -47,3 +47,43 @@ export function partyNameOf(
   const id = actor.flags?.crawlspace?.partyId
   return parties.find((party) => party.id === id)?.name || ''
 }
+
+/**
+ * Several parties in one world. Every party has frames, a party screen and a party chat, but each user sees only
+ * one: a player sees the party their crawler is in, a viewer (a user the GM marked as watching a party, with no
+ * character of their own in it) sees the party they watch, and the GM sees the party they switched to. A party is
+ * named by its key: 'players' for the players' party, else the other party's id.
+ */
+export const PLAYERS = 'players'
+
+/** A crawler's party key: 'players', an other party's id, or '' (Solo). */
+export function partyKeyOf(actor: { id?: string; flags?: { crawlspace?: { partyId?: unknown } } }, players: Set<string | undefined>, parties: OtherParty[]) {
+  if (players.has(actor.id)) return PLAYERS
+  const id = actor.flags?.crawlspace?.partyId
+  return typeof id === 'string' && parties.some((party) => party.id === id) ? id : ''
+}
+
+/** Is the key a party that exists: 'players', or an other party's id. */
+export const isPartyKey = (key: unknown, parties: OtherParty[]): key is string => key === PLAYERS || (typeof key === 'string' && !!key && parties.some((party) => party.id === key))
+
+/** The party a viewer watches, as kept on the user (flags.crawlspace.viewerParty); '' when they aren't a viewer. */
+export const viewerKeyOf = (user: { isGM?: boolean; flags?: { crawlspace?: { viewerParty?: unknown } } } | null | undefined, parties: OtherParty[]) => {
+  if (!user || user.isGM) return ''
+  const key = user.flags?.crawlspace?.viewerParty
+  return isPartyKey(key, parties) ? key : ''
+}
+
+/**
+ * The party a user sees. The GM: the party they picked, else the players' party. A viewer: the party they watch.
+ * A player: the party of their assigned character when it is in one, else of the first crawler they own that is;
+ * '' (no party, so no frames, party screen or party chat) when none is.
+ */
+export function userPartyKey({ isGM, viewerKey, gmChoice, characterKey, ownedKeys, parties }: { isGM: boolean; viewerKey?: string; gmChoice?: unknown; characterKey?: string; ownedKeys: string[]; parties: OtherParty[] }) {
+  if (isGM) return isPartyKey(gmChoice, parties) ? gmChoice : PLAYERS
+  if (viewerKey && isPartyKey(viewerKey, parties)) return viewerKey
+  if (characterKey && isPartyKey(characterKey, parties)) return characterKey
+  return ownedKeys.find((key) => isPartyKey(key, parties)) ?? ''
+}
+
+/** A party's chat thread id ('party-players' or 'party-<id>'). */
+export const partyThreadOf = (key: string) => (key ? `party-${key}` : '')
