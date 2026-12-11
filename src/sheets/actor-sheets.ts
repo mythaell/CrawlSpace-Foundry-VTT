@@ -1,4 +1,5 @@
 import { partyChoices, setCrawlerParty } from '../actors/party'
+import { adoptShownOrder, bindTableSorts } from './table-sort'
 import { liftingLimit } from '../rules/crb-rules'
 import { escapeCondition } from '../effects/crb-effects'
 import { PHYSICAL_TYPES, valuePerk } from '../actors/item-value'
@@ -286,8 +287,16 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
   }
 
+  /** Dragging a row in a table sorted by a column keeps the order shown, then moves the row (sheets/table-sort.ts). */
+  async _onSortItem(event: DragEvent, item: any) {
+    await adoptShownOrder(this.actor, event)
+    return super._onSortItem(event, item)
+  }
+
   async _onRender(context: any, options: any) {
     await super._onRender(context, options)
+    // Item tables sort by their column headers (sheets/table-sort.ts).
+    bindTableSorts(this, this.element)
     // A crawler mob's party.
     this.element.querySelector('[data-crawl-party]')?.addEventListener('change', (event: Event) => {
       event.stopPropagation()

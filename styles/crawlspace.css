@@ -5524,3 +5524,8 @@
 .crawl-merchant-config .merchant-info { margin-left: 4px; opacity: 0.7; cursor: help; }
 .merchant-shop .shop-carried { opacity: 0.35; }
 .merchant-shop .shop-carried.active { opacity: 1; color: var(--color-warm-2, #ee9b3a); }
+
+/* Sortable sheet table headers (sheets/table-sort.ts). */
+.crawlspace .table-head .sortable { cursor: pointer; user-select: none; }
+.crawlspace .table-head .sortable .sort-icon { font-size: 0.8em; opacity: 0.35; }
+.crawlspace .table-head .sortable:hover .sort-icon, .crawlspace .table-head .sortable.sorted .sort-icon { opacity: 1; }

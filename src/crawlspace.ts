@@ -40,6 +40,7 @@ import { registerTableTools } from './apps/table-tools'
 import { createTokenHUD } from './effects/stacks'
 import { createCrawlToken } from './canvas/token-badges'
 import { registerViewerVision } from './canvas/viewer-vision'
+import { registerTableSorts } from './sheets/table-sort'
 import { advanceTime, settleTime, registerTime } from './time'
 import { exploreCheck } from './apps/explore-check'
 import * as config from './config'
@@ -348,6 +349,7 @@ Hooks.once('init', () => {
   registerBossBar()
   registerParty()
   registerViewerVision()
+  registerTableSorts()
   registerTokenSize()
   registerCooldownIcons()
   registerConditionDrops()

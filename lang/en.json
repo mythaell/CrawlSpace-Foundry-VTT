@@ -2465,6 +2465,7 @@
       }
     },
     "Table": {
+      "SortHint": "Sort: click for A–Z, again for Z–A, again for your own order (drag rows to set it)",
       "Name": "Name",
       "Base": "Base",
       "Enhanced": "Enhanced",
