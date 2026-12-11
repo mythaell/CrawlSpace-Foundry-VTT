@@ -43,7 +43,7 @@ import {
 } from '../rules/messenger'
 import { CARL_CONTROL } from './carl-controls'
 // Only Foundry-free rules modules here: the Chat Log is imported early, and the party app's imports lead back to it.
-import { cleanParties, isCrawler, pickParty } from '../rules/party'
+import { cleanParties, isCrawler, partyThreadOf, pickParty, viewerKeyOf } from '../rules/party'
 import { registerActionBehavior } from './action-behaviors'
 import { cleanQuests } from '../rules/quests'
 
@@ -132,8 +132,24 @@ function threadsFor(mine: string[], all = false) {
     })
 }
 
-/** The chats this user takes part in through any of their characters: what unread counts and previews cover. */
-const myThreads = () => threadsFor(myCharacters().map((actor) => actor.id))
+/** The party a viewer watches ('' for everyone else): a stream's audience, with no character of their own. */
+const viewerKey = () => viewerKeyOf(game.user, cleanParties(game.settings.get('crawlspace', 'parties')))
+
+/**
+ * What a viewer reads: their party's chat and its quest chats; with "Viewers see private chats" on, also every
+ * chat the party's crawlers are in (with each other and with NPCs), as the GM sees them. Viewers never post.
+ */
+function viewerThreads() {
+  const key = viewerKey()
+  if (!key) return []
+  const partyThread = partyThreadOf(key)
+  const members = rosters().find((roster) => roster.id === partyThread)?.members ?? []
+  const privateToo = !!game.settings.get('crawlspace', 'viewersSeePrivateChats')
+  return threadsFor(members).filter((thread) => thread.id === partyThread || threadKind(thread.id) === 'quest' || (privateToo && !isManagedThread(thread.id)))
+}
+
+/** The chats this user takes part in through any of their characters (a viewer: the ones they watch): what unread counts and previews cover. */
+const myThreads = () => (viewerKey() && !myCharacters().length ? viewerThreads() : threadsFor(myCharacters().map((actor) => actor.id)))
 
 // ---- What's been read (a flag on the user, so it follows them between browsers) ----
 
@@ -344,6 +360,8 @@ export class MessengerApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** The chats on the left: the current character's, or every chat in the GM's "All chats". */
   get threads(): MessengerThread[] {
+    // "All chats" is the GM's; a player with no character to chat as (a viewer) reads only what they watch.
+    if (this.as === ALL && !game.user.isGM) return viewerThreads()
     if (this.as === ALL) return threadsFor(myCharacters().map((actor) => actor.id), true)
     // The GM, as any character, also keeps the party and quest chats they can post in.
     if (game.user.isGM) return threadsFor([this.as], true).filter((thread) => thread.joined || isManagedThread(thread.id))
@@ -471,6 +489,7 @@ export class MessengerApp extends HandlebarsApplicationMixin(ApplicationV2) {
       open,
       isGM: game.user.isGM,
       all: as === ALL,
+      viewer: as === ALL && !game.user.isGM && viewerKey() ? t('ViewerAs') : '',
       groups,
       noCharacter: !characters.length,
       search: this.search,
@@ -998,7 +1017,7 @@ export function registerMessenger() {
   })
   // A quest chat opened or closed, a quest renamed or completed, a party changed.
   const onSetting = (setting: any) => {
-    if (!['crawlspace.chatLogQuests', 'crawlspace.quests', 'crawlspace.partyName', 'crawlspace.parties'].includes(setting.key)) return
+    if (!['crawlspace.chatLogQuests', 'crawlspace.quests', 'crawlspace.partyName', 'crawlspace.parties', 'crawlspace.viewersSeePrivateChats'].includes(setting.key)) return
     redraw()
     refreshIndicators()
   }
@@ -1012,7 +1031,10 @@ export function registerMessenger() {
   // Read in another browser.
   Hooks.on('updateUser', (user: any, changed: any) => {
     if (user.id !== game.user.id) return
-    if (changed.character !== undefined) redraw()
+    if (changed.character !== undefined || foundry.utils.hasProperty(changed, 'flags.crawlspace.viewerParty') || foundry.utils.hasProperty(changed, 'flags.crawlspace.-=viewerParty')) {
+      redraw()
+      refreshIndicators()
+    }
     if (!foundry.utils.hasProperty(changed, `flags.crawlspace.${READ_FLAG}`)) return
     readCache = null
     refreshIndicators()

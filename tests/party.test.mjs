@@ -61,3 +61,17 @@ test('each user sees one party: the GM\'s pick, the watched party, or their own 
   assert.equal(viewerKeyOf({ isGM: false, flags: { crawlspace: { viewerParty: 'deleted' } } }, parties), '')
   assert.equal(viewerKeyOf({ isGM: true, flags: { crawlspace: { viewerParty: 'red' } } }, parties), '')
 })
+
+test('a viewer sees through the watched party\'s visible, sighted tokens only', async () => {
+  const { viewerSeesThrough } = await import('../src/rules/party.ts')
+  const base = { isGM: false, viewerKey: 'players', tokenVision: true, hasSight: true, sameLevel: true, hidden: false, inWatchedParty: true, controlsSighted: false }
+  assert.equal(viewerSeesThrough(base), true)
+  assert.equal(viewerSeesThrough({ ...base, viewerKey: '' }), false)
+  assert.equal(viewerSeesThrough({ ...base, isGM: true }), false)
+  assert.equal(viewerSeesThrough({ ...base, inWatchedParty: false }), false)
+  assert.equal(viewerSeesThrough({ ...base, hidden: true }), false)
+  assert.equal(viewerSeesThrough({ ...base, hasSight: false }), false)
+  assert.equal(viewerSeesThrough({ ...base, sameLevel: false }), false)
+  assert.equal(viewerSeesThrough({ ...base, tokenVision: false }), false)
+  assert.equal(viewerSeesThrough({ ...base, controlsSighted: true }), false)
+})

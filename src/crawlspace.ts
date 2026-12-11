@@ -39,6 +39,7 @@ import { buffStatusEffects, registerBuffs } from './effects/buffs'
 import { registerTableTools } from './apps/table-tools'
 import { createTokenHUD } from './effects/stacks'
 import { createCrawlToken } from './canvas/token-badges'
+import { registerViewerVision } from './canvas/viewer-vision'
 import { advanceTime, settleTime, registerTime } from './time'
 import { exploreCheck } from './apps/explore-check'
 import * as config from './config'
@@ -346,6 +347,7 @@ Hooks.once('init', () => {
   registerEncounterTuner()
   registerBossBar()
   registerParty()
+  registerViewerVision()
   registerTokenSize()
   registerCooldownIcons()
   registerConditionDrops()

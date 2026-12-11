@@ -25,5 +25,15 @@
     <legend>{{localize "CRAWLSPACE.Party.Solo"}}</legend>
     <p class="crawl-party-members">{{#if solo}}{{solo}}{{else}}<span class="hint">{{localize "CRAWLSPACE.Party.NoMembers"}}</span>{{/if}}</p>
   </fieldset>
+  <fieldset>
+    <legend>{{localize "CRAWLSPACE.Party.Viewers"}}</legend>
+    {{#each viewers as |viewer|}}
+    <label class="crawl-dialog-field crawl-party-viewer"><span>{{viewer.name}}</span><select name="viewers.{{viewer.id}}">{{#each viewer.options as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>{{/each}}</select></label>
+    {{else}}
+    <p class="hint">{{localize "CRAWLSPACE.Party.NoPlayers"}}</p>
+    {{/each}}
+    <label class="checkbox"><input type="checkbox" name="viewersPrivate" {{#if viewersPrivate}}checked{{/if}}> {{localize "CRAWLSPACE.Party.ViewersPrivate"}}</label>
+    <p class="hint">{{localize "CRAWLSPACE.Party.ViewersHint"}}</p>
+  </fieldset>
   <p class="hint">{{localize "CRAWLSPACE.Party.MembershipHint"}}</p>
 </section>

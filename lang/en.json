@@ -82,6 +82,7 @@
       "Toggle": "Chat Log",
       "ChattingAs": "Chatting as",
       "AllChats": "All chats (GM)",
+      "ViewerAs": "Watching (viewer)",
       "GroupCrawlers": "Crawlers",
       "GroupStaff": "Dungeon staff and gods",
       "GroupOthers": "NPCs, mercenaries and tourists",
@@ -3376,6 +3377,12 @@
       "NoMembers": "No crawlers",
       "RemoveTitle": "Remove party",
       "RemoveConfirm": "Remove {name}? Its crawlers become Solo.",
+      "Viewers": "Viewers",
+      "NotViewer": "Not a viewer",
+      "NoPlayers": "No players yet.",
+      "ViewersHint": "A viewer (a stream's audience, say) watches a party without a character in it: they see its crawler frames, its party chat and what its crawlers see on the canvas, with no rights to their sheets. Give a viewer no character of their own.",
+      "ViewersPrivate": "Viewers see private chats",
+      "ViewersPrivateHint": "Viewers also read the Chat Log chats their party's crawlers have with each other and with NPCs, as the GM can. Off: only the party chat and quest chats.",
       "MembershipHint": "Put a crawler in a party with Choose Party… in the Actors list's right-click menu."
     },
     "PartyScreen": {

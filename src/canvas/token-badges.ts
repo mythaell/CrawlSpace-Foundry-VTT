@@ -6,6 +6,7 @@
  */
 import { badgeLayout, badgeSize } from '../rules/token-badges'
 import { isStackable } from '../effects/stacks'
+import { viewerVisionSource } from './viewer-vision'
 
 const DISC = 0x0b2a4e
 const RIM = 0xd8ecff
@@ -24,6 +25,11 @@ function iconEffects(actor: any): any[] {
 
 export function createCrawlToken(Base: any) {
   return class CrawlToken extends Base {
+    /** A party viewer sees through the watched party's tokens (canvas/viewer-vision.ts). */
+    _isVisionSource() {
+      return super._isVisionSource() || viewerVisionSource(this)
+    }
+
     /** Anyone may double-click a visible merchant's token to shop, even with no rights to the NPC (apps/shop.ts). */
     _canView(user: any, event: any) {
       if (super._canView(user, event)) return true

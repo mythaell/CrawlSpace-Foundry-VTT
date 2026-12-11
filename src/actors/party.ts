@@ -187,6 +187,15 @@ class PartiesApp extends HandlebarsApplicationMixin(ApplicationV2) {
       players: names(members),
       parties,
       solo: names(crawlers.filter((actor: any) => !memberIds.has(actor.id) && !grouped.has(actor.id))),
+      // Viewers: players who watch a party (a stream's audience) with no character in it.
+      viewers: game.users
+        .filter((user: any) => !user.isGM)
+        .map((user: any) => {
+          const current = viewerPartyOf(user)
+          const options = [{ value: '', label: t('NotViewer') }, { value: PLAYERS, label: playerPartyLabel() }, ...otherParties().map((party) => ({ value: party.id, label: party.name || t('Unnamed') }))]
+          return { id: user.id, name: user.name, options: options.map((option) => ({ ...option, selected: option.value === current })) }
+        }),
+      viewersPrivate: !!game.settings.get('crawlspace', 'viewersSeePrivateChats'),
     }
   }
 
@@ -196,6 +205,13 @@ class PartiesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const names = data.parties ?? {}
     const parties = otherParties().map((party) => (party.id in names ? { ...party, name: String(names[party.id] ?? '').trim() } : party))
     await game.settings.set('crawlspace', 'parties', parties)
+    // Viewers: a flag on each user (only the GM can change users).
+    const updates = Object.entries<string>(data.viewers ?? {})
+      .map(([id, key]) => ({ user: game.users.get(id), key: String(key ?? '') }))
+      .filter(({ user, key }) => user && !user.isGM && viewerPartyOf(user) !== key)
+      .map(({ user, key }) => (key ? { _id: user.id, 'flags.crawlspace.viewerParty': key } : { _id: user.id, 'flags.crawlspace.-=viewerParty': null }))
+    if (updates.length) await CONFIG.User.documentClass.updateDocuments(updates)
+    if (typeof data.viewersPrivate === 'boolean' && data.viewersPrivate !== game.settings.get('crawlspace', 'viewersSeePrivateChats')) await game.settings.set('crawlspace', 'viewersSeePrivateChats', data.viewersPrivate)
   }
 
   static async #onAdd(this: PartiesApp) {
@@ -233,6 +249,15 @@ const redrawParties = () => {
 export function registerParty() {
   game.settings.register('crawlspace', 'partyName', { scope: 'world', config: false, type: String, default: '', onChange: redrawParties })
   game.settings.register('crawlspace', 'parties', { scope: 'world', config: false, type: Array, default: [], onChange: redrawParties })
+  game.settings.register('crawlspace', 'viewersSeePrivateChats', {
+    name: 'CRAWLSPACE.Party.ViewersPrivate',
+    hint: 'CRAWLSPACE.Party.ViewersPrivateHint',
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: redrawParties,
+  })
   // The party the GM's frames, party screen and party chat show ('players' or an other party's id).
   game.settings.register('crawlspace', 'gmParty', { scope: 'client', config: false, type: String, default: PLAYERS, onChange: redrawParties })
   // A user's assigned character changing can move them to another party; a viewer's party is a flag on the user.

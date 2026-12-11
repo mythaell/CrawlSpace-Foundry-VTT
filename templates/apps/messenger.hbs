@@ -5,6 +5,7 @@
       <span>{{localize "CRAWLSPACE.Messenger.ChattingAs"}}</span>
       <select name="as">
         {{#if isGM}}<option value="all" {{#if all}}selected{{/if}}>{{localize "CRAWLSPACE.Messenger.AllChats"}}</option>{{/if}}
+        {{#if viewer}}<option value="all" selected>{{viewer}}</option>{{/if}}
         {{#each groups as |group|}}
         {{#if group.label}}<optgroup label="{{group.label}}">{{/if}}
           {{#each group.options as |option|}}<option value="{{option.id}}" {{#if option.selected}}selected{{/if}}>{{option.name}}{{#if option.unread}} ({{option.unread}}){{/if}}</option>{{/each}}
@@ -13,7 +14,7 @@
       </select>
     </label>
     <div class="messenger-tools">
-      <button type="button" class="messenger-new" data-action="newChat" {{#if all}}disabled data-tooltip="{{localize 'CRAWLSPACE.Messenger.PickAs'}}"{{/if}}><i class="fa-solid fa-pen-to-square"></i> {{localize "CRAWLSPACE.Messenger.NewChat"}}</button>
+      {{#unless viewer}}<button type="button" class="messenger-new" data-action="newChat" {{#if all}}disabled data-tooltip="{{localize 'CRAWLSPACE.Messenger.PickAs'}}"{{/if}}><i class="fa-solid fa-pen-to-square"></i> {{localize "CRAWLSPACE.Messenger.NewChat"}}</button>{{/unless}}
       {{#if isGM}}<button type="button" class="icon" data-action="newQuest" data-tooltip="{{localize 'CRAWLSPACE.Messenger.NewQuest'}}" aria-label="{{localize 'CRAWLSPACE.Messenger.NewQuest'}}"><i class="fa-solid fa-scroll"></i></button>{{/if}}
       <button type="button" class="icon{{#if searching}} active{{/if}}" data-action="toggleSearch" data-tooltip="{{localize 'CRAWLSPACE.Messenger.Search'}}" aria-label="{{localize 'CRAWLSPACE.Messenger.Search'}}"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>

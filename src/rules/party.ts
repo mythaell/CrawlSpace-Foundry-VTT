@@ -87,3 +87,21 @@ export function userPartyKey({ isGM, viewerKey, gmChoice, characterKey, ownedKey
 
 /** A party's chat thread id ('party-players' or 'party-<id>'). */
 export const partyThreadOf = (key: string) => (key ? `party-${key}` : '')
+
+/**
+ * Does a viewer see through this token? A viewer has no character and no rights to the party's sheets, yet sees
+ * what the party sees: each visible, sighted token of a crawler in the party they watch, on the level being
+ * viewed, lights their canvas, as an owner's tokens would; unless they control a sighted token themselves.
+ */
+export function viewerSeesThrough({ isGM, viewerKey, tokenVision, hasSight, sameLevel, hidden, inWatchedParty, controlsSighted }: {
+  isGM: boolean
+  viewerKey: string
+  tokenVision: boolean
+  hasSight: boolean
+  sameLevel: boolean
+  hidden: boolean
+  inWatchedParty: boolean
+  controlsSighted: boolean
+}) {
+  return !isGM && !!viewerKey && tokenVision && hasSight && sameLevel && !hidden && inWatchedParty && !controlsSighted
+}
