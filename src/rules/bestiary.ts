@@ -3,6 +3,7 @@
  * how module entries and the world actors made from them merge, and what the toolbar filters show.
  */
 
+import { isPlaceholderArt } from './bestiary-art.ts'
 import { isBossLike } from './mob-kinds.ts'
 
 export type BestiaryCategory = 'Mob' | 'Boss' | 'Crawler' | 'NPC'
@@ -24,6 +25,8 @@ export interface BestiaryEntry {
   source: string
   /** The id inside its source (a module's catalogue id; the actor's UUID for homebrew). */
   id: string
+  /** Other ids a module entry had (a mob printed twice, merged into one): actors linked to them find this entry. */
+  aliases?: string[]
   name: string
   category: BestiaryCategory
   img?: string
@@ -84,7 +87,7 @@ export type ModuleEntry = BestiaryEntry & { statUuid?: string | null }
  * shows the book's original again.
  */
 export function mergeEntries(homebrew: BestiaryEntry[], modules: ModuleEntry[], actors: LinkedActor[]) {
-  const byKey = new Map(modules.map((entry) => [`${entry.source}:${entry.id}`, entry]))
+  const byKey = new Map(modules.flatMap((entry) => [entry.id, ...(entry.aliases ?? [])].map((id) => [`${entry.source}:${id}`, entry] as const)))
   const byStat = new Map<string, ModuleEntry[]>()
   for (const entry of modules) if (entry.statUuid) byStat.set(entry.statUuid, [...(byStat.get(entry.statUuid) ?? []), entry])
   /** The module entry an actor is a copy of: its link, else the entry with its compendium source (same name first). */
@@ -92,7 +95,10 @@ export function mergeEntries(homebrew: BestiaryEntry[], modules: ModuleEntry[], 
     const linked = actor.link && byKey.get(`${actor.link.source}:${actor.link.id}`)
     if (linked) return linked
     const candidates = (actor.sourceUuid && byStat.get(actor.sourceUuid)) || []
-    return candidates.find((entry) => entry.name === actor.name) ?? candidates[0]
+    // Same name first, and among those (a mob the books print twice) the one with art.
+    const named = candidates.filter((entry) => entry.name === actor.name)
+    const pool = named.length ? named : candidates
+    return pool.find((entry) => !isPlaceholderArt(entry.img)) ?? pool[0]
   }
   const folded = new Map<string, LinkedActor>()
   const hidden = new Set<string>()
@@ -102,15 +108,18 @@ export function mergeEntries(homebrew: BestiaryEntry[], modules: ModuleEntry[], 
     if (!entry) continue
     if (actor.changed) basedOn.set(actor.uuid, entry)
     else {
-      // Another unchanged copy of the same mob is the same entry too.
-      if (!folded.has(entry.key)) folded.set(entry.key, actor)
+      // Another unchanged copy of the same mob is the same entry too; the card shows a copy with a picture of its own.
+      const current = folded.get(entry.key)
+      if (!current || (isPlaceholderArt(current.img) && !isPlaceholderArt(actor.img))) folded.set(entry.key, actor)
       hidden.add(actor.uuid)
     }
   }
   const merged = modules.map(({ statUuid: _stat, ...entry }) => {
     const actor = folded.get(entry.key)
     if (!actor) return entry
-    return { ...entry, actorUuid: actor.uuid, img: actor.img || entry.img, pixelArt: actor.img && actor.img !== entry.img ? false : entry.pixelArt }
+    // An actor still on a placeholder (the skull a compendium import starts with) shows the entry's art.
+    const own = !isPlaceholderArt(actor.img)
+    return { ...entry, actorUuid: actor.uuid, img: own ? actor.img : entry.img, pixelArt: own && actor.img !== entry.img ? false : entry.pixelArt }
   })
   // Actors from a module that isn't loaded, or changed since, stay homebrew.
   const own = homebrew

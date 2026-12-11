@@ -164,3 +164,26 @@ test('an NPC’s stat block has its stats but no mob numbers', () => {
   assert.equal(block.health, undefined)
   assert.equal(block.stats[0].total, 10)
 })
+
+test('a mob the books print twice: an imported copy folds into the entry with art, and a placeholder portrait shows the art', () => {
+  const stat = 'Compendium.crawlspace-content.mobs.Actor.grub'
+  const modules = [
+    { key: 'm:357', source: 'm', id: '357', name: 'Brindle Grub', category: 'Mob', img: '', statUuid: stat },
+    { key: 'm:367', source: 'm', id: '367', name: 'Brindle Grub', category: 'Mob', img: 'modules/m/grub.webp', statUuid: stat },
+  ]
+  const skull = { uuid: 'Actor.skull', name: 'Brindle Grub', img: 'icons/svg/skull.svg', link: null, sourceUuid: stat, changed: false }
+  const merged = mergeEntries([], modules, [skull]).modules
+  const art = merged.find((entry) => entry.id === '367')
+  assert.equal(art.actorUuid, 'Actor.skull')
+  assert.equal(art.img, 'modules/m/grub.webp')
+  assert.equal(merged.find((entry) => entry.id === '357').actorUuid, undefined)
+  // Two unchanged copies: the card shows the one with its own picture.
+  const painted = { ...skull, uuid: 'Actor.painted', img: 'worlds/w/grub.webp' }
+  assert.equal(mergeEntries([], modules, [skull, painted]).modules.find((entry) => entry.id === '367').img, 'worlds/w/grub.webp')
+})
+
+test('an actor linked to a merged-away printing finds the merged entry', () => {
+  const modules = [{ key: 'm:367', source: 'm', id: '367', aliases: ['357'], name: 'Brindle Grub', category: 'Mob', img: 'grub.webp' }]
+  const actor = { uuid: 'Actor.old', name: 'Brindle Grub', img: 'mine.webp', link: { source: 'm', id: '357' }, sourceUuid: null, changed: false }
+  assert.equal(mergeEntries([], modules, [actor]).modules[0].actorUuid, 'Actor.old')
+})
