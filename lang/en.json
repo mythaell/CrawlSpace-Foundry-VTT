@@ -2382,6 +2382,7 @@
     "Browser": {
       "Title": "Compendium Browser",
       "Open": "Search the Compendium Browser",
+      "KeybindHint": "Opens the CrawlSpace Compendium Browser.",
       "Search": "Search text",
       "OrderBy": "Order by",
       "Direction": "Ascending or descending",

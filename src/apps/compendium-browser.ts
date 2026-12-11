@@ -425,6 +425,16 @@ function partialSearchDirectory(Base: any) {
 
 export function registerCompendiumBrowser() {
   CONFIG.ui.compendium = partialSearchDirectory(CONFIG.ui.compendium)
+  // Shift+Space opens the browser; users can rebind it under Configure Controls.
+  game.keybindings.register('crawlspace', 'compendiumBrowser', {
+    name: 'CRAWLSPACE.Browser.Open',
+    hint: 'CRAWLSPACE.Browser.KeybindHint',
+    editable: [{ key: 'Space', modifiers: ['Shift'] }],
+    onDown: () => {
+      void CompendiumBrowser.open()
+      return true
+    },
+  })
   Handlebars.registerHelper('crawlBrowse', (options: any) => {
     const hash = options?.hash ?? {}
     return new Handlebars.SafeString(browseButton(String(hash.tab ?? 'skills'), String(hash.filter ?? ''), { label: String(hash.label ?? ''), zone: String(hash.zone ?? '') }))
