@@ -15,6 +15,7 @@ import {
   groupOptions,
   numberBounds,
   parsePreset,
+  partialNameMatches,
   tabSpec,
   tagOptions,
   toEntry,
@@ -400,7 +401,30 @@ export function browseButton(tab: string, filter = '', { label = '', zone = '' }
   return `<a class="crawl-browse" data-browse="${esc(tab)}"${filter ? ` data-browse-filter="${esc(filter)}"` : ''}${zone ? ` data-browse-zone="${esc(zone)}"` : ''} data-tooltip="${tip}" aria-label="${tip}"><i class="fa-solid fa-magnifying-glass"></i>${label ? ` ${esc(label)}` : ''}</a>`
 }
 
+/**
+ * The Compendium sidebar's search finds parts of words too. Foundry's own search matches whole-word prefixes
+ * ("sword" doesn't find "Longsword"); this adds, after Foundry's matches, the index entries whose names contain
+ * every word of the query, from the packs the user can see and the document types the sidebar's filter allows.
+ */
+function partialSearchDirectory(Base: any) {
+  return class CrawlCompendiumDirectory extends Base {
+    _matchSearchDocuments(query: string, documents: Set<any>) {
+      super._matchSearchDocuments(query, documents)
+      const types: Set<string> = this.activeFilters ?? new Set()
+      const candidates: { entry: any; type: string }[] = []
+      for (const pack of game.packs) {
+        if (types.size && !types.has(pack.documentName)) continue
+        if (!pack.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED)) continue
+        for (const entry of pack.index) candidates.push({ entry, type: pack.documentName })
+      }
+      const skip = new Set<string>([...documents].map((entry: any) => entry.uuid))
+      for (const entry of partialNameMatches(candidates, query, { skip })) documents.add(entry)
+    }
+  }
+}
+
 export function registerCompendiumBrowser() {
+  CONFIG.ui.compendium = partialSearchDirectory(CONFIG.ui.compendium)
   Handlebars.registerHelper('crawlBrowse', (options: any) => {
     const hash = options?.hash ?? {}
     return new Handlebars.SafeString(browseButton(String(hash.tab ?? 'skills'), String(hash.filter ?? ''), { label: String(hash.label ?? ''), zone: String(hash.zone ?? '') }))

@@ -149,3 +149,18 @@ test('button presets parse into filters, ranges, tags and search', () => {
   assert.deepEqual(parsePreset(''), {})
   assert.deepEqual(parsePreset('broken;:x;y:'), {})
 })
+
+test('the Compendium sidebar finds parts of words, as the browser does', async () => {
+  const { partialNameMatches } = await import('../src/rules/compendium-browser.ts')
+  const item = (name, uuid) => ({ entry: { name, uuid }, type: 'Item' })
+  const candidates = [item('Longsword', 'a'), item('Sword of Ages', 'b'), item('Shortbow', 'c'), item('Épée Sword', 'd'), { entry: { name: 'Swordfish', uuid: 'e' }, type: 'Actor' }]
+  const names = (list) => list.map((entry) => entry.name)
+  assert.deepEqual(names(partialNameMatches(candidates, 'sword')), ['Épée Sword', 'Longsword', 'Sword of Ages', 'Swordfish'])
+  assert.deepEqual(names(partialNameMatches(candidates, 'long SWORD')), ['Longsword'])
+  assert.deepEqual(names(partialNameMatches(candidates, 'epee')), ['Épée Sword'])
+  // Already found by Foundry's own search: not added twice.
+  assert.deepEqual(names(partialNameMatches(candidates, 'sword', { skip: new Set(['b']) })), ['Épée Sword', 'Longsword', 'Swordfish'])
+  // Per type cap.
+  assert.equal(partialNameMatches(candidates, 'sword', { limit: 1 }).length, 2)
+  assert.deepEqual(partialNameMatches(candidates, 'x'), [])
+})

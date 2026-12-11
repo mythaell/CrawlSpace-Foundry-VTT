@@ -482,3 +482,35 @@ export function parsePreset(text: string | undefined | null, tab?: TabSpec): Par
   }
   return state
 }
+
+/** Lowercase, accents stripped: how names are compared for partial-word search. */
+export const searchText = (text: unknown) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+
+/**
+ * Partial-word search, as the Compendium Browser searches: every word of the query appears somewhere in the
+ * name ("sword" finds "Longsword"). Up to `limit` matches per document type, names A–Z, skipping uuids already found.
+ */
+export function partialNameMatches<T extends { name?: string; uuid?: string }>(
+  candidates: { entry: T; type: string }[],
+  query: string,
+  { limit = 25, skip = new Set<string>() }: { limit?: number; skip?: Set<string> } = {},
+): T[] {
+  const words = searchText(query).split(/\s+/).filter((word) => word.length > 1)
+  if (!words.length) return []
+  const counts = new Map<string, number>()
+  const found: T[] = []
+  const sorted = candidates.filter(({ entry }) => entry.uuid && !skip.has(entry.uuid)).sort((a, b) => String(a.entry.name ?? '').localeCompare(String(b.entry.name ?? '')))
+  for (const { entry, type } of sorted) {
+    const name = searchText(entry.name)
+    if (!words.every((word) => name.includes(word))) continue
+    const count = counts.get(type) ?? 0
+    if (count >= limit) continue
+    counts.set(type, count + 1)
+    found.push(entry)
+  }
+  return found
+}
