@@ -32,10 +32,13 @@ test('Meditation results map to the four tiers', () => {
   assert.equal(meditationTier('Crit miss'), 'criticalFailure')
 })
 
-test('Meditation recovers a share of max mana, rounded down', () => {
+test('Meditation recovers a share of max mana, rounded up', () => {
   assert.equal(meditationMana('criticalSuccess', 60), 12)
   assert.equal(meditationMana('success', 60), 6)
-  assert.equal(meditationMana('failure', 30), 1)
+  assert.equal(meditationMana('failure', 30), 2)
+  assert.equal(meditationMana('success', 9), 1)
+  assert.equal(meditationMana('failure', 15), 1)
+  assert.equal(meditationMana('criticalSuccess', 13), 3)
   assert.equal(meditationMana('criticalFailure', 110), 0)
 })
 

@@ -21,8 +21,8 @@ export function meditationTier(outcome: AttackOutcome): MeditationTier {
   return 'failure'
 }
 
-/** Mana a Meditation result recovers, before capping at max mana. */
-export const meditationMana = (tier: MeditationTier, max: number) => pctOf(max, MEDITATION_PCT[tier])
+/** Mana a Meditation result recovers, rounded up, before capping at max mana. */
+export const meditationMana = (tier: MeditationTier, max: number) => Math.ceil((Math.max(0, Number(max) || 0) * MEDITATION_PCT[tier]) / 100)
 
 /** Meditation takes 10 minutes. */
 export const MEDITATION_SECONDS = 600
