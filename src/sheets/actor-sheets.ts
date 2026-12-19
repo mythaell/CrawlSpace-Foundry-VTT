@@ -1,3 +1,4 @@
+import { giveItem, isGiveable } from '../actors/item-transfer'
 import { partyChoices, setCrawlerParty } from '../actors/party'
 import { adoptShownOrder, bindTableSorts } from './table-sort'
 import { liftingLimit } from '../rules/crb-rules'
@@ -175,6 +176,8 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // The race and class items, for the ⋮ beside their fields (opens the one the crawler has).
     context.buildOwned = { race: actor.items.some((item: any) => item.type === 'race'), class: actor.items.some((item: any) => item.type === 'class') }
     context.systemFields = actor.system.schema.fields
+    // A mob's reward multiplier: what it covers (rules/mob-loot.ts).
+    context.lootMultiplyChoices = { gold: 'CRAWLSPACE.Mob.LootMultiplyGold', junk: 'CRAWLSPACE.Mob.LootMultiplyJunk', both: 'CRAWLSPACE.Mob.LootMultiplyBoth' }
     context.stats = STAT_KEYS.map((key) => ({
       key,
       ...STATS[key],
@@ -534,6 +537,8 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * one at a time so quick repeated adds see the stack the last one made.
    */
   async _onDropItem(event: DragEvent, item: any) {
+    // From another actor's inventory (or a loot chest): it moves here, or copies with Ctrl held (actors/item-transfer.ts).
+    if (item?.parent?.documentName === 'Actor' && item.parent.uuid !== this.actor.uuid && isGiveable(item)) return giveItem(item, this.actor, { copy: event.ctrlKey || event.metaKey })
     if (!this.actor.isOwner || !item || item.parent?.uuid === this.actor.uuid || !isStackableType(item.type)) return super._onDropItem(event, item)
     return queueStacking(this.actor, async () => {
       const items = this.actor.items.contents

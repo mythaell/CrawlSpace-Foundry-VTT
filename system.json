@@ -36,7 +36,12 @@
       "minion": { "htmlFields": ["description", "notes"] },
       "companion": { "htmlFields": ["description", "notes", "companion.accessories"] },
       "npc": { "htmlFields": ["description", "notes"] },
-      "personalSpace": { "htmlFields": ["description", "notes"] }
+      "personalSpace": { "htmlFields": ["description", "notes"] },
+      "lootChest": {
+        "htmlFields": [
+          "description"
+        ]
+      }
     },
     "Item": {
       "skill": { "htmlFields": ["description"] },

@@ -13,6 +13,7 @@ import { killerCrawlerOf } from '../effects/kill-marks'
 import { buyersFor, defaultBuyer } from './shop'
 import { planStacking, type StackItem } from '../rules/item-stacking'
 import { mobDeathLoot } from '../rules/mob-loot'
+import { chestItemTakeable, chestItemVisible, chestLeaves } from '../rules/loot-chest'
 import { DEFAULT_LOOT_SECONDS, cleanLootState, isLootType, lootClosed, lootCombatEnded, lootOpened, lootSeconds, lootTurn, mayLoot, newLootState, takeCount, type LootRule } from '../rules/looting'
 
 const FLAG = 'loot'
@@ -26,6 +27,13 @@ export const lootRule = (): LootRule => ({
 
 const deadId = () => CONFIG.specialStatusEffects?.DEFEATED ?? 'dead'
 export const isDead = (actor: any) => !!actor?.statuses?.has?.(deadId())
+/** A loot chest (actors/loot-chest.ts) is looted like a body while it is unlocked. */
+const isChest = (actor: any) => actor?.type === 'lootChest'
+const chestShut = (actor: any) => isChest(actor) && !!actor.system?.locked
+/** What a loot window can open: a dead body, or a loot chest. */
+const lootable = (actor: any) => isDead(actor) || isChest(actor)
+/** A chest item's settings: persistent, locked, who may see it. */
+const chestOf = (item: any) => item?.flags?.crawlspace?.chest ?? {}
 /** The body's loot state. One still waiting on a combat that is gone (ended while no GM was here) has waited long enough. */
 function stateOf(actor: any) {
   const state = cleanLootState(actor?.getFlag?.('crawlspace', FLAG))
@@ -39,14 +47,34 @@ const combatOf = (actor: any) =>
   (game.combats ?? []).find((combat: any) => combat.started && combat.combatants.some((combatant: any) => combatant.actor?.uuid === actor.uuid)) ?? null
 const lootItems = (actor: any): any[] => actor.items.filter((item: any) => isLootType(item.type))
 /** Where an actor's gold is kept: a crawler's purse, or the gold a mob carries. */
-const goldPath = (actor: any) => (actor?.type === 'crawler' ? 'system.details.gold' : actor?.type === 'mob' ? 'system.gold' : '')
+const goldPath = (actor: any) => (actor?.type === 'crawler' ? 'system.details.gold' : actor?.type === 'mob' || actor?.type === 'lootChest' ? 'system.gold' : '')
 const goldOf = (actor: any) => (goldPath(actor) ? Math.max(0, Math.floor(Number(foundry.utils.getProperty(actor, goldPath(actor))) || 0)) : 0)
 const quantityOf = (item: any) => Math.max(1, Math.floor(Number(item.system?.quantity) || 1))
 /** A crawler's world actor UUID: the killer is stored this way, and the looters are world actors. */
 const baseUuid = (actor: any) => (actor?.isToken ? (actor.baseActor ?? actor) : actor)?.uuid ?? ''
 
 /** A player with a crawler may loot a dead body they don't own (their own opens its sheet as usual). */
-export const lootsOnDoubleClick = (actor: any, user: any) => isDead(actor) && !user.isGM && !actor.isOwner && buyersFor(user).length > 0
+export const lootsOnDoubleClick = (actor: any, user: any) => lootable(actor) && !user.isGM && !actor.isOwner && buyersFor(user).length > 0
+
+/**
+ * The loot bag under a dead body's token (canvas/token-badges.ts), drawn only for a player one of whose crawlers may
+ * take from it now: while the killer has first pick, only the killer's player sees it; once their turn is over (they
+ * closed the window, or the wait ran out) everyone with a crawler does. A body with nothing left shows none. The GM
+ * and the body's own owners see none. Loot chests have no bag: they are plainly chests.
+ */
+export function showsLootBag(actor: any, user: any = game.user) {
+  if (!isDead(actor) || isChest(actor) || !lootsOnDoubleClick(actor, user)) return false
+  if (!lootItems(actor).length && !goldOf(actor)) return false
+  const state = stateOf(actor)
+  const now = Date.now()
+  return buyersFor(user).some((crawler: any) => mayLoot(state, lootRule(), now, crawler.uuid, false))
+}
+
+/** The items this looter sees in the body or chest: in a chest, those kept for other crawlers are hidden. */
+const seenItems = (actor: any, looterUuid: string, isGM: boolean) => lootItems(actor).filter((item: any) => !isChest(actor) || chestItemVisible(chestOf(item), looterUuid, isGM))
+/** Of those, the ones they may take: not locked, and the chest isn't locked. */
+const takeableItems = (actor: any, looterUuid: string, isGM: boolean) =>
+  seenItems(actor, looterUuid, isGM).filter((item: any) => !isChest(actor) || chestItemTakeable(chestOf(item), looterUuid, chestShut(actor), isGM))
 
 export class LootWindow extends ActorPopup {
   static DEFAULT_OPTIONS: any = {
@@ -87,10 +115,12 @@ export class LootWindow extends ActorPopup {
     const looter = this.looter
     const state = stateOf(this.actor)
     const turn = lootTurn(state, lootRule(), Date.now())
-    const may = !!looter && mayLoot(state, lootRule(), Date.now(), looter.uuid, game.user.isGM)
+    const shut = chestShut(this.actor) && !game.user.isGM
+    const may = !!looter && !shut && mayLoot(state, lootRule(), Date.now(), looter.uuid, game.user.isGM)
     const killer: any = turn.open === 'killer' ? fromUuidSync(turn.killer) : null
-    const status =
-      turn.open === 'all'
+    const status = shut
+      ? game.i18n.localize('CRAWLSPACE.Chest.IsLocked')
+      : turn.open === 'all'
         ? ''
         : may
           ? t('YouFirst')
@@ -99,13 +129,17 @@ export class LootWindow extends ActorPopup {
             : turn.secondsLeft === null
             ? t('WaitOpen', { killer: killer?.name ?? '?' })
             : t('Wait', { killer: killer?.name ?? '?', seconds: turn.secondsLeft })
-    const items = lootItems(this.actor).map((item: any) => ({
+    const looterUuid = looter?.uuid ?? ''
+    const chest = isChest(this.actor)
+    const items = seenItems(this.actor, looterUuid, game.user.isGM).map((item: any) => ({
       id: item.id,
       name: item.name,
       img: item.img,
       quantity: quantityOf(item),
       stack: quantityOf(item) > 1,
-      equipped: !!item.system?.equipped,
+      equipped: !chest && !!item.system?.equipped,
+      locked: chest && !!chestOf(item).locked && !game.user.isGM,
+      persistent: chest && !!chestOf(item).persistent,
     }))
     return {
       portrait: this.actor.img,
@@ -114,7 +148,8 @@ export class LootWindow extends ActorPopup {
       gold: goldOf(this.actor),
       may,
       status,
-      waiting: !may && turn.open === 'killer',
+      waiting: !shut && !may && turn.open === 'killer',
+      locked: shut,
       looters: buyersFor(game.user).map((actor: any) => ({ id: actor.id, name: actor.name, selected: actor.id === looter?.id })),
       manyLooters: buyersFor(game.user).length > 1,
       empty: !items.length && !goldOf(this.actor),
@@ -178,7 +213,7 @@ export class LootWindow extends ActorPopup {
   }
 
   static #onTakeAll(this: LootWindow) {
-    return this.#take(lootItems(this.actor).map((item: any) => item.id), undefined, goldOf(this.actor))
+    return this.#take(takeableItems(this.actor, this.looter?.uuid ?? '', game.user.isGM).map((item: any) => item.id), undefined, goldOf(this.actor))
   }
 
   static #onTakeGold(this: LootWindow) {
@@ -193,7 +228,8 @@ const stackItemOf = (item: any): StackItem => ({ type: item.type, name: item.nam
 async function lootParties(userId: string, bodyUuid: string, looterUuid?: string) {
   const user = game.users.get(userId)
   const body: any = await fromUuid(bodyUuid).catch(() => null)
-  if (!user || body?.documentName !== 'Actor' || !isDead(body)) return null
+  if (!user || body?.documentName !== 'Actor' || !lootable(body)) return null
+  if (chestShut(body) && !user.isGM) return null
   if (looterUuid === undefined) return { user, body, looter: null }
   const looter: any = await fromUuid(looterUuid).catch(() => null)
   if (looter?.documentName !== 'Actor' || looter.type !== 'crawler' || looter.uuid === body.uuid) return null
@@ -221,8 +257,11 @@ async function takeLoot(userId: string, bodyUuid: string, looterUuid: string, it
   const { user, body, looter } = found
   if (!mayLoot(stateOf(body), lootRule(), Date.now(), looter.uuid, user.isGM)) return
   const ids = Array.isArray(itemIds) ? itemIds.map(String) : []
-  const items = ids.map((id) => body.items.get(id)).filter((item: any) => item && isLootType(item.type))
+  const allowed = new Set(takeableItems(body, looter.uuid, user.isGM).map((item: any) => item.id))
+  const items = ids.map((id) => body.items.get(id)).filter((item: any) => item && allowed.has(item.id))
   const counts = items.map((item: any) => (ids.length === 1 ? takeCount(quantity, quantityOf(item)) : quantityOf(item)))
+  // A chest's persistent item stays: the looter gets copies.
+  const leaving = items.map((item: any, index: number) => (isChest(body) ? chestLeaves(chestOf(item), counts[index]) : counts[index]))
   const coins = Math.min(goldOf(body), Math.max(0, Math.floor(Number(gold) || 0)))
   if (!items.length && !coins) return
 
@@ -230,6 +269,7 @@ async function takeLoot(userId: string, bodyUuid: string, looterUuid: string, it
   const incoming = items.map((item: any, index: number) => {
     const data = item.toObject()
     delete data._id
+    if (data.flags?.crawlspace?.chest) delete data.flags.crawlspace.chest
     data.system = { ...data.system, equipped: false, ...('hand' in (data.system ?? {}) ? { hand: '' } : {}), ...('quantity' in (data.system ?? {}) ? { quantity: counts[index] } : {}) }
     return data
   })
@@ -245,8 +285,8 @@ async function takeLoot(userId: string, bodyUuid: string, looterUuid: string, it
   if (coins) await looter.update({ 'system.details.gold': goldOf(looter) + coins })
 
   // Off the body: part of a stack leaves the rest.
-  const updates = items.map((item: any, index: number) => ({ item, left: quantityOf(item) - counts[index] })).filter((entry) => entry.left > 0)
-  const deletes = items.filter((_item: any, index: number) => quantityOf(_item) - counts[index] <= 0).map((item: any) => item.id)
+  const updates = items.map((item: any, index: number) => ({ item, left: quantityOf(item) - leaving[index] })).filter((entry, index) => leaving[index] > 0 && entry.left > 0)
+  const deletes = items.filter((_item: any, index: number) => leaving[index] > 0 && quantityOf(_item) - leaving[index] <= 0).map((item: any) => item.id)
   if (updates.length) await body.updateEmbeddedDocuments('Item', updates.map(({ item, left }) => ({ _id: item.id, 'system.quantity': left })))
   if (deletes.length) await body.deleteEmbeddedDocuments('Item', deletes)
   if (coins) await body.update({ [goldPath(body)]: goldOf(body) - coins })
@@ -307,6 +347,15 @@ export function registerLooting() {
 
   // The junk is ready before the first death, so the roll lands inside the damage card's Undo.
   Hooks.once('ready', () => void (game.user.isGM && junkData().catch(() => null)))
+  // The loot bag follows the body's state: turns end on a clock as well as on updates, so tokens whose bag should
+  // appear or go away are redrawn every second (only dead tokens are checked).
+  window.setInterval(() => {
+    if (!canvas?.ready || game.user.isGM) return
+    for (const token of canvas.tokens?.placeables ?? []) {
+      if (!token.actor || (!isDead(token.actor) && !token._crawlLootBag)) continue
+      if (showsLootBag(token.actor) !== !!token._crawlLootBag) token.renderFlags.set({ redrawEffects: true })
+    }
+  }, 1000)
   registerGmTool('lootOpen', openLoot)
   registerGmTool('lootClose', closeLoot)
   registerGmTool('lootTake', takeLoot)
@@ -321,7 +370,7 @@ export function registerLooting() {
       const uuid = killer && baseUuid(killer) !== baseUuid(actor) ? baseUuid(killer) : ''
       // A mob (not someone's pet or minion) rolls what it carries, once: written here, inside the damage card's
       // action, so its Undo takes the gold and junk back too.
-      const rolled = actor.type === 'mob' && !actor.system?.master ? mobDeathLoot({ floor: actor.system?.floor, gold: actor._source?.system?.gold, rolled: !!actor.getFlag('crawlspace', 'lootRolled') }) : null
+      const rolled = actor.type === 'mob' && !actor.system?.master ? mobDeathLoot({ floor: actor.system?.floor, gold: actor._source?.system?.gold, rolled: !!actor.getFlag('crawlspace', 'lootRolled'), multiplier: actor.system?.lootMultiplier, multiplies: actor.system?.lootMultiplies }) : null
       await actor.update({
         [`flags.crawlspace.${FLAG}`]: newLootState(uuid, Date.now(), combatOf(actor)?.id),
         ...(rolled ? { 'flags.crawlspace.lootRolled': true, 'system.gold': rolled.gold } : {}),

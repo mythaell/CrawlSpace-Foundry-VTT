@@ -16,7 +16,7 @@ import { handlingSkillNames, isExplosive } from '../rules/explosives'
 import { cooldownFor, cooldownLabel, itemCooldown, startCooldowns, withCooldowns } from '../effects/cooldowns'
 import { penaltyModifiers, rollAttack, rollDamage, type AttackSource, type Modifier } from '../dice/rolls'
 import { resolveFormulaTokens } from '../rules/core'
-import { damageBonuses, piercesArmor, type DamageKind } from '../effects/specials'
+import { attackBonus, damageBonuses, piercesArmor, type DamageKind } from '../effects/specials'
 import { scrollSpell, scrollSpellItem } from './scrolls'
 import { handItem, heldItems, planEquip } from '../rules/hands'
 import { attackAtRange } from '../rules/proximity'
@@ -201,6 +201,9 @@ export function resolveAttack(actor: any, row: AttackRow, sourceItem?: any): Att
   const spell = source?.type === 'spell' ? source : skill?.type === 'spell' ? skill : null
   const weapon = !source || source.type === 'weapon'
   const kind: DamageKind = source?.type === 'spell' ? 'spell' : source?.type === 'skill' ? 'skill' : undefined
+  // Attack Bonus rules that cover this attack add to the roll.
+  const hitBonus = attackBonus(actor, [row.name, ...(source ? [source.name] : []), ...(skill ? [skill.name] : []), ...(spell ? [] : [ranged ? 'Ranged' : 'Melee'])], weapon, kind, Number(skill?.system?.rank?.total) || 0, spell ? undefined : ranged)
+  if (hitBonus) modifiers.push({ label: game.i18n.localize('CRAWLSPACE.Rules.Type.attackBonus'), value: hitBonus })
   let formula = String(row.damage ?? '').trim()
   let rankDice = ''
   if (!formula && source?.type === 'consumable') formula = source.system.damage?.formula ?? ''

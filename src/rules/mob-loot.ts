@@ -55,9 +55,22 @@ export function averageDice(formula: string) {
 export const setGold = (value: unknown): number | null =>
   value === null || value === undefined || value === '' || !Number.isFinite(Number(value)) ? null : Math.max(0, Math.floor(Number(value)))
 
-/** What a mob rolls on its death: nothing if it already rolled; else junk, and gold unless the GM set it. */
-export function mobDeathLoot(input: { floor: unknown; gold: unknown; rolled: boolean }, random: () => number = Math.random) {
+/** The reward multiplier: a number from 0 up (1 when blank or bad), and whether it covers gold, junk or both. */
+export function lootMultiplier(value: unknown, covers: unknown) {
+  const number = Number(value)
+  const times = value === null || value === undefined || value === '' || !Number.isFinite(number) || number < 0 ? 1 : number
+  const which = covers === 'gold' || covers === 'junk' ? covers : 'both'
+  return { gold: which === 'junk' ? 1 : times, junk: which === 'gold' ? 1 : times }
+}
+
+/**
+ * What a mob rolls on its death: nothing if it already rolled; else junk, and gold unless the GM set it. The
+ * multiplier scales the rolled rewards (rounded down); gold the GM set stays as set.
+ */
+export function mobDeathLoot(input: { floor: unknown; gold: unknown; rolled: boolean; multiplier?: unknown; multiplies?: unknown }, random: () => number = Math.random) {
   if (input.rolled) return null
   const fixed = setGold(input.gold)
-  return { gold: fixed ?? rollDice(mobGoldDice(input.floor), random), goldRolled: fixed === null, junk: rollDice(MOB_JUNK_DICE, random) }
+  const times = lootMultiplier(input.multiplier, input.multiplies)
+  const gold = fixed ?? Math.floor(rollDice(mobGoldDice(input.floor), random) * times.gold)
+  return { gold, goldRolled: fixed === null, junk: Math.floor(rollDice(MOB_JUNK_DICE, random) * times.junk) }
 }

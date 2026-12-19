@@ -1,0 +1,38 @@
+{{!-- A loot chest (sheets/loot-chest-sheet.ts): its lock, gold and items. Drop items anywhere to add them. --}}
+<section class="crawl-chest">
+  <header class="crawl-chest-head">
+    <img class="crawl-chest-img" src="{{actor.img}}" alt="" data-action="editImage" data-edit="img">
+    <div class="crawl-chest-title">
+      <input class="crawl-chest-name" type="text" name="name" value="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
+      <div class="crawl-chest-meta">
+        <button type="button" class="crawl-chest-lock {{#if system.locked}}locked{{/if}}" data-action="toggleLock" {{#unless editable}}disabled{{/unless}} data-tooltip="{{#if system.locked}}{{localize 'CRAWLSPACE.Chest.UnlockHint'}}{{else}}{{localize 'CRAWLSPACE.Chest.LockHint'}}{{/if}}">
+          <i class="fa-solid {{#if system.locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i> {{#if system.locked}}{{localize "CRAWLSPACE.Chest.Locked"}}{{else}}{{localize "CRAWLSPACE.Chest.Unlocked"}}{{/if}}
+        </button>
+        <label class="gold"><i class="fa-solid fa-coins"></i> {{localize "CRAWLSPACE.Chest.Gold"}} <input type="number" name="system.gold" value="{{systemSource.gold}}" min="0" step="1" {{#unless editable}}disabled{{/unless}}></label>
+      </div>
+    </div>
+  </header>
+
+  <p class="hint">{{localize "CRAWLSPACE.Chest.Hint"}}</p>
+  <ol class="crawl-chest-items">
+    {{#each items as |item|}}
+    <li class="crawl-chest-item draggable {{#if item.locked}}is-locked{{/if}}" data-item-id="{{item.id}}">
+      <img src="{{item.img}}" alt="">
+      <a class="crawl-chest-item-name" data-action="editItem">{{item.name}}</a>
+      {{#if item.hasQuantity}}<input type="number" class="crawl-chest-qty" data-item-qty value="{{item.quantity}}" min="0" step="1" {{#unless @root.editable}}disabled{{/unless}} aria-label="{{localize 'CRAWLSPACE.Looting.Quantity'}}">{{/if}}
+      <span class="crawl-chest-controls">
+        <a class="{{#if item.persistent}}on{{/if}}" data-action="toggleFlag" data-flag="persistent" data-tooltip="{{#if item.persistent}}{{localize 'CRAWLSPACE.Chest.PersistentOn'}}{{else}}{{localize 'CRAWLSPACE.Chest.PersistentOff'}}{{/if}}"><i class="fa-solid fa-infinity"></i></a>
+        <a class="{{#if item.locked}}on{{/if}}" data-action="toggleFlag" data-flag="locked" data-tooltip="{{#if item.locked}}{{localize 'CRAWLSPACE.Chest.ItemLockedOn'}}{{else}}{{localize 'CRAWLSPACE.Chest.ItemLockedOff'}}{{/if}}"><i class="fa-solid {{#if item.locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i></a>
+        <a class="{{#if item.viewers}}on{{/if}}" data-action="viewers" data-tooltip="{{item.viewersTip}}"><i class="fa-solid {{#if item.viewers}}fa-eye-low-vision{{else}}fa-eye{{/if}}"></i>{{#if item.viewers}}<small>{{item.viewers}}</small>{{/if}}</a>
+        {{#if @root.isGM}}<a data-action="give" data-tooltip="{{localize 'CRAWLSPACE.Chest.GiveHint'}}"><i class="fa-solid fa-hand-holding"></i></a>{{/if}}
+        {{#if @root.editable}}<a data-action="deleteItem" data-tooltip="{{localize 'CRAWLSPACE.Item.Delete'}}"><i class="fa-solid fa-trash"></i></a>{{/if}}
+      </span>
+    </li>
+    {{else}}
+    <li class="crawl-chest-empty hint">{{localize "CRAWLSPACE.Chest.Empty"}}</li>
+    {{/each}}
+  </ol>
+
+  <h3 class="pf-section">{{localize "CRAWLSPACE.Item.Description"}}</h3>
+  {{#if editable}}<prose-mirror name="system.description" value="{{systemSource.description}}" toggled>{{{enrichedDescription}}}</prose-mirror>{{else}}{{{enrichedDescription}}}{{/if}}
+</section>

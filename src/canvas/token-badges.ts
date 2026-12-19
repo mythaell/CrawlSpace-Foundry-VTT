@@ -7,12 +7,15 @@
 import { badgeLayout, badgeSize } from '../rules/token-badges'
 import { isStackable } from '../effects/stacks'
 import { viewerVisionSource } from './viewer-vision'
-import { LootWindow, lootsOnDoubleClick } from '../apps/looting'
+import { LootWindow, lootsOnDoubleClick, showsLootBag } from '../apps/looting'
 
 const DISC = 0x0b2a4e
 const RIM = 0xd8ecff
 /** The icon's share of the badge. */
 const ICON = 0.78
+/** The loot bag under a body a player's crawler may loot (apps/looting.ts showsLootBag). */
+const LOOT_BAG = 'icons/svg/item-bag.svg'
+const LOOT_TINT = 0xffd36b
 
 type Badge = { crawlBadge: { disc: any; icon: any; mask: any; stacks?: any } } & Record<string, any>
 
@@ -84,6 +87,21 @@ export function createCrawlToken(Base: any) {
         text.anchor.set(0.5, 0.5)
         child.crawlBadge.stacks = child.addChild(text)
       }
+      // The loot bag: drawn for this user only, at the bottom of the token.
+      this._crawlLootBag = null
+      if (showsLootBag(this.actor)) {
+        const texture = await foundry.canvas.loadTexture(LOOT_BAG)
+        if (texture) {
+          const bag: any = new PIXI.Container()
+          const disc = new PIXI.Graphics()
+          const icon = new PIXI.Sprite(texture)
+          icon.anchor.set(0.5, 0.5)
+          icon.tint = LOOT_TINT
+          bag.addChild(disc, icon)
+          bag.crawlLootBag = { disc, icon }
+          this._crawlLootBag = this.effects.addChild(bag)
+        }
+      }
       this.renderFlags.set({ refreshEffects: true })
     }
 
@@ -117,6 +135,14 @@ export function createCrawlToken(Base: any) {
           stacks.position.set(size * 0.36, size * 0.3)
         }
       })
+      // The loot bag sits on the bottom edge, centered, the size of a badge.
+      const bag = this._crawlLootBag
+      if (bag?.crawlLootBag) {
+        const { disc, icon } = bag.crawlLootBag
+        bag.position.set(width / 2, height - size * 0.15)
+        disc.clear().beginFill(DISC, 0.9).lineStyle(line, LOOT_TINT, 0.9).drawCircle(0, 0, size / 2 - line / 2).endFill()
+        icon.width = icon.height = size * 0.62
+      }
       const overlay = this.effects.overlay
       if (overlay) {
         const edge = Math.min(width * 0.6, height * 0.6)

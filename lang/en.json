@@ -6,7 +6,8 @@
       "minion": "Minion",
       "npc": "NPC",
       "companion": "Pet / Mount",
-      "personalSpace": "Personal Space"
+      "personalSpace": "Personal Space",
+      "lootChest": "Loot Chest"
     },
     "Item": {
       "skill": "Skill",
@@ -247,7 +248,8 @@
       "PortraitHint": "Click to change the image",
       "FillDamage": "Fill skill damage from compendium",
       "FillDamageDone": "Filled damage for {count} skills and spells.",
-      "PersonalSpace": "CrawlSpace Personal Space"
+      "PersonalSpace": "CrawlSpace Personal Space",
+      "LootChest": "CrawlSpace Loot Chest"
     },
     "Section": {
       "Stats": "Stats",
@@ -773,6 +775,12 @@
       "KindBoss": "Boss",
       "Gold": "Gold",
       "GoldRoll": "Roll",
+      "LootMultiplier": "Reward ×",
+      "LootMultiplierHint": "Multiplies what it rolls when it dies: 1 gives the rolled rewards as they are, 10 gives ten times as much. Gold you set above isn't multiplied.",
+      "LootMultiplies": "Applies to",
+      "LootMultiplyGold": "Gold",
+      "LootMultiplyJunk": "Junk",
+      "LootMultiplyBoth": "Gold and junk",
       "GoldHint": "Gold its body carries, for crawlers to loot. Blank: rolled for its floor when it dies, along with 1d6 Misc. Junk.",
       "Crawler": "Crawler",
       "CrawlerHint": "A GM-run crawler on the mob sheet: it joins a party and stands with it on the boss battle splash.",
@@ -2366,6 +2374,11 @@
         "fastInterval": "Faster every",
         "fastStat": "Faster once Rank reaches",
         "scope": "Covers",
+        "onlyWhen": "Only when",
+        "bonus": "Bonus",
+        "maxSlots": "Most slots per hit",
+        "hitsFrom": "Hits from",
+        "unlessResult": "Unless the attack is",
         "armorPiercing": "Armor piercing",
         "from": "From",
         "cap": "Rank cap",
@@ -2434,6 +2447,8 @@
         "cleanupDamage": "Clean Up Damage",
         "armorPiercing": "Armor Piercing",
         "damageBonus": "Damage Bonus",
+        "attackBonus": "Attack Bonus (to hit)",
+        "slotCap": "Health Slot Cap",
         "magicDamageCap": "Magic Damage Cap",
         "areaDamageHalf": "Half Area Damage",
         "manaPerRound": "Mana Regeneration",
@@ -2469,6 +2484,8 @@
       "Special": {
         "armorPiercing": "Armor piercing",
         "damageBonus": "Damage bonus",
+        "attackBonus": "Attack bonus",
+        "slotCap": "Health slot cap",
         "magicDamageCap": "Magic damage cap",
         "areaDamageHalf": "Half area damage",
         "manaPerRound": "Mana per round",
@@ -2528,8 +2545,24 @@
         "self": "Yourself",
         "other": "The other side (target or attacker)"
       },
+      "HealthWhen": {
+        "always": "Always",
+        "hurt": "Below full health",
+        "half": "At half health or less"
+      },
+      "SlotCapScope": {
+        "melee": "Melee attacks",
+        "ranged": "Ranged attacks",
+        "all": "Any attack"
+      },
+      "SlotCapUnless": {
+        "amazing": "An Amazing Success or better",
+        "critical": "A Critical Success",
+        "never": "Never (always capped)"
+      },
       "DamageScope": {
         "named": "Named attacks only",
+        "all": "All attacks",
         "weapon": "Weapon attacks",
         "skills": "Skill attacks",
         "spells": "Spell attacks",
@@ -3285,6 +3318,42 @@
       "Kindbackground": "background",
       "Kinddeity": "deity"
     },
+    "Chest": {
+      "Locked": "Locked",
+      "Unlocked": "Unlocked",
+      "Lock": "Lock the chest",
+      "Unlock": "Unlock the chest",
+      "LockHint": "Unlocked: crawlers can loot it. Click to lock it.",
+      "UnlockHint": "Locked: crawlers can't loot it. Click to unlock it.",
+      "NowLocked": "{name} is locked.",
+      "NowUnlocked": "{name} is unlocked: crawlers can loot it.",
+      "IsLocked": "It's locked.",
+      "Gold": "Gold",
+      "Hint": "Drop items anywhere on this sheet to put them in. Drag one onto a crawler's token or sheet to hand it over, or use Give. While unlocked, crawlers double-click the chest to loot it.",
+      "Empty": "Nothing in it yet.",
+      "OnlyItems": "Only inventory items go in a chest.",
+      "PersistentOn": "Persistent: taking it gives a copy and it stays. Click to make it ordinary.",
+      "PersistentOff": "Ordinary: it leaves when taken. Click to make it persistent.",
+      "ItemLockedOn": "Locked: crawlers see it but can't take it. Click to unlock it.",
+      "ItemLockedOff": "Crawlers can take it. Click to lock it.",
+      "Everyone": "Every crawler can see it. Click to keep it for certain crawlers.",
+      "OnlyFor": "Only {names} can see it. Click to change.",
+      "ViewersTitle": "Who can see {item}",
+      "ViewersHint": "Tick the crawlers who may see it. Tick none and everyone can.",
+      "NoCrawlers": "No player crawlers in this world.",
+      "Save": "Save",
+      "GiveHint": "Give it to a crawler",
+      "GiveTitle": "Give {name}",
+      "GiveTo": "To",
+      "HowMany": "How many",
+      "Give": "Give",
+      "Given": "{item} given to {name}.",
+      "ItemLocked": "That one is locked."
+    },
+    "Give": {
+      "NotAllowed": "You can only hand over items of your own to someone else.",
+      "Gave": "{item} is now with {name}."
+    },
     "Area": {
       "OutsideArea": "{name} is outside the placed area, so takes no damage from it. Move the token or place the area again to change that.",
       "Title": "Area",
@@ -3359,6 +3428,7 @@
       "Take": "Take",
       "TakeAll": "Take all",
       "Quantity": "How many",
+      "Persistent": "Always here: taking it gives you a copy.",
       "Equipped": "equipped",
       "Gold": "{gold} Gold",
       "Empty": "Nothing left to take.",

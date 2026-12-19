@@ -6,6 +6,7 @@
  * The Action HUD (a personal setting) is that bar for the selected crawler, with Attacks, Actions and Interrupts
  * buttons that open floating tables of the sheet's own attack and action rows.
  */
+import { mobAttackSources, withMobBonuses } from '../actors/mob-attacks'
 import { actionRowsOf, addToHotlist, ActorPopup, cooldownState, droppedItem, hotlistOf, HotlistConfig, runAction } from './actions-config'
 import { clearSlot } from '../rules/hotlist'
 import { itemCooldown, refreshCooldowns } from '../effects/cooldowns'
@@ -309,7 +310,8 @@ export function mobAttackSource(actor: any, attack: any) {
     modifiers: [{ label: t('Mob.ToHit'), value: (attack.toHit ?? 10) - 10 }, ...penaltyModifiers(actor)],
     sources: [attack.name],
     ranged: attack.ranged,
-    damage: { formula: attack.damage, types: attack.damageTypes, armorPiercing: attack.armorPiercing, magic: attack.magic, area: !!(String(attack.areaFeet ?? '').trim() || String(attack.aoeType ?? '').trim()) },
+    // Its Damage Bonus rules too (actors/mob-attacks.ts).
+    damage: withMobBonuses(actor, attack, { formula: attack.damage, types: attack.damageTypes ?? [], armorPiercing: attack.armorPiercing, magic: attack.magic, area: !!(String(attack.areaFeet ?? '').trim() || String(attack.aoeType ?? '').trim()) }),
     // Automated Animations plays it by its name, or the animation the GM set for it (tokens/animations.ts).
     item: mobAttackAnimationItem(actor, attack),
   }
@@ -348,7 +350,7 @@ export async function useMobAttack(actor: any, attack: any, options: { fast?: bo
 export function mobAttackDamage(actor: any, attack: any, tier: 'normal' | 'critical' = 'normal') {
   if (!attack.damage) return ui.notifications.warn(game.i18n.format('CRAWLSPACE.Warn.NoDamage', { name: attack.name }))
   const targets = [...game.user.targets].map((token: any) => token.actor?.uuid).filter(Boolean)
-  return rollDamage(actor, mobAttackSource(actor, attack).damage, { label: attack.name, tier, targets })
+  return rollDamage(actor, mobAttackSource(actor, attack).damage, { label: attack.name, tier, targets, sources: mobAttackSources(attack) })
 }
 
 /** Post a mob's ability (a name and its text) to chat. */

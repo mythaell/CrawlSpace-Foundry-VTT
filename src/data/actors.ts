@@ -1,3 +1,6 @@
+import { abilityRules } from '../rules/mob-ability-rules'
+import { attackBonus } from '../effects/specials'
+import { mobAttackKind, mobAttackSources } from '../rules/mob-attack-sources'
 import { modLostFor, mobEvadeAfterLoss, mobToHitAfterLoss, type LossKind } from '../rules/mod-loss'
 import { migrateMaster } from '../rules/follower-master'
 import { ATTITUDES, MOUNT_START, PET_START, followerActions, mountHealthSlots, petHealthSlots, petPendingStatPoints, sizeValue } from '../rules/pets'
@@ -370,6 +373,9 @@ export class MobData extends CrawlActorData {
       floor: integer(1, { min: 0 }),
       /** Gold it carries, looted from its body. Blank: rolled for its floor when it dies (apps/looting.ts). */
       gold: optionalNumber({ integer: true, min: 0 }),
+      /** Multiplies what it rolls on death (rules/mob-loot.ts): its gold, its junk, or both. 1 leaves the roll as it is. */
+      lootMultiplier: new fields.NumberField({ required: true, nullable: false, min: 0, initial: 1 }),
+      lootMultiplies: new fields.StringField({ required: true, initial: 'both', choices: ['gold', 'junk', 'both'] }),
       size: text(),
       type: text(),
       /** The creature's race, as a Changeling learns it on touch (actors/forms.ts): a race's name, or free text. */
@@ -430,6 +436,9 @@ export class MobData extends CrawlActorData {
   }
 
   prepareDerivedData() {
+    // Abilities the system knows (a Goblin's Spunk) work as rules, like an effect's (rules/mob-ability-rules.ts).
+    this.specials ??= []
+    for (const rule of abilityRules(this.abilities)) this.specials.push({ ...rule, itemId: '', effectId: '', stacks: 1, rank: 0 })
     // A deity is always its kind's level.
     this.level = mobLevel(this.kind, this.level)
     this.prepareAttributes()
@@ -474,6 +483,10 @@ export class MobData extends CrawlActorData {
         lostAll: !!stat?.modLost,
         lostAttack: modLostFor(stat, 'attack'),
       })
+      // Attack Bonus rules raise it, as they do a crawler's attack roll (effects/specials.ts).
+      const { weapon, kind, ranged } = mobAttackKind(attack)
+      const bonus = this.parent ? attackBonus(this.parent, mobAttackSources(attack), weapon, kind, 0, ranged) : 0
+      if (bonus && attack.toHit != null) attack.toHit += bonus
     }
   }
 

@@ -58,6 +58,9 @@ type Field = {
     | 'formLasts'
     | 'checkTier'
     | 'rewardKind'
+    | 'healthWhen'
+    | 'slotCapScope'
+    | 'slotCapUnless'
     | 'limit'
     | 'dieTarget'
     | 'dieValue'
@@ -176,9 +179,23 @@ const SPLIT_SPECIALS: RuleType[] = [
   specialRule('armorPiercing', [], () => ({}), () => ({ target: '', value: '' })),
   specialRule(
     'damageBonus',
-    [field('target', 'appliesTo', 'text'), field('value', 'formula', 'text'), field('types', 'damageTypes', 'damageTypes'), field('scope', 'scope', 'damageScope'), field('pierce', 'armorPiercing', 'yesNo')],
-    (d) => ({ target: d.target ?? '', value: d.value ?? '', types: (Array.isArray(d.damageTypes) ? d.damageTypes : []).join(', '), scope: d.damageScope ?? '', pierce: d.armorPiercing ? 'yes' : 'no' }),
-    (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageTypes: splitTypes(v.types), damageScope: v.scope || '', armorPiercing: v.pierce === 'yes' }),
+    [field('target', 'appliesTo', 'text'), field('value', 'formula', 'text'), field('types', 'damageTypes', 'damageTypes'), field('scope', 'scope', 'damageScope'), field('pierce', 'armorPiercing', 'yesNo'), field('when', 'onlyWhen', 'healthWhen')],
+    (d) => ({ target: d.target ?? '', value: d.value ?? '', types: (Array.isArray(d.damageTypes) ? d.damageTypes : []).join(', '), scope: d.damageScope ?? '', pierce: d.armorPiercing ? 'yes' : 'no', when: d.when ?? '' }),
+    (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageTypes: splitTypes(v.types), damageScope: v.scope || '', armorPiercing: v.pierce === 'yes', ...(v.when ? { when: String(v.when) } : {}) }),
+  ),
+  // To-hit for the attacks it covers: a crawler's attack roll, or a mob's attack to-hit (effects/specials.ts attackBonus).
+  specialRule(
+    'attackBonus',
+    [field('target', 'appliesTo', 'text'), field('value', 'bonus', 'text'), field('scope', 'scope', 'damageScope'), field('when', 'onlyWhen', 'healthWhen')],
+    (d) => ({ target: d.target ?? '', value: d.value ?? '', scope: d.damageScope ?? '', when: d.when ?? '' }),
+    (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageScope: v.scope || '', ...(v.when ? { when: String(v.when) } : {}) }),
+  ),
+  // Hits of a kind take at most this many health slots, unless the attack was good enough (a Goblin's Spunk).
+  specialRule(
+    'slotCap',
+    [field('value', 'maxSlots', 'number'), field('scope', 'hitsFrom', 'slotCapScope'), field('unless', 'unlessResult', 'slotCapUnless')],
+    (d) => ({ value: d.value ?? '1', scope: d.scope ?? 'melee', unless: d.unless ?? 'amazing' }),
+    (v) => ({ target: '', value: String(Math.max(0, Math.floor(Number(v.value) || 0))), scope: v.scope || 'melee', unless: v.unless || 'amazing' }),
   ),
   specialRule('magicDamageCap', [field('target', 'from', 'magicKind')], (d) => ({ target: d.target ?? '' }), (v) => ({ target: v.target || '', value: '' })),
   specialRule('areaDamageHalf', [], () => ({}), () => ({ target: '', value: '' })),
@@ -258,8 +275,8 @@ export const ALWAYS_TRIGGERED: Record<string, string> = { applyCondition: 'rollA
 const CATEGORIES: { id: string; rules: string[] }[] = [
   { id: 'stats', rules: ['statBonus', 'baseStatBonus', 'statModifier', 'statPercent', 'modLoss', 'evade', 'move', 'step', 'movementLimit'] },
   { id: 'skillsSpells', rules: ['skillRank', 'baseSkillRank', 'spellRank', 'baseSpellRank', 'range', 'rankCap', 'rollMode', 'dieSize', 'inherentSpell'] },
-  { id: 'attacks', rules: ['damageBonus', 'armorPiercing'] },
-  { id: 'damageResponse', rules: ['dr', 'resistance', 'vulnerability', 'immunity', 'conditionImmunity', 'magicDamageCap', 'areaDamageHalf'] },
+  { id: 'attacks', rules: ['attackBonus', 'damageBonus', 'armorPiercing'] },
+  { id: 'damageResponse', rules: ['dr', 'resistance', 'vulnerability', 'immunity', 'conditionImmunity', 'magicDamageCap', 'areaDamageHalf', 'slotCap'] },
   { id: 'health', rules: ['healthBonus', 'conditionShield', 'regenPerRound'] },
   { id: 'mana', rules: ['mana', 'manaPerRound'] },
   { id: 'special', rules: ['applyCondition', 'reduceCondition', 'rollCheck', 'reward', 'note', 'adoptForm', 'hotlist', 'extraActions', 'cleanupDamage', 'lightOrb', 'darkOrb', 'raiseMinion', 'clockworkCopies', 'custom'] },
@@ -454,6 +471,8 @@ function defaults(rule: RuleType): Values {
   if (rule.id === 'applyCondition') Object.assign(values, { condition: DEBUFFS[0]?.name ?? '', stacks: 1, target: 'other' })
   if (rule.id === 'reduceCondition') Object.assign(values, { condition: DEBUFFS[0]?.name ?? '', stacks: 1, target: 'self' })
   if (rule.id === 'damageBonus') Object.assign(values, { target: 'Weapon', value: '1', pierce: 'no' })
+  if (rule.id === 'attackBonus') Object.assign(values, { target: 'All', value: '1' })
+  if (rule.id === 'slotCap') Object.assign(values, { value: 1, scope: 'melee', unless: 'amazing' })
   if (rule.id === 'rollCheck') Object.assign(values, { skill: '', atLeast: 'amazing', award: 'popularity', amount: '1' })
   if (rule.id === 'reward') Object.assign(values, { award: 'popularity', amount: '1' })
   if (rule.id === 'rankCap') values.value = 20
@@ -482,7 +501,10 @@ const OPTIONS: Record<string, () => { value: string; label: string }[]> = {
   shieldScope: () => ['all', 'nonMagic'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.ShieldScope.${value}`) })),
   timing: () => ['before', 'after'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Timing.${value}`) })),
   applyTarget: () => ['self', 'other'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.ApplyTarget.${value}`) })),
-  damageScope: () => ['', 'weapon', 'melee', 'ranged', 'skills', 'spells'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.DamageScope.${value || 'named'}`) })),
+  healthWhen: () => ['', 'hurt', 'half'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.HealthWhen.${value || 'always'}`) })),
+  slotCapScope: () => ['melee', 'ranged', 'all'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.SlotCapScope.${value}`) })),
+  slotCapUnless: () => ['amazing', 'critical', 'never'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.SlotCapUnless.${value}`) })),
+  damageScope: () => ['', 'all', 'weapon', 'melee', 'ranged', 'skills', 'spells'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.DamageScope.${value || 'named'}`) })),
   yesNo: () => ['no', 'yes'].map((value) => ({ value, label: game.i18n.localize(value === 'yes' ? 'Yes' : 'No') })),
   magicKind: () => ['', 'Skills', 'Spells'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.MagicKind.${value || 'any'}`) })),
   formKind: () => ['race', 'class'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Form.${value === 'race' ? 'Race' : 'Class'}`) })),

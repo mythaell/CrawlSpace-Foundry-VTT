@@ -1,3 +1,4 @@
+import { mobAttackSources, withMobBonuses } from '../actors/mob-attacks'
 import { comparePartyOrder } from '../actors/companions'
 import { bladeClapAllowed, bladeClapSkill } from '../rules/blade-clap'
 import { expireActorEvent, expireCombatConditions, settleTime } from '../time'
@@ -797,8 +798,9 @@ export class CrawlCombat extends Combat {
     await this.#animateResolved(declarationId, true)
     if (!hit.length && !unanswered.length) return ui.notifications.info(game.i18n.localize('CRAWLSPACE.Combat.AllAvoided'))
     // The Size rule's melee damage, when every crawler hit qualifies for it.
+    // The mob's Damage Bonus rules, then the Size rule's melee damage when every crawler hit qualifies for it.
     const { damage, details } = withSizeDamage<AttackDamage>(
-      { formula: declaration.attack.damage, types: declaration.attack.damageTypes, armorPiercing: declaration.attack.armorPiercing, magic: declaration.attack.magic, area: declaration.attack.isArea },
+      withMobBonuses(mob, declaration.attack, { formula: declaration.attack.damage, types: declaration.attack.damageTypes, armorPiercing: declaration.attack.armorPiercing, magic: declaration.attack.magic, area: declaration.attack.isArea }),
       [...hit, ...unanswered],
     )
     // A failed Evade's degree: a Major Fail adds the Floor, a Critical Fail doubles the damage (that target only).
@@ -820,6 +822,7 @@ export class CrawlCombat extends Combat {
       {
         label: `${declaration.mobName}: ${declaration.attack.name}`,
         details,
+        sources: mobAttackSources(declaration.attack),
         targetMods,
         targets: [...hit, ...unanswered].map((target) => target.actorUuid),
         blocked: hit.filter((target) => target.response?.blocked).map((target) => target.actorUuid),

@@ -393,6 +393,10 @@
   .crawlspace .mob-gold {
     display: flex;
   }
+  .crawlspace .mob-loot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .crawlspace .mob-loot-row > label { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+  .crawlspace .mob-loot-multiplier input { width: 4.5rem; }
+  .crawlspace .mob-loot-multiplies select { width: auto; }
   .crawlspace .paper-doll {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -5894,3 +5898,31 @@ body.system-crawlspace #token-hud.monks-little-details .status-effects .effect-n
 .crawlspace .crawl-game-stats .game-stats-uses li:nth-child(odd) { background: rgb(127 127 127 / 10%); }
 .crawlspace .crawl-game-stats .game-stats-uses .use-name { flex: 0 1 auto; }
 .crawlspace .crawl-game-stats .game-stats-uses .use-count { margin-left: auto; font-weight: bold; font-variant-numeric: tabular-nums; }
+
+/* Loot chest sheet (sheets/loot-chest-sheet.ts). */
+.crawlspace.loot-chest .window-content { padding: 10px; }
+.crawl-chest { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+.crawl-chest-head { display: flex; gap: 10px; align-items: center; }
+.crawl-chest-img { width: 64px; height: 64px; object-fit: contain; border: none; cursor: pointer; }
+.crawl-chest-title { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.crawl-chest-name { font-size: 1.3em; font-weight: bold; }
+.crawl-chest-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.crawl-chest-meta .gold { display: flex; align-items: center; gap: 6px; margin: 0; }
+.crawl-chest-lock { width: auto; flex: 0 0 auto; padding: 0 10px; line-height: 26px; }
+.crawl-chest-lock.locked { color: var(--color-level-error, #c33); border-color: currentColor; }
+.crawl-chest-items { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; min-height: 120px; }
+.crawl-chest-item { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-bottom: 1px solid var(--color-border-light-tertiary, #8884); }
+.crawl-chest-item img { width: 32px; height: 32px; border: none; flex: 0 0 32px; }
+.crawl-chest-item.is-locked .crawl-chest-item-name { opacity: 0.65; }
+.crawl-chest-item-name { flex: 1; cursor: pointer; }
+.crawl-chest-qty { width: 4rem; flex: 0 0 4rem; text-align: center; }
+.crawl-chest-controls { display: flex; gap: 9px; align-items: center; }
+.crawl-chest-controls a { opacity: 0.45; position: relative; }
+.crawl-chest-controls a:hover, .crawl-chest-controls a.on { opacity: 1; }
+.crawl-chest-controls a.on { color: var(--color-text-hyperlink, #ff6400); }
+.crawl-chest-controls small { position: absolute; right: -7px; bottom: -6px; font-size: 0.7em; }
+.crawl-chest-empty { padding: 12px 4px; }
+.crawl-chest-viewers { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.crawl-chest-viewers label { display: flex; align-items: center; gap: 6px; }
+.crawl-chest-viewers img { border: none; }
+.crawl-loot-persistent { font-size: 0.8em; opacity: 0.7; }

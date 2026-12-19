@@ -10,6 +10,10 @@ import { registerExamine } from './actors/examine'
 import { registerJsonEditor } from './apps/json-editor'
 import { registerItemCopies } from './apps/item-copies'
 import { registerSuggestions } from './sheets/suggest'
+import { registerItemTransfer } from './actors/item-transfer'
+import { LootChestData } from './data/loot-chest'
+import { LootChestSheet } from './sheets/loot-chest-sheet'
+import { registerLootChests } from './actors/loot-chest'
 import { registerAwardSounds } from './apps/award-sounds'
 import { registerImmunity } from './effects/immunity'
 import { registerGrantedSkills } from './actors/granted-skills'
@@ -229,7 +233,7 @@ Hooks.once('init', () => {
   CONFIG.Actor.documentClass = CrawlActor
   CONFIG.Item.documentClass = CrawlItem
   CONFIG.Combat.documentClass = CrawlCombat
-  Object.assign(CONFIG.Actor.dataModels, { crawler: CrawlerData, mob: MobData, minion: MinionData, companion: CompanionData, npc: NpcData, personalSpace: PersonalSpaceData })
+  Object.assign(CONFIG.Actor.dataModels, { crawler: CrawlerData, mob: MobData, minion: MinionData, companion: CompanionData, npc: NpcData, personalSpace: PersonalSpaceData, lootChest: LootChestData })
   Object.assign(CONFIG.Item.dataModels, {
     skill: items.SkillData,
     spell: items.SpellData,
@@ -312,6 +316,7 @@ Hooks.once('init', () => {
   sheets.registerSheet(Actor, 'crawlspace', MerchantSheet, { types: ['npc'], makeDefault: false, label: 'CRAWLSPACE.Sheet.Merchant' })
   setMerchantSheetClass(MerchantSheet)
   sheets.registerSheet(Actor, 'crawlspace', PersonalSpaceSheet, { types: ['personalSpace'], makeDefault: true, label: 'CRAWLSPACE.Sheet.PersonalSpace' })
+  sheets.registerSheet(Actor, 'crawlspace', LootChestSheet, { types: ['lootChest'], makeDefault: true, label: 'CRAWLSPACE.Sheet.LootChest' })
   hideSpaceTypes(CONFIG.Actor.documentClass, 'personalSpace')
   hideSpaceTypes(CONFIG.Item.documentClass, 'spaceUpgrade')
   sheets.registerSheet(Item, 'crawlspace', CrawlItemSheet, { makeDefault: true, label: 'CRAWLSPACE.Sheet.Item' })
@@ -391,6 +396,8 @@ Hooks.once('init', () => {
   registerJsonEditor()
   registerItemCopies()
   registerSuggestions()
+  registerItemTransfer()
+  registerLootChests()
   registerTableAids()
   registerBuffs()
   registerTableTools()

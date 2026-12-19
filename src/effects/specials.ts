@@ -3,6 +3,7 @@
  * collects them into `actor.system.specials`; rolls, damage and the round tick read them here.
  */
 import { resolveFormulaTokens } from '../rules/core'
+import { healthAllows, slotCapFor } from '../rules/hit-limits'
 import { durationSeconds } from '../rules/time'
 export { durationSeconds } from '../rules/time'
 
@@ -23,6 +24,11 @@ export type Special = {
   stacks?: number
   /** The Rank of the condition carrying it (a cast buff such as Astral Paw). */
   rank?: number
+  /** A Damage or Attack Bonus's "Only when": '' always, 'hurt' below full health, 'half' at half health or less. */
+  when?: string
+  /** Health Slot Cap: which hits it covers (melee, ranged, all) and what result gets past it. */
+  scope?: string
+  unless?: string
 }
 
 export type DamageKind = 'skill' | 'spell' | undefined
@@ -45,6 +51,7 @@ export const specialsOf = (actor: any, type: string): Special[] =>
 function damageModifierApplies(special: Special, sources: string[], weapon: boolean, kind: DamageKind, ranged?: boolean) {
   const list = names(special.target)
   const lowered = sources.map((source) => source.toLowerCase())
+  if (special.damageScope === 'all' || list.includes('all')) return true
   if (special.damageScope === 'weapon') return weapon
   if (special.damageScope === 'melee' || special.damageScope === 'ranged') {
     if (kind === 'spell' || ranged === undefined || ranged !== (special.damageScope === 'ranged')) return false
@@ -70,12 +77,46 @@ const ownerRank = (actor: any, special: Special, attackRank: number) => {
 /** Damage Modifier bonuses that cover an attack. Stacks multiply a condition's bonus. */
 export function damageBonuses(actor: any, sources: string[], weapon: boolean, kind: DamageKind, attackRank = 0, ranged?: boolean): DamageBonus[] {
   return specialsOf(actor, 'damageBonus')
-    .filter((special) => String(special.value ?? '').trim() && damageModifierApplies(special, sources, weapon, kind, ranged))
+    .filter((special) => String(special.value ?? '').trim() && damageModifierApplies(special, sources, weapon, kind, ranged) && healthWhen(actor, special.when))
     .map((special) => {
       const formula = resolveFormulaTokens(String(special.value), { rank: ownerRank(actor, special, attackRank), floor: Number(actor?.system?.details?.floor ?? actor?.system?.floor) || 0 }).replace(/^\+/, '')
       const stacks = Math.max(1, Number(special.stacks) || 1)
       return { label: special.source, formula: stacks > 1 ? `${stacks}*(${formula})` : formula, types: special.damageTypes ?? [] }
     })
+}
+
+/** The bearer's health against a rule's "Only when" (a crawler's points, anyone else's slots). */
+export function healthWhen(actor: any, when: unknown) {
+  if (!when) return true
+  const health = actor?.system?.health ?? {}
+  return healthAllows(when, Number(health.value) || 0, Number(health.max) || 0)
+}
+
+/**
+ * Attack Bonus rules that cover an attack, added up: to-hit for a crawler's roll, or a mob's attack to-hit.
+ * Its value may use F (the floor) and RANK, as damage formulas do.
+ */
+export function attackBonus(actor: any, sources: string[], weapon: boolean, kind: DamageKind, attackRank = 0, ranged?: boolean): number {
+  let total = 0
+  for (const special of specialsOf(actor, 'attackBonus')) {
+    if (!String(special.value ?? '').trim() || !damageModifierApplies(special, sources, weapon, kind, ranged) || !healthWhen(actor, special.when)) continue
+    const formula = resolveFormulaTokens(String(special.value), { rank: ownerRank(actor, special, attackRank), floor: Number(actor?.system?.details?.floor ?? actor?.system?.floor) || 0 })
+    let value = Number(formula)
+    if (!Number.isFinite(value)) {
+      try {
+        value = Number((globalThis as any).Roll?.safeEval?.(formula))
+      } catch {
+        value = 0
+      }
+    }
+    total += Math.floor(Number.isFinite(value) ? value : 0) * Math.max(1, Number(special.stacks) || 1)
+  }
+  return total
+}
+
+/** The most health slots a hit with these sources and damage tier may take from this actor (Spunk), or null. */
+export function healthSlotCap(actor: any, hit: { sources?: string[]; tier?: string }) {
+  return slotCapFor(specialsOf(actor, 'slotCap'), hit)
 }
 
 /**

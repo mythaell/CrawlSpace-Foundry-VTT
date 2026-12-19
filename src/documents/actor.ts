@@ -14,7 +14,7 @@ import { statusesAfterHealth, syncDead, syncDying } from '../rules/defeat'
 import { debuffById } from '../rules/debuffs'
 import { CUSTOM_CHANGE_TYPES } from '../effects/mapping'
 import { noteRegen } from '../effects/regen-collector'
-import { capsMagicDamage, halvesAreaDamage, hasRegen, piercingDr, regenAdvance } from '../effects/specials'
+import { capsMagicDamage, halvesAreaDamage, hasRegen, healthSlotCap, piercingDr, regenAdvance } from '../effects/specials'
 import { afterHit, afterKill, fireEvent } from '../effects/triggers'
 import { combatantsOf, involvedActors, recordUndo } from './undo'
 import { addStats } from '../effects/game-stats'
@@ -260,6 +260,7 @@ export class CrawlActor extends Actor {
         magicDamageCap,
         ignoreDr: options.ignoreDr,
       })
+      this.#capSlots(result, options)
       // Debuff damage that would drop the crawler to 0%: a Con Stat Check first; on a Success the debuff ends instead.
       if (options.fromDebuff && wouldDropToZero(system.health.value, result.slotsLost)) {
         const saved = await fatalDebuffSave(this, options.fromDebuff)
@@ -293,6 +294,7 @@ export class CrawlActor extends Actor {
       magicDamageCap,
       ignoreDr: options.ignoreDr,
     })
+    this.#capSlots(result, options)
     // The mob's killer gets first pick of its loot (the end-of-combat card names them).
     await this.update({ 'system.slotsLost': system.slotsLost + result.slotsLost, ...lastBlow(options.attacker, remaining > 0 && result.slotsLost >= remaining) })
     if (result.slotsLost > 0) await endConditionsOn(this, 'damaged')
@@ -461,8 +463,17 @@ export class CrawlActor extends Actor {
     await syncDead(this as any, combatantsOf(this), false, CONFIG.specialStatusEffects.DEFEATED)
   }
 
-  #describe(result: ReturnType<typeof applySlotDamage>, types: string[], incoming: number) {
+  /** A Health Slot Cap (a Goblin's Spunk) that covers this hit: it takes no more than that many slots. */
+  #capSlots(result: ReturnType<typeof applySlotDamage> & { cappedAt?: number }, options: DamageOptions) {
+    const cap = healthSlotCap(this, { sources: options.sources, tier: options.tier })
+    if (cap === null || result.slotsLost <= cap) return
+    result.slotsLost = cap
+    result.cappedAt = cap
+  }
+
+  #describe(result: ReturnType<typeof applySlotDamage> & { cappedAt?: number }, types: string[], incoming: number) {
     const parts = [`${incoming}${types.length ? ` ${types.join('/')}` : ''} incoming`]
+    if (result.cappedAt !== undefined) parts.push(`at most ${result.cappedAt} slot${result.cappedAt === 1 ? '' : 's'} from this hit`)
     if (result.magicCapBlockedDamage) parts.push(`magic damage capped, ${result.magicCapBlockedDamage} ignored`)
     if (result.shieldBlockedDamage) parts.push(`shields blocked ${result.shieldBlockedDamage}`)
     if (result.physicalShieldBlockedDamage) parts.push(`Shield Block blocked ${result.physicalShieldBlockedDamage}`)

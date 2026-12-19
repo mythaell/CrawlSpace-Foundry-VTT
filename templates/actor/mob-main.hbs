@@ -138,7 +138,12 @@
 
   {{#if (eq document.type "mob")}}{{#unless systemSource.master}}
   {{!-- The gold its body carries (apps/looting.ts): blank rolls for its floor when it dies. --}}
-  <label class="gold mob-gold" data-tooltip="{{localize 'CRAWLSPACE.Mob.GoldHint'}}"><i class="fa-solid fa-coins"></i> {{localize "CRAWLSPACE.Mob.Gold"}} <input type="number" name="system.gold" value="{{crawlNumberOrBlank systemSource.gold}}" min="0" step="1" placeholder="{{localize 'CRAWLSPACE.Mob.GoldRoll'}}"></label>
+  <div class="mob-loot-row">
+    <label class="gold mob-gold" data-tooltip="{{localize 'CRAWLSPACE.Mob.GoldHint'}}"><i class="fa-solid fa-coins"></i> {{localize "CRAWLSPACE.Mob.Gold"}} <input type="number" name="system.gold" value="{{crawlNumberOrBlank systemSource.gold}}" min="0" step="1" placeholder="{{localize 'CRAWLSPACE.Mob.GoldRoll'}}"></label>
+    {{!-- Multiplies the rolled rewards (rules/mob-loot.ts): its gold, its junk, or both. --}}
+    <label class="mob-loot-multiplier" data-tooltip="{{localize 'CRAWLSPACE.Mob.LootMultiplierHint'}}">{{localize "CRAWLSPACE.Mob.LootMultiplier"}} <input type="number" name="system.lootMultiplier" value="{{systemSource.lootMultiplier}}" min="0" step="any"></label>
+    <label class="mob-loot-multiplies">{{localize "CRAWLSPACE.Mob.LootMultiplies"}} <select name="system.lootMultiplies">{{selectOptions lootMultiplyChoices selected=systemSource.lootMultiplies localize=true}}</select></label>
+  </div>
   {{/unless}}{{/if}}
   <section class="crawl-table">
     <div class="table-head plain-head pf-bar">
