@@ -15,7 +15,7 @@ import { debuffById } from '../rules/debuffs'
 import { CUSTOM_CHANGE_TYPES } from '../effects/mapping'
 import { noteRegen } from '../effects/regen-collector'
 import { capsMagicDamage, halvesAreaDamage, hasRegen, healthSlotCap, piercingDr, regenAdvance } from '../effects/specials'
-import { afterHit, afterKill, fireEvent } from '../effects/triggers'
+import { afterHit, afterKill, afterMarkedDeath, fireEvent } from '../effects/triggers'
 import { combatantsOf, involvedActors, recordUndo } from './undo'
 import { addStats } from '../effects/game-stats'
 import type { ActorUndo } from '../rules/undo-plan'
@@ -432,7 +432,7 @@ export class CrawlActor extends Actor {
     }
   }
 
-  /** Triggered rules: the hit's "after" half, Damaged, Dying, and the attacker's Kill. */
+  /** Triggered rules: the hit's "after" half, Damaged, Dying, the attacker's Kill, and "A foe you marked dies". */
   async #afterDamage(slotsLost: number, nowDying: boolean, options: DamageOptions, killed = false) {
     try {
       // Damage Reflection (External Buff): offer to cost the attacker a slot (effects/buffs.ts).
@@ -441,6 +441,7 @@ export class CrawlActor extends Actor {
       if (slotsLost > 0) await fireEvent(this, 'damaged')
       if (nowDying) await fireEvent(this, 'dying')
       if (killed) await afterKill(this, options)
+      if (killed) await afterMarkedDeath(this)
     } catch (error) {
       console.error('CrawlSpace | triggers', error)
     }

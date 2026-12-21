@@ -2535,7 +2535,9 @@
         "dying": "You start Dying",
         "cleanUp": "Each Clean Up",
         "onUse": "On use",
-        "kill": "You kill a foe"
+        "kill": "You kill a foe",
+        "markedDies": "A foe you marked dies",
+        "markedSurvives": "A foe you marked survives"
       },
       "Timing": {
         "before": "Before it resolves (at the roll)",

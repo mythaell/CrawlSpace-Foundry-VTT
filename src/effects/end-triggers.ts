@@ -17,6 +17,7 @@ export type EndTrigger =
   | 'safeRoom'
   | 'leaveFloor'
   | 'combatEnd'
+  | 'crawlerAction'
 
 const PATTERNS: [EndTrigger, RegExp][] = [
   ['healed', /\b(?:you(?:’|')?re|you are|are|is|until)\s+healed\b|\bheal(?:ed)? (?:at least )?1 (?:hp |health )?slot/i],
@@ -30,6 +31,7 @@ const PATTERNS: [EndTrigger, RegExp][] = [
   ['safeRoom', /\bsafe ?room\b/i],
   ['leaveFloor', /\bleave (?:this|the) floor\b|\bdescend to a new floor\b/i],
   ['combatEnd', /\bend of (?:the )?combat\b/i],
+  ['crawlerAction', /\bstart of (?:your|the) next crawler action\b/i],
 ]
 
 /**
@@ -48,6 +50,7 @@ export const SPECIAL_DURATIONS = [
   'Until you finish a full day of rest',
   'Until you enter a saferoom',
   'Until you leave this floor',
+  'Until the start of your next Crawler Action Phase',
   'Until cured with a bandage',
   'While the source is active',
 ] as const
