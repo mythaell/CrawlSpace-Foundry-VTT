@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyChoice, meetsTier, narrow, readChoice, rewardAmount, skillChoices } from '../src/effects/benefit-rules.ts'
+import { applyChoice, manaAfterReward, meetsTier, narrow, readChoice, rewardAmount, skillChoices } from '../src/effects/benefit-rules.ts'
 import { limitPeriod, matchTriggers, spendUse, unwrapTriggered, wrapTriggered } from '../src/effects/trigger-events.ts'
 
 test('a choice fills {choice} in keys and JSON values, once per pick', () => {
@@ -79,4 +79,22 @@ test('kill triggers: limits and attack filters', () => {
   assert.deepEqual(use.record, { period: 'c1', used: 2 })
   // Outside its period (per combat, with no combat) it isn't counted.
   assert.equal(spendUse({ period: 'c1', used: 9 }, null, 1).allowed, true)
+})
+
+test('Mana reward adds up to max mana and never lowers mana above it', () => {
+  assert.equal(manaAfterReward(5, 20, 1), 6)
+  assert.equal(manaAfterReward(19, 20, 3), 20)
+  assert.equal(manaAfterReward(20, 20, 1), 20)
+  assert.equal(manaAfterReward(25, 20, 1), 25)
+  assert.equal(manaAfterReward(0, 0, 1), 0)
+})
+
+test('Any success with Spells fires on a spell attack, not a weapon attack', () => {
+  const entry = { when: 'rollAnySuccess', timing: 'before', with: 'Spells', change: { key: 'reward', type: 'crawlspace.triggered', value: '{"award":"mana","amount":"1"}' }, source: 'Ring', effectId: 'e', itemId: 'i', itemName: 'Ring', itemType: 'equipment', index: 0 }
+  const spell = matchTriggers([entry], ['rollSuccess', 'rollAnySuccess'], { timing: 'before', afterPhase: true, sources: ['Fireball', 'Spells'] })
+  const sword = matchTriggers([entry], ['rollSuccess', 'rollAnySuccess'], { timing: 'before', afterPhase: true, sources: ['Weapon', 'Melee', 'Longsword'] })
+  const missed = matchTriggers([entry], ['rollFail', 'rollAnyFail'], { timing: 'before', afterPhase: true, sources: ['Fireball', 'Spells'] })
+  assert.equal(spell.length, 1)
+  assert.equal(sword.length, 0)
+  assert.equal(missed.length, 0)
 })

@@ -2584,14 +2584,16 @@
         "gold": "Gold",
         "aiFavor": "AI Favor",
         "heal": "Heal Health Bar slots",
-        "loseSlots": "Lose Health Bar slots (a cost)"
+        "loseSlots": "Lose Health Bar slots (a cost)",
+        "mana": "Mana"
       },
       "Reward": {
         "popularity": "+{amount} Popularity",
         "gold": "+{amount} gold",
         "aiFavor": "+{amount} AI Favor",
         "heal": "healed {amount} Health Bar slot(s)",
-        "loseSlots": "lost {amount} Health Bar slot(s)"
+        "loseSlots": "lost {amount} Health Bar slot(s)",
+        "mana": "+{amount} Mana"
       },
       "Limit": {
         "none": "No limit",

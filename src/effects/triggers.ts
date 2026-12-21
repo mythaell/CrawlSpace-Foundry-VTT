@@ -11,7 +11,7 @@ import { floorCheckDc } from '../rules/floor-checks'
 import { rollCheck } from '../dice/rolls'
 import { conditionData, giveCondition, useConditions } from './use-conditions'
 import { reduceCondition } from './stacks'
-import { meetsTier, REWARD_PATHS, rewardAmount } from './benefit-rules'
+import { manaAfterReward, meetsTier, REWARD_PATHS, rewardAmount } from './benefit-rules'
 import { defenseEvents, limitPeriod, matchTriggers, nextStacks, rollEvents, spendUse, stackLimit, TIER_OUTCOME, type Timing, type TriggerEntry } from './trigger-events'
 
 const CHANNEL = 'system.crawlspace'
@@ -129,7 +129,10 @@ async function rollTriggeredCheck(actor: any, entry: TriggerEntry, data: any) {
   if (result && meetsTier(result.outcome, data.atLeast)) await giveReward(actor, entry, data)
 }
 
-/** Reward: Popularity, gold or AI Favor added, or Health Bar slots healed, with a line in chat; or Health Bar slots lost. */
+/**
+ * Reward: Popularity, gold, AI Favor or Mana added, or Health Bar slots healed, with a line in chat; or Health Bar
+ * slots lost.
+ */
 async function giveReward(actor: any, entry: TriggerEntry, data: any) {
   const kind = String(data.award || 'popularity')
   const amount = rewardAmount(data.amount ?? '1', Number(actor.system?.details?.floor ?? actor.system?.floor) || 0)
@@ -137,7 +140,17 @@ async function giveReward(actor: any, entry: TriggerEntry, data: any) {
   if (kind === 'heal') await actor.applyHealing(amount, { source: entry.source })
   // A cost: the health card says it (with its own Undo), so no reward line.
   else if (kind === 'loseSlots') return void (await actor.loseHealthSlots(amount, { source: entry.source }))
-  else {
+  else if (kind === 'mana') {
+    // Up to max mana only: nothing to add (and no line in chat) when it's already full.
+    const current = Number(actor.system?.mana?.value) || 0
+    const restored = manaAfterReward(current, actor.system?.mana?.max, amount)
+    if (restored <= current) return
+    await actor.update({ 'system.mana.value': restored })
+    return void (await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="crawl-trigger-notes"><p><i class="fa-solid fa-trophy"></i> <strong>${esc(entry.source)}:</strong> ${esc(game.i18n.format('CRAWLSPACE.Rules.Reward.mana', { amount: restored - current }))}</p></div>`,
+    }))
+  } else {
     const path = REWARD_PATHS[kind as keyof typeof REWARD_PATHS]
     if (!path || foundry.utils.getProperty(actor, path) === undefined) return
     await actor.update({ [path]: (Number(foundry.utils.getProperty(actor, path)) || 0) + amount })
