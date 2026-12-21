@@ -500,6 +500,23 @@
   .crawlspace .cast-option-row > button.icon { width: 26px; height: 26px; min-height: 26px; padding: 0; }
   .crawlspace .cast-options > button { margin-top: 0.35rem; width: auto; }
   .crawl-card .cast-choices { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  /* Opened loot boxes: each box's name, then its Gold and each item on a line of its own. */
+  .crawl-card.loot-opened .loot-crawler + .loot-crawler { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--crawl-border); }
+  .crawl-card.loot-opened .loot-crawler > h5 { margin: 4px 0 2px; border: none; color: var(--color-text-primary, #f2fcff); font-size: var(--font-size-15, 15px); font-weight: 700; }
+  .crawl-card.loot-opened .loot-box { --tier: #e5ae82; margin: 4px 0; padding: 3px 0 3px 8px; border-left: 3px solid var(--tier); }
+  .crawl-card.loot-opened .loot-box.tier-silver { --tier: #c5defd; }
+  .crawl-card.loot-opened .loot-box.tier-gold { --tier: #ffcf69; }
+  .crawl-card.loot-opened .loot-box.tier-platinum { --tier: #ffabc9; }
+  .crawl-card.loot-opened .loot-box.tier-legendary { --tier: #ffe9a8; }
+  .crawl-card.loot-opened .loot-box.tier-celestial { --tier: #cfafff; }
+  .crawl-card.loot-opened .loot-box-name { color: var(--tier); font-weight: 700; }
+  .crawl-card.loot-opened .loot-items { margin: 2px 0 0; padding: 0; list-style: none; }
+  .crawl-card.loot-opened .loot-items > li { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .crawl-card.loot-opened .loot-item { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crawl-card.loot-opened .loot-item .content-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+  .crawl-card.loot-opened .loot-count { flex: none; font-weight: 700; }
+  .crawl-card.loot-opened .loot-gold i { color: #ffcf69; }
+  .crawl-card.loot-opened .loot-box > .hint { margin: 2px 0 0; font-size: var(--font-size-11, 11px); }
   .crawl-card .cast-choices button { display: flex; flex-direction: column; align-items: center; height: auto; min-height: 28px; padding: 3px 6px; line-height: 1.25; }
   .crawl-card .cast-choices button small { font-size: 11px; opacity: 0.85; white-space: normal; }
   .crawlspace.cast-option-dialog .cast-choice-details { margin: 0 0 4px; font-size: 12px; }

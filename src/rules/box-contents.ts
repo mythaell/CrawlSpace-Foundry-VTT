@@ -68,3 +68,43 @@ export async function openedQuantity(quantity: unknown, roll: (formula: string) 
   if (!isRolledQuantity(quantity)) return Math.max(1, Math.floor(Number(quantity)) || 1)
   return Math.max(1, Math.floor(Number(await roll(String(quantity).trim())) || 0))
 }
+
+/** A box's contents: nothing at all when it gives no Gold and no items. */
+export const isEmptyBox = (contents: { gold?: number; items?: unknown[] }) => !(Number(contents.gold) > 0) && !(contents.items?.length)
+
+/**
+ * No box opens empty. Each way of filling it (`rolls`, in order: its own table, then a fallback) is tried up to
+ * `tries` times; the first that gives anything is kept. If none ever does, the last roll stands.
+ */
+export async function neverEmpty<T extends { gold?: number; items?: unknown[] }>(rolls: (() => T | Promise<T>)[], tries = 5): Promise<T> {
+  let last: T | undefined
+  for (const roll of rolls)
+    for (let attempt = 0; attempt < tries; attempt++) {
+      last = await roll()
+      if (!isEmptyBox(last)) return last
+    }
+  return last as T
+}
+
+/**
+ * What one box gave, with the same item named once: two rolls that both gave Healing Potions (×3 and ×2) are one
+ * line of ×5. `key` says which entries are the same item (the crawler's item they went into).
+ */
+export function mergeSameItems<T extends { quantity: number; shown: string }>(entries: T[], key: (entry: T) => unknown): T[] {
+  const merged: T[] = []
+  const seen = new Map<unknown, T>()
+  for (const entry of entries) {
+    const id = key(entry)
+    const known = id === undefined || id === null ? undefined : seen.get(id)
+    if (!known) {
+      const copy = { ...entry }
+      merged.push(copy)
+      if (id !== undefined && id !== null) seen.set(id, copy)
+      continue
+    }
+    known.quantity += entry.quantity
+    // Merged counts show their total; a lone rolled count keeps its dice ("3 (1d4)").
+    known.shown = String(known.quantity)
+  }
+  return merged
+}

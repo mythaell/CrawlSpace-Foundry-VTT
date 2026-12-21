@@ -62,6 +62,7 @@ import { registerForms } from './actors/forms'
 import { registerTodo } from './apps/todo'
 import { registerLight } from './actors/light'
 import { registerTorches, staysOffOnEquip } from './actors/torches'
+import { registerLootCards } from './loot/boxes'
 import { registerSpellAutomation } from './actors/spell-automation'
 import { registerTokenSize } from './actors/token-size'
 import { registerCrawlerSight } from './actors/token-vision'
@@ -361,6 +362,7 @@ Hooks.once('init', () => {
   registerTodo()
   registerLight()
   registerTorches()
+  registerLootCards()
   registerSpellAutomation()
   registerCompanions()
   registerBuilder()

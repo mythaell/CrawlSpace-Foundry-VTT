@@ -84,3 +84,35 @@ test('dropping more of an item adds to its count, or onto its formula', () => {
   assert.equal(addedQuantity(undefined, 1), '2')
   assert.equal(addedQuantity('1d4', 2), '1d4+2')
 })
+
+test('no box opens empty: rerolls, then the fallback, then the last roll stands', async () => {
+  const { neverEmpty, isEmptyBox } = await import('../src/rules/box-contents.ts')
+  assert.equal(isEmptyBox({ gold: 0, items: [] }), true)
+  assert.equal(isEmptyBox({ gold: 5, items: [] }), false)
+  assert.equal(isEmptyBox({ gold: 0, items: ['x'] }), false)
+  let tries = 0
+  const third = await neverEmpty([() => (++tries === 3 ? { gold: 0, items: ['sword'] } : { gold: 0, items: [] })])
+  assert.deepEqual(third.items, ['sword'])
+  assert.equal(tries, 3)
+  let own = 0
+  const fallback = await neverEmpty([() => (own++, { gold: 0, items: [] }), () => ({ gold: 7, items: [] })], 4)
+  assert.equal(own, 4)
+  assert.equal(fallback.gold, 7)
+  const never = await neverEmpty([() => ({ gold: 0, items: [], tag: 'a' }), () => ({ gold: 0, items: [], tag: 'b' })], 2)
+  assert.equal(never.tag, 'b')
+})
+
+test('the same item from two rolls of one box is one line', async () => {
+  const { mergeSameItems } = await import('../src/rules/box-contents.ts')
+  const entries = [
+    { id: 'potion', quantity: 3, shown: '3 (1d4)' },
+    { id: 'sword', quantity: 1, shown: '1' },
+    { id: 'potion', quantity: 2, shown: '2' },
+    { id: undefined, quantity: 1, shown: '1' },
+    { id: undefined, quantity: 1, shown: '1' },
+  ]
+  const merged = mergeSameItems(entries, (entry) => entry.id)
+  assert.deepEqual(merged.map((entry) => [entry.id, entry.quantity, entry.shown]), [['potion', 5, '5'], ['sword', 1, '1'], [undefined, 1, '1'], [undefined, 1, '1']])
+  assert.equal(entries[0].quantity, 3, 'the entries given are left as they were')
+  assert.deepEqual(mergeSameItems([{ id: 'a', quantity: 2, shown: '2 (1d4)' }], (entry) => entry.id)[0].shown, '2 (1d4)')
+})

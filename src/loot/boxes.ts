@@ -4,13 +4,13 @@
  * with matching unequipped items already carried.
  */
 import { addStats } from '../effects/game-stats'
-import { lootTypes, tierRules, type LootTier, type LootType } from '../crawlspace-shared/shared/lootData'
+import { lootTiers, lootTypes, tierRules, type LootTier, type LootType } from '../crawlspace-shared/shared/lootData'
 import { finalizeLootItem, type InventoryItem } from '../crawlspace-shared/shared/inventoryItems'
 import { boxSummary, contextFor, foundryItemData } from './database'
 import { rollBox } from './loot-tables'
 import { goldAllowed } from '../crawlspace-shared/shared/lootGenerator'
 import { markFromBox } from '../actors/item-value'
-import { isRolledQuantity, openedQuantity, openingGold, stacksFromBox, tierGoldFormula } from '../rules/box-contents'
+import { isEmptyBox, isRolledQuantity, mergeSameItems, neverEmpty, openedQuantity, openingGold, stacksFromBox, tierGoldFormula } from '../rules/box-contents'
 
 export type BoxContents = { gold: number; items: InventoryItem[]; note?: string; goldFormula?: string }
 
@@ -27,7 +27,9 @@ const boxKind = (box: any) => ({
 
 /**
  * The contents one unit of a box gives: its sealed contents (with its Gold rolled now when the box says so), or a
- * fresh roll for its tier and type on the selected loot ruleset (loot/loot-tables.ts).
+ * fresh roll for its tier and type on the selected loot ruleset (loot/loot-tables.ts). No box opens empty: sealed
+ * contents that come to nothing roll fresh, and a roll that gives nothing rolls again, then as an Adventurer box of
+ * its tier, then gives the tier's Gold.
  */
 async function unitContents(actor: any, box: any): Promise<BoxContents> {
   const sealed = box.system.loot
@@ -36,13 +38,32 @@ async function unitContents(actor: any, box: any): Promise<BoxContents> {
   // Sealed items, and Gold either sealed too or rolled now (each unit its own roll): the tier's standard Gold on the
   // opener's floor, with Foundry's dice, whatever loot ruleset the world uses.
   if (sealed && Array.isArray(sealed.items)) {
-    if (!box.system.goldOnOpen) return { gold: openingGold(sealed.gold, false, () => 0), items: sealed.items }
-    const formula = tierGoldFormula(tierRules[tier], goldAllowed(tier, context.floor, type))
-    const rolled = formula ? (await new Roll(formula).evaluate()).total : 0
-    return { gold: openingGold(sealed.gold, true, () => rolled), items: sealed.items, ...(formula ? { goldFormula: formula } : {}) }
+    let contents: BoxContents
+    if (!box.system.goldOnOpen) contents = { gold: openingGold(sealed.gold, false, () => 0), items: sealed.items }
+    else {
+      const formula = tierGoldFormula(tierRules[tier], goldAllowed(tier, context.floor, type))
+      const rolled = formula ? (await new Roll(formula).evaluate()).total : 0
+      contents = { gold: openingGold(sealed.gold, true, () => rolled), items: sealed.items, ...(formula ? { goldFormula: formula } : {}) }
+    }
+    if (!isEmptyBox(contents)) return contents
   }
-  const rolled = await rollBox(tier, type, context)
-  return { gold: rolled.gold, items: rolled.items.map((entry) => entry.item), note: rolled.isDefault ? undefined : rolled.notes.join('; ') || undefined }
+  const roll = (as: LootType) => async (): Promise<BoxContents> => {
+    const rolled = await rollBox(tier, as, context)
+    return { gold: rolled.gold, items: rolled.items.map((entry) => entry.item), note: rolled.isDefault ? undefined : rolled.notes.join('; ') || undefined }
+  }
+  return neverEmpty([roll(type), ...(type === 'Adventurer' ? [] : [roll('Adventurer')]), () => fallbackGold(tier)])
+}
+
+/** The last resort for a box nothing else fills: its tier's standard Gold (Celestial, which has none, Legendary's). */
+async function fallbackGold(tier: LootTier): Promise<BoxContents> {
+  const rule = lootTiers
+    .slice(0, lootTiers.indexOf(tier) + 1)
+    .reverse()
+    .map((known) => tierRules[known])
+    .find((known) => known?.dice && known.sides)
+  const formula = tierGoldFormula(rule, true)
+  if (!formula) return { gold: 1, items: [] }
+  return { gold: Math.max(1, Math.floor((await new Roll(formula).evaluate()).total)), items: [], goldFormula: formula }
 }
 
 /** A sealed count's formula, rolled with Foundry's dice. */
@@ -151,6 +172,8 @@ export async function openLootBoxes(actor: any, boxes?: any[], options: { single
     const item = 'create' in where ? created[where.create] : actor.items.get(where.update)
     opened[unit].items.push({ item, quantity: Number(entry.quantity) || 1, shown })
   })
+  // The same item from two rolls of one box is one line (and one preview): Healing Potion ×5, not ×3 and ×2.
+  for (const box of opened) box.items = mergeSameItems(box.items, (entry) => entry.item?.id)
   await actor.deleteEmbeddedDocuments('Item', sealed.map((box: any) => box.id))
   // Gameplay stats: every box opened (a stack of three is three). Gold gained is counted as the gold arrives.
   await addStats(actor, { lootBoxes: sealed.reduce((sum: number, box: any) => sum + Math.max(0, Math.floor(Number(box.system.quantity) || 0)), 0) })
@@ -166,36 +189,56 @@ const renameKind = ({ tier, type }: { tier: LootTier; type: LootType }) => ({ ti
 
 const escape = (text: unknown) => foundry.utils.escapeHTML(String(text ?? ''))
 
-/** A box's line for chat: "Gold Box: 7 Gold (1d10), Sword ×1". `link` names items as content links. */
-function boxLine(box: OpenedBox, link: boolean) {
-  const items = box.items.map(({ item, shown }) => {
+/** A box's part of a chat card: its name, then its Gold and each item (a content link) on a line of its own. */
+function boxBlock(box: OpenedBox) {
+  const lines = box.items.map(({ item, shown }) => {
     const name = item?.name ?? '?'
     // A content link's label can't hold brackets or braces.
-    const label = link && item?.uuid ? `@UUID[${item.uuid}]{${String(name).replace(/[[\]{}]/g, '')}}` : escape(name)
-    return `${label} ×${escape(shown)}`
+    const label = item?.uuid ? `@UUID[${item.uuid}]{${String(name).replace(/[[\]{}]/g, '')}}` : escape(name)
+    return `<li><span class="loot-item">${label}</span><span class="loot-count">×${escape(shown)}</span></li>`
   })
-  const parts = [box.goldText ? escape(box.goldText) : '', ...items].filter(Boolean)
-  return `<li><strong>${escape(box.name)}</strong>: ${parts.join(', ') || escape(game.i18n.localize('CRAWLSPACE.Loot.Empty'))}${box.note ? ` <span class="hint">(${escape(box.note)})</span>` : ''}</li>`
+  if (box.goldText) lines.unshift(`<li class="loot-gold"><span class="loot-item"><i class="fa-solid fa-coins"></i> ${escape(box.goldText)}</span></li>`)
+  if (!lines.length) lines.push(`<li class="hint">${escape(game.i18n.localize('CRAWLSPACE.Loot.Empty'))}</li>`)
+  return `<div class="loot-box tier-${box.tier.toLowerCase()}"><div class="loot-box-name"><i class="fa-solid fa-box-open"></i> ${escape(box.name)}</div><ul class="loot-items">${lines.join('')}</ul>${box.note ? `<p class="hint">${escape(box.note)}</p>` : ''}</div>`
 }
 
+/** One crawler's boxes; `named` heads them with the crawler's name (the GM's card lists several). */
+const crawlerSection = ({ actor, boxes }: OpenedLoot, named: boolean) =>
+  `<section class="loot-crawler">${named ? `<h5>${escape(actor.name)}</h5>` : ''}${boxes.map(boxBlock).join('')}</section>`
+
+const card = (title: string, body: string) => `<div class="crawl-card loot-opened"><h4 class="card-title"><i class="fa-solid fa-box-open"></i> ${escape(title)}</h4>${body}</div>`
+
+/** The players who own a crawler (the GM has the summary). */
+const ownerIds = (actor: any) => game.users.filter((user: any) => !user.isGM && actor.testUserPermission(user, 'OWNER')).map((user: any) => user.id)
+
 /**
- * Tell the table what was opened. A module (crawlspace-loot-boxes) can take this over through the
- * `crawlspace.lootBoxesOpened` hook (results, opening) by returning false: the GM is then whispered one card listing
- * it all, with links to the items. Otherwise each crawler gets their own chat card, as always.
+ * Tell the table what was opened. The GM is whispered one card listing everything, with links to the items; each
+ * crawler's players are whispered their own crawler's loot, and no one else's.
+ * A module (crawlspace-loot-boxes) shows the openings through the `crawlspace.lootBoxesOpened` hook (results,
+ * opening), after the loot is in the inventory.
  */
 async function announceOpened(results: OpenedLoot[], opening: LootOpening) {
-  const handled = Hooks.call('crawlspace.lootBoxesOpened', results, opening) === false
-  if (!handled) {
-    for (const { actor, boxes } of results)
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="crawl-card loot-opened"><h4 class="card-title"><i class="fa-solid fa-box-open"></i> ${game.i18n.format('CRAWLSPACE.Loot.Opened', { name: escape(actor.name) })}</h4><ul>${boxes.map((box) => boxLine(box, false)).join('')}</ul></div>`,
-      })
-    return
-  }
-  const sections = results.map(({ actor, boxes }) => `<h5>${escape(actor.name)}</h5><ul>${boxes.map((box) => boxLine(box, true)).join('')}</ul>`)
+  Hooks.call('crawlspace.lootBoxesOpened', results, opening)
   await ChatMessage.create({
     whisper: game.users.filter((user: any) => user.isGM).map((user: any) => user.id),
-    content: `<div class="crawl-card loot-opened"><h4 class="card-title"><i class="fa-solid fa-box-open"></i> ${escape(game.i18n.localize('CRAWLSPACE.Loot.Distributed'))}</h4>${sections.join('')}</div>`,
+    content: card(game.i18n.localize('CRAWLSPACE.Loot.Distributed'), results.map((result) => crawlerSection(result, true)).join('')),
+    flags: { crawlspace: { lootCard: 'gm' } },
+  })
+  for (const result of results) {
+    const whisper = ownerIds(result.actor)
+    if (!whisper.length) continue
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: result.actor }),
+      whisper,
+      content: card(game.i18n.format('CRAWLSPACE.Loot.Opened', { name: result.actor.name }), crawlerSection(result, false)),
+      flags: { crawlspace: { lootCard: 'crawler' } },
+    })
+  }
+}
+
+/** Foundry shows the GM every whisper; a crawler's own loot card is left to its players, as the GM has the summary. */
+export function registerLootCards() {
+  Hooks.on('renderChatMessageHTML', (message: any, html: HTMLElement) => {
+    if (message.getFlag?.('crawlspace', 'lootCard') === 'crawler' && game.user.isGM && !message.whisper.includes(game.user.id)) html.hidden = true
   })
 }
