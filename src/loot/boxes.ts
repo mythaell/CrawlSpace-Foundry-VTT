@@ -100,8 +100,12 @@ export type OpenedBox = {
 }
 /** One crawler's opened boxes. */
 export type OpenedLoot = { actor: any; gold: number; boxes: OpenedBox[] }
-/** Who opened them: one box from a sheet (`single`), or the GM's upkeep for everyone. */
-export type LootOpening = { userId: string; single: boolean }
+/**
+ * Who opened them: one box from a sheet (`single`), or the GM's upkeep for everyone. A module that shows the openings
+ * sets `holdCards` (actor id → milliseconds) while the hook runs, so a player's card waits until their boxes have
+ * opened on screen.
+ */
+export type LootOpening = { userId: string; single: boolean; holdCards: Map<string, number> }
 
 /** While the GM opens several crawlers' boxes in one action, their results gather here and are announced together. */
 let batch: OpenedLoot[] | null = null
@@ -117,7 +121,7 @@ export async function openingLootTogether<T>(work: () => Promise<T>): Promise<T>
     return await work()
   } finally {
     batch = null
-    if (results.length) await announceOpened(results, { userId: game.user.id, single: false })
+    if (results.length) await announceOpened(results, { userId: game.user.id, single: false, holdCards: new Map() })
   }
 }
 
@@ -180,7 +184,7 @@ export async function openLootBoxes(actor: any, boxes?: any[], options: { single
   if (gold) await actor.update({ 'system.details.gold': (Number(actor.system.details.gold) || 0) + gold })
   const result: OpenedLoot = { actor, gold, boxes: opened }
   if (batch) batch.push(result)
-  else await announceOpened([result], { userId: game.user.id, single: !!options.single })
+  else await announceOpened([result], { userId: game.user.id, single: !!options.single, holdCards: new Map() })
   return result
 }
 
@@ -227,12 +231,17 @@ async function announceOpened(results: OpenedLoot[], opening: LootOpening) {
   for (const result of results) {
     const whisper = ownerIds(result.actor)
     if (!whisper.length) continue
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: result.actor }),
-      whisper,
-      content: card(game.i18n.format('CRAWLSPACE.Loot.Opened', { name: result.actor.name }), crawlerSection(result, false)),
-      flags: { crawlspace: { lootCard: 'crawler' } },
-    })
+    const post = () =>
+      ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: result.actor }),
+        whisper,
+        content: card(game.i18n.format('CRAWLSPACE.Loot.Opened', { name: result.actor.name }), crawlerSection(result, false)),
+        flags: { crawlspace: { lootCard: 'crawler' } },
+      })
+    // A player's card waits for their boxes to finish opening on screen, so it doesn't give the loot away early.
+    const hold = Math.max(0, Math.floor(Number(opening.holdCards.get(result.actor.id)) || 0))
+    if (hold) setTimeout(() => void post().catch((error: Error) => console.error('CrawlSpace | loot card', error)), hold)
+    else await post()
   }
 }
 
