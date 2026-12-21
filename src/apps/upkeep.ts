@@ -173,7 +173,8 @@ export async function meditate(actor: any): Promise<boolean> {
   const now = game.time.worldTime
   const max = Number(actor.system.mana.max) || 0
   const current = Number(actor.system.mana.value) || 0
-  const restored = Math.min(max, current + meditationMana(meditationTier(result.outcome), max))
+  // Mana already at or above max (a temporary boost) is left as it is, never lowered to max.
+  const restored = current >= max ? current : Math.min(max, current + meditationMana(meditationTier(result.outcome), max))
   await actor.update({ 'system.mana.value': restored, 'flags.crawlspace.meditations': [...recentMeditations(meditations, now), now] })
   await report(actor, game.i18n.localize('CRAWLSPACE.Upkeep.Actions.meditate'), [
     `<b>${esc(actor.name)}</b>: ${game.i18n.format('CRAWLSPACE.Upkeep.Meditated', { mana: Math.max(0, restored - current) })}`,
