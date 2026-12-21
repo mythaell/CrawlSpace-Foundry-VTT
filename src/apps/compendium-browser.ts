@@ -11,6 +11,8 @@
 import {
   BROWSER_TABS,
   INDEX_FIELDS,
+  NO_BOOK,
+  bookLabel,
   emptyState,
   filterEntries,
   groupOptions,
@@ -176,6 +178,7 @@ export class CompendiumBrowser extends HandlebarsApplicationMixin(ApplicationV2)
       return game.i18n.localize(config?.typeLabels?.[value] ?? value)
     }
     if (key === 'slot') return GEAR_SLOTS[value as keyof typeof GEAR_SLOTS] ?? value
+    if (key === 'book' && value !== NO_BOOK) return bookLabel(value)
     const path = `CRAWLSPACE.Browser.Value.${key}.${value}`
     if (game.i18n.has(path)) return game.i18n.localize(path)
     return value ? value[0].toUpperCase() + value.slice(1) : value

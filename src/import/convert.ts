@@ -793,6 +793,9 @@ export function convertRow(row: ContentRow, database: 'game' | 'homebrew'): Conv
   if (!pack) return null
   const source = sourceOf(row, database)
   const flags: Record<string, any> = { crawlspace: { sourceId: `${database}-${row.id}`, contentType: row.content_type } }
+  // The book it came from, on every document (items also have it in system.source; actors and journals only here), so
+  // content can be told apart and filtered by book (the Compendium Browser's Book filter).
+  if (source.book) Object.assign(flags.crawlspace, { book: source.book, pages: source.pages })
   // The loot generator, awards and character builder read the original CrawlSpace record, as the app reads its database.
   if (SOURCE_DATA_TYPES.has(row.content_type)) flags.crawlspace.data = data
 

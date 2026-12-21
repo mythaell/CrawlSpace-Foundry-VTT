@@ -180,6 +180,27 @@ export const BROWSER_TABS: TabSpec[] = [
     sorts: [],
   },
 ]
+// Every tab can narrow to a book (shown only when its entries come from more than one).
+for (const tab of BROWSER_TABS) tab.checkboxes.push({ key: 'book', label: 'Book' })
+
+/** The books the game content comes from, by the id the game database gives them (data.source.book). */
+export const BOOKS: Record<string, string> = {
+  'carl-core-royal-court-081226': 'Core Rulebook',
+  'carl-tutorial-atlas': 'Tutorial Floors Atlas',
+  'carl-gm-toolkit': "Game Master's Campaign Toolkit",
+  'carl-par-for-the-course': 'Par for the Course',
+  'carl-mordecai-almanac-2027': "Mordecai's Dungeon Almanac 2027",
+}
+/** The value an entry with no book files under in the Book filter. */
+export const NO_BOOK = 'none'
+
+/** A document's book, for the Book filter: the flag the content build sets, else its item source; `none` without one. */
+export function bookOf(raw: { flags?: any; system?: any }) {
+  const book = String(raw.flags?.crawlspace?.book || raw.system?.source?.book || '').trim()
+  return book || NO_BOOK
+}
+/** A book's name for people: a known id's book, or the text itself (a homebrew document's name). */
+export const bookLabel = (book: string) => BOOKS[book] ?? book
 
 export const tabSpec = (id: string) => BROWSER_TABS.find((tab) => tab.id === id) ?? BROWSER_TABS[0]
 
@@ -197,9 +218,10 @@ export const INDEX_FIELDS: Record<DocumentName, string[]> = {
     'system.skill', 'system.slot', 'system.isShield', 'system.armorDr', 'system.consumableType', 'system.ammoType', 'system.special',
     'system.tier', 'system.boxType', 'system.category', 'system.categories', 'system.kind', 'system.stage', 'system.species', 'system.origin',
     'system.classTypes', 'system.earthClass', 'system.trapType', 'system.rewards', 'system.reward', 'system.conditionType', 'system.durationText',
+    'system.source.book', 'flags.crawlspace.book',
   ],
-  Actor: ['system.kind', 'system.level', 'system.floor', 'system.size', 'system.type', 'system.race', 'system.tags', 'system.bossTier', 'system.elite'],
-  ActiveEffect: ['system.conditionType', 'statuses'],
+  Actor: ['system.kind', 'system.level', 'system.floor', 'system.size', 'system.type', 'system.race', 'system.tags', 'system.bossTier', 'system.elite', 'flags.crawlspace.book'],
+  ActiveEffect: ['system.conditionType', 'statuses', 'flags.crawlspace.book'],
 }
 
 /** A consumable's kind, as the inventory groups them: potion, scroll, ammunition, explosives or other. */
@@ -242,6 +264,7 @@ export type RawIndexEntry = {
   img?: string
   type?: string
   system?: any
+  flags?: any
   statuses?: unknown
 }
 
@@ -252,7 +275,7 @@ export type RawIndexEntry = {
 export function toEntry(raw: RawIndexEntry, documentName: DocumentName, pack: { id: string; label: string }, showPrice = true): BrowserEntry {
   const system = raw.system ?? {}
   const type = String(raw.type ?? (documentName === 'ActiveEffect' ? 'base' : ''))
-  const fields: Record<string, string[]> = { type: [type] }
+  const fields: Record<string, string[]> = { type: [type], book: [bookOf(raw)] }
   const numbers: Record<string, number | null> = {}
   const cols: string[] = []
   let tags = list(system.tags)

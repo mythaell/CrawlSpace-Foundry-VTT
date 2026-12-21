@@ -164,3 +164,35 @@ test('the Compendium sidebar finds parts of words, as the browser does', async (
   assert.equal(partialNameMatches(candidates, 'sword', { limit: 1 }).length, 2)
   assert.deepEqual(partialNameMatches(candidates, 'x'), [])
 })
+
+test('every tab filters by book: the content flag, else an item source, else No book', async () => {
+  const { bookOf, bookLabel, NO_BOOK, INDEX_FIELDS } = await import('../src/rules/compendium-browser.ts')
+  for (const tab of BROWSER_TABS) assert.ok(tab.checkboxes.some((group) => group.key === 'book'), `${tab.id} has no Book filter`)
+  for (const fields of Object.values(INDEX_FIELDS)) assert.ok(fields.includes('flags.crawlspace.book'))
+  const mob = toEntry({ uuid: 'a', name: 'Skellie', type: 'mob', system: { kind: 'mob' }, flags: { crawlspace: { book: 'carl-mordecai-almanac-2027' } } }, 'Actor', pack)
+  const core = toEntry({ uuid: 'b', name: 'Pirate', type: 'mob', system: { kind: 'mob' }, flags: { crawlspace: { book: 'carl-core-royal-court-081226' } } }, 'Actor', pack)
+  const loose = item('Rope', 'loot')
+  const homebrew = item('Wand', 'loot', { source: { book: 'My Homebrew Document' } })
+  assert.deepEqual(mob.fields.book, ['carl-mordecai-almanac-2027'])
+  assert.deepEqual(loose.fields.book, [NO_BOOK])
+  assert.equal(bookOf({ system: { source: { book: 'My Homebrew Document' } } }), 'My Homebrew Document')
+  assert.equal(bookLabel('carl-core-royal-court-081226'), 'Core Rulebook')
+  assert.equal(bookLabel('My Homebrew Document'), 'My Homebrew Document')
+  const almanacOnly = filterEntries([mob, core, loose, homebrew], state({ values: { book: ['carl-mordecai-almanac-2027'] } }))
+  assert.deepEqual(almanacOnly.map((entry) => entry.name), ['Skellie'])
+  assert.deepEqual(parsePreset('book:carl-core-royal-court-081226').values, { book: ['carl-core-royal-court-081226'] })
+})
+
+test('the game content converter puts each row\'s book on actors and journals', async () => {
+  const { convertRow } = await import('../src/import/convert.ts')
+  const source = { book: 'carl-mordecai-almanac-2027', printedPages: [5, 6] }
+  const mob = convertRow({ id: 1, content_type: 'mob', name: 'Skellie', data: { kind: 'mob', stats: {}, attacks: [], abilities: [], source } }, 'game')
+  const npc = convertRow({ id: 2, content_type: 'npc', name: 'Holden', data: { notes: 'x', source } }, 'game')
+  const hood = convertRow({ id: 3, content_type: 'neighborhood', name: 'La Petite Mort', data: { summary: 's', source } }, 'game')
+  for (const doc of [mob, npc, hood]) {
+    assert.equal(doc.data.flags.crawlspace.book, 'carl-mordecai-almanac-2027')
+    assert.equal(doc.data.flags.crawlspace.pages, '5, 6')
+  }
+  const none = convertRow({ id: 4, content_type: 'skill', name: 'Dodge', data: {} }, 'game')
+  assert.equal(none.data.flags.crawlspace.book, undefined)
+})

@@ -62,7 +62,8 @@ for (const row of rows) {
     continue
   }
   if (PACKS[converted.pack].type !== converted.documentName) throw new Error(`${row.content_type} produced ${converted.documentName} for pack ${converted.pack}`)
-  if (row.data?.book) converted.data.flags.crawlspace.book = row.data.book
+  // convertRow sets the book from data.source.book; an older record that names it as data.book still gets it.
+  if (row.data?.book && !converted.data.flags.crawlspace.book) converted.data.flags.crawlspace.book = row.data.book
   byPack[converted.pack].push(stamp(converted.data, systemManifest.version))
 }
 

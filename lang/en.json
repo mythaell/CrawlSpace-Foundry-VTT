@@ -2650,6 +2650,7 @@
         "effects": "Conditions"
       },
       "Filter": {
+        "Book": "Book",
         "Stat": "Stat",
         "Check": "Check Type",
         "Use": "Use",
@@ -2687,6 +2688,7 @@
         "Condition": "Buff or Debuff"
       },
       "Value": {
+        "book": { "none": "No book" },
         "use": { "attack": "Attack", "action": "Action", "interrupt": "Interrupt", "healing": "Healing" },
         "hands": { "one": "One-handed", "two": "Two-handed" },
         "shield": { "yes": "Shield", "no": "Not a shield" },
