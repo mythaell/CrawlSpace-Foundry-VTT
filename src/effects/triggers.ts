@@ -11,8 +11,9 @@ import { floorCheckDc } from '../rules/floor-checks'
 import { rollCheck } from '../dice/rolls'
 import { conditionData, giveCondition, useConditions } from './use-conditions'
 import { reduceCondition } from './stacks'
-import { meetsTier, REWARD_PATHS, rewardAmount } from './benefit-rules'
-import { defenseEvents, limitPeriod, matchTriggers, nextStacks, rollEvents, spendUse, stackLimit, TIER_OUTCOME, type Timing, type TriggerEntry } from './trigger-events'
+import { manaAfterReward, meetsTier, REWARD_PATHS, rewardAmount } from './benefit-rules'
+import { defenseEvents, limitPeriod, markOriginUuids, matchTriggers, nextStacks, rollEvents, spendUse, stackLimit, TIER_OUTCOME, type Timing, type TriggerEntry } from './trigger-events'
+import { endTriggers } from './end-triggers'
 
 const CHANNEL = 'system.crawlspace'
 
@@ -129,7 +130,10 @@ async function rollTriggeredCheck(actor: any, entry: TriggerEntry, data: any) {
   if (result && meetsTier(result.outcome, data.atLeast)) await giveReward(actor, entry, data)
 }
 
-/** Reward: Popularity, gold or AI Favor added, or Health Bar slots healed, with a line in chat; or Health Bar slots lost. */
+/**
+ * Reward: Popularity, gold, AI Favor or Mana added, or Health Bar slots healed, with a line in chat; or Health Bar
+ * slots lost.
+ */
 async function giveReward(actor: any, entry: TriggerEntry, data: any) {
   const kind = String(data.award || 'popularity')
   const amount = rewardAmount(data.amount ?? '1', Number(actor.system?.details?.floor ?? actor.system?.floor) || 0)
@@ -137,7 +141,17 @@ async function giveReward(actor: any, entry: TriggerEntry, data: any) {
   if (kind === 'heal') await actor.applyHealing(amount, { source: entry.source })
   // A cost: the health card says it (with its own Undo), so no reward line.
   else if (kind === 'loseSlots') return void (await actor.loseHealthSlots(amount, { source: entry.source }))
-  else {
+  else if (kind === 'mana') {
+    // Up to max mana only: nothing to add (and no line in chat) when it's already full.
+    const current = Number(actor.system?.mana?.value) || 0
+    const restored = manaAfterReward(current, actor.system?.mana?.max, amount)
+    if (restored <= current) return
+    await actor.update({ 'system.mana.value': restored })
+    return void (await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="crawl-trigger-notes"><p><i class="fa-solid fa-trophy"></i> <strong>${esc(entry.source)}:</strong> ${esc(game.i18n.format('CRAWLSPACE.Rules.Reward.mana', { amount: restored - current }))}</p></div>`,
+    }))
+  } else {
     const path = REWARD_PATHS[kind as keyof typeof REWARD_PATHS]
     if (!path || foundry.utils.getProperty(actor, path) === undefined) return
     await actor.update({ [path]: (Number(foundry.utils.getProperty(actor, path)) || 0) + amount })
@@ -236,6 +250,39 @@ export async function afterKill(target: any, options: { attacker?: string; sourc
   const attacker: any = options.attacker ? await fromUuid(options.attacker) : null
   if (!attacker || attacker === target) return
   await fireTriggers(attacker, ['kill'], { timing: 'before', afterPhase: false, other: target, sources: options.sources })
+}
+
+/**
+ * A creature's marks (conditions from another actor's item, such as a spell): fire that item's "marked" rules for the
+ * actor who owns it, once per item. Only the item's own rules answer (trigger-events.ts matchTriggers).
+ */
+async function fireMarked(target: any, event: 'markedDies' | 'markedSurvives', effects: any[]) {
+  for (const uuid of markOriginUuids(effects.map((effect: any) => ({ origin: effect.origin })))) {
+    const item: any = await fromUuid(uuid).catch(() => null)
+    const caster = item?.documentName === 'Item' ? item.actor : null
+    if (!caster || caster.uuid === target.uuid) continue
+    await fireTriggers(caster, [event], { timing: 'before', afterPhase: false, other: target, sources: [item.name] })
+  }
+}
+
+/** A creature dropped to 0 health: "A foe you marked dies" for each mark it carries, whoever dealt the damage. */
+export async function afterMarkedDeath(target: any) {
+  await fireMarked(target, 'markedDies', target.effects.filter((effect: any) => effect.active))
+}
+
+/**
+ * The start of a Crawler Action Phase: conditions lasting "Until the start of your next Crawler Action Phase" end.
+ * Any such condition still on a creature was given before this phase began, so this is the next one. A creature
+ * still above 0 health survived its marks: "A foe you marked survives" for each.
+ */
+export async function endConditionsAtCrawlerAction(actors: any[]) {
+  for (const actor of actors) {
+    if (!actor?.isOwner) continue
+    const ending = actor.effects.filter((effect: any) => endTriggers(effect.system?.durationText ?? '').includes('crawlerAction'))
+    if (!ending.length) continue
+    if ((Number(actor.system?.health?.value) || 0) > 0) await fireMarked(actor, 'markedSurvives', ending.filter((effect: any) => effect.active))
+    await actor.deleteEmbeddedDocuments('ActiveEffect', ending.map((effect: any) => effect.id))
+  }
 }
 
 /** Damaged, healed, dying or Clean Up: one moment, so every timing fires. */

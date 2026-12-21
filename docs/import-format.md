@@ -222,7 +222,7 @@ Any rule can wait for a trigger. Add `when`, and optionally `timing`, `limit`, `
 
 | Field | What it is |
 | --- | --- |
-| `when` | `kill` (your attack dropped a foe to 0), `rollCritSuccess`, `rollAmazing`, `rollSuccess`, `rollAnySuccess`, `rollFail`, `rollMajorFail`, `rollCritFail`, `rollAnyFail` (your own roll), `targeted`, `hitAny`, `hit`, `hitAmazing`, `hitCrit`, `missAny`, `miss`, `missMajor`, `missCrit` (an attack against you), `damaged`, `healed`, `dying`, `cleanUp`. |
+| `when` | `kill` (your attack dropped a foe to 0), `rollCritSuccess`, `rollAmazing`, `rollSuccess`, `rollAnySuccess`, `rollFail`, `rollMajorFail`, `rollCritFail`, `rollAnyFail` (your own roll), `targeted`, `hitAny`, `hit`, `hitAmazing`, `hitCrit`, `missAny`, `miss`, `missMajor`, `missCrit` (an attack against you), `damaged`, `healed`, `dying`, `cleanUp`, `markedDies` (a foe carrying a condition from this item drops to 0, whoever dealt it), `markedSurvives` (that condition ends on schedule with the foe still above 0). |
 | `timing` | `before` or `after` the damage of a hit lands. |
 | `limit` | `round`, `combat`, `day` or `floor`: how often it can happen. |
 | `uses` | Uses per limit (default 1): `"limit": "combat", "uses": 5` is "up to five per combat". |
@@ -234,7 +234,7 @@ make sense triggered:
 | Rule | Fields | Example |
 | --- | --- | --- |
 | `rollCheck` | `skill`, `atLeast` (`success`, `amazing`, `critical`), `award`, `amount` | Roll the skill as an Unopposed Check against the floor's DC; on that result or better, give the reward. Default trigger: `kill`. |
-| `reward` | `award` (`popularity`, `gold`, `aiFavor`, `heal`), `amount` (a number or a formula such as `F`) | `{ "rule": "reward", "when": "kill", "with": "Melee", "award": "gold", "amount": "F" }` gives gold equal to the floor for each kill with a melee weapon. |
+| `reward` | `award` (`popularity`, `gold`, `aiFavor`, `heal`, `mana`), `amount` (a number or a formula such as `F`) | `{ "rule": "reward", "when": "kill", "with": "Melee", "award": "gold", "amount": "F" }` gives gold equal to the floor for each kill with a melee weapon. |
 | `applyCondition` | `condition` (a debuff), `stacks`, `target` (`self` or `other`) | `{ "rule": "applyCondition", "when": "rollAmazing", "condition": "Staggered", "target": "other" }` |
 | `note` | `text` | Text added to the chat card when it triggers. |
 

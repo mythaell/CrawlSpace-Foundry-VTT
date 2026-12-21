@@ -12,6 +12,7 @@ import type { AttackDamage } from '../actors/attacks'
 import { shieldBlockAllowed, shieldBlockFor, shieldBlockSkill } from '../rules/shield-block'
 import { wearShields } from '../rules/repair'
 import { endConditionsOn } from '../effects/end-triggers'
+import { endConditionsAtCrawlerAction } from '../effects/triggers'
 import { mobActionsPerRound } from '../rules/mob-kinds'
 import { mobCrawlerCount } from '../actors/elite'
 import { manaRecoveryHouseRuleOn } from '../settings/mana'
@@ -240,10 +241,16 @@ export class CrawlCombat extends Combat {
   }
 
   async setPhase(phase: number) {
+    const from = this.crawl.phase
     // Steps that came with Actions taken in the phase now ending are lost unless they were walked in it.
     await settlePhaseSteps(this, this.phase.id)
     await this.update({ 'flags.crawlspace.phase': phase, 'flags.crawlspace.done': [] })
     await this.#announcePhase()
+    // Moving on into the Crawler Action Phase (not stepping back into it): "Until the start of your next Crawler
+    // Action Phase" conditions end, and marks whose foe is still standing count as survived (effects/triggers.ts).
+    if (COMBAT_PHASES[phase]?.id === 'crawlerAction' && phase > from) {
+      await endConditionsAtCrawlerAction([...this.combatants].map((combatant: any) => combatant.actor).filter(Boolean))
+    }
     if (COMBAT_PHASES[phase]?.id === 'cleanUp') await this.runCleanUp()
     // Whatever was already settled out of order (answers, damage rolled early) marks its combatants done at once.
     else await this.syncDone()

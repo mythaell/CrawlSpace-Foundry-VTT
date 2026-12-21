@@ -39,6 +39,10 @@ export const TRIGGERS = [
   'onUse',
   // Your attack or damage dropped a foe to 0 health.
   'kill',
+  // A foe carrying a condition from the item the rule is on (a spell's mark) drops to 0 health, whoever dealt it.
+  'markedDies',
+  // That condition ends on schedule (its duration) with the foe still above 0 health.
+  'markedSurvives',
 ] as const
 
 export type TriggerEvent = (typeof TRIGGERS)[number]
@@ -81,11 +85,24 @@ export function stackLimit(value: unknown, rank: unknown) {
 export const nextStacks = (current: unknown, add: unknown, limit: number) =>
   Math.max(1, Math.min(limit > 0 ? limit : Infinity, Math.floor(Number(current) || 0) + Math.max(1, Math.floor(Number(add) || 1))))
 
+/** Events about a foe carrying a condition from one of your items (a spell's mark). */
+export const MARKED_EVENTS: string[] = ['markedDies', 'markedSurvives']
+
+/**
+ * The items behind a creature's marks: the distinct item UUIDs its conditions came from (a condition given by an
+ * item keeps that item as its origin, effects/use-conditions.ts conditionData). Conditions from anything else (a
+ * dropped effect, another condition) have no item origin and mark nothing.
+ */
+export function markOriginUuids(effects: { origin?: unknown }[]): string[] {
+  const uuids = effects.map((effect) => String(effect?.origin ?? '')).filter((uuid) => /\.Item\.[^.]+$/.test(uuid))
+  return [...new Set(uuids)]
+}
+
 /** The trigger groups, for the editor's dropdown. */
 export const TRIGGER_GROUPS: { id: string; triggers: TriggerEvent[] }[] = [
   { id: 'roll', triggers: ['rollCritSuccess', 'rollAmazing', 'rollSuccess', 'rollAnySuccess', 'rollFail', 'rollMajorFail', 'rollCritFail', 'rollAnyFail'] },
   { id: 'defense', triggers: ['targeted', 'hitAny', 'hit', 'hitAmazing', 'hitCrit', 'missAny', 'miss', 'missMajor', 'missCrit'] },
-  { id: 'other', triggers: ['onUse', 'kill', 'damaged', 'healed', 'dying', 'cleanUp'] },
+  { id: 'other', triggers: ['onUse', 'kill', 'markedDies', 'markedSurvives', 'damaged', 'healed', 'dying', 'cleanUp'] },
 ]
 
 const SUCCESSES: AttackOutcome[] = ['Hit', 'Amazing hit', 'Critical hit']
@@ -171,6 +188,8 @@ export function matchTriggers(
     if (entry.when.startsWith('roll') && ROLLING_ITEMS.includes(entry.itemType)) return sources.includes(entry.itemName.trim().toLowerCase())
     // An item's "On use" rule is about using that item, not anything else its owner uses.
     if (entry.when === 'onUse' && entry.itemName) return sources.includes(entry.itemName.trim().toLowerCase())
+    // A "marked" rule is about foes marked by that item, not by anything else its owner carries.
+    if (MARKED_EVENTS.includes(entry.when) && entry.itemName) return sources.includes(entry.itemName.trim().toLowerCase())
     return true
   })
 }

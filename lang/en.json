@@ -2535,7 +2535,9 @@
         "dying": "You start Dying",
         "cleanUp": "Each Clean Up",
         "onUse": "On use",
-        "kill": "You kill a foe"
+        "kill": "You kill a foe",
+        "markedDies": "A foe you marked dies",
+        "markedSurvives": "A foe you marked survives"
       },
       "Timing": {
         "before": "Before it resolves (at the roll)",
@@ -2584,14 +2586,16 @@
         "gold": "Gold",
         "aiFavor": "AI Favor",
         "heal": "Heal Health Bar slots",
-        "loseSlots": "Lose Health Bar slots (a cost)"
+        "loseSlots": "Lose Health Bar slots (a cost)",
+        "mana": "Mana"
       },
       "Reward": {
         "popularity": "+{amount} Popularity",
         "gold": "+{amount} gold",
         "aiFavor": "+{amount} AI Favor",
         "heal": "healed {amount} Health Bar slot(s)",
-        "loseSlots": "lost {amount} Health Bar slot(s)"
+        "loseSlots": "lost {amount} Health Bar slot(s)",
+        "mana": "+{amount} Mana"
       },
       "Limit": {
         "none": "No limit",

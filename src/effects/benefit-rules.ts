@@ -144,7 +144,7 @@ export function meetsTier(outcome: unknown, atLeast: unknown) {
  * What a Reward gives. Heal is in Health Bar slots. Lose slots is a cost instead: Health Bar slots lost past DR and
  * shields (Noggin Nocker's, on a successful attack, until Rank 5).
  */
-export const REWARD_KINDS = ['popularity', 'gold', 'aiFavor', 'heal', 'loseSlots'] as const
+export const REWARD_KINDS = ['popularity', 'gold', 'aiFavor', 'heal', 'loseSlots', 'mana'] as const
 export type RewardKind = (typeof REWARD_KINDS)[number]
 
 /** A reward's amount: a whole number, or arithmetic with F (the floor), rounded down. Never below 0. */
@@ -153,8 +153,18 @@ export function rewardAmount(formula: unknown, floor: number) {
   return Math.max(0, value ?? 0)
 }
 
-/** The actor path each reward adds to (heal and lose slots go through applyHealing and loseHealthSlots instead). */
-export const REWARD_PATHS: Record<Exclude<RewardKind, 'heal' | 'loseSlots'>, string> = {
+/**
+ * Mana after a Mana reward: added up to max mana. Mana already at or above max (a temporary boost) is left as it is,
+ * never lowered to max.
+ */
+export function manaAfterReward(value: unknown, max: unknown, amount: number) {
+  const current = Number(value) || 0
+  const maximum = Number(max) || 0
+  return current >= maximum ? current : Math.min(maximum, current + Math.max(0, amount))
+}
+
+/** The actor path each reward adds to (heal, lose slots and mana go through their own handling instead). */
+export const REWARD_PATHS: Record<Exclude<RewardKind, 'heal' | 'loseSlots' | 'mana'>, string> = {
   popularity: 'system.details.popularity',
   gold: 'system.details.gold',
   aiFavor: 'system.details.aiFavor',

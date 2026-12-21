@@ -112,6 +112,7 @@ test('every special duration in the picker is one the end triggers read (or is k
     'Until you finish a full day of rest': ['fullRest'],
     'Until you enter a saferoom': ['safeRoom'],
     'Until you leave this floor': ['leaveFloor'],
+    'Until the start of your next Crawler Action Phase': ['crawlerAction'],
     'Until cured with a bandage': [],
     'While the source is active': [],
   }

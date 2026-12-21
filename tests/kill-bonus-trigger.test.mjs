@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { foeLevelMet, matchTriggers, nextStacks, stackLimit, unwrapTriggered, wrapTriggered } from '../src/effects/trigger-events.ts'
+import { foeLevelMet, MARKED_EVENTS, markOriginUuids, matchTriggers, nextStacks, stackLimit, TRIGGERS, unwrapTriggered, wrapTriggered } from '../src/effects/trigger-events.ts'
+import { endTriggers, SPECIAL_DURATIONS } from '../src/effects/end-triggers.ts'
 import { missingAlwaysOn } from '../src/effects/always-on-rules.ts'
 
 const applyBonus = { key: 'applyCondition', type: 'crawlspace.special', value: JSON.stringify({ condition: 'Kill bonus', stacks: 1, target: 'self', upTo: 'RANK' }) }
@@ -67,4 +68,38 @@ test('owned copies get the always on effects they lack, once', () => {
   // One given before and since deleted stays deleted.
   assert.deepEqual(missingAlwaysOn(source, [], ['Kill bonus (Ranks 5–9)']).map((effect) => effect.name), ['Kill bonus (Ranks 10–14)'])
   assert.deepEqual(missingAlwaysOn(source, source), [])
+})
+
+test('Marks: the distinct items a creature\'s conditions came from', () => {
+  assert.deepEqual(
+    markOriginUuids([
+      { origin: 'Actor.caster.Item.corpseCandle' },
+      { origin: 'Actor.caster.Item.corpseCandle' },
+      { origin: 'Scene.s.Token.t.Actor.a.Item.other' },
+      { origin: 'Actor.caster.ActiveEffect.dropped' },
+      { origin: null },
+      {},
+    ]),
+    ['Actor.caster.Item.corpseCandle', 'Scene.s.Token.t.Actor.a.Item.other'],
+  )
+})
+
+test('Marked triggers answer only for the item that made the mark', () => {
+  assert.ok(TRIGGERS.includes('markedDies') && TRIGGERS.includes('markedSurvives'))
+  assert.deepEqual(MARKED_EVENTS, ['markedDies', 'markedSurvives'])
+  const rule = (when, itemName) => ({ when, timing: 'before', change: { key: 'reward', type: 'crawlspace.triggered', value: '{}' }, source: itemName, effectId: 'e', itemId: 'i', itemName, itemType: 'spell', index: 0 })
+  const dies = rule('markedDies', 'Corpse Candle')
+  const survives = rule('markedSurvives', 'Corpse Candle')
+  const context = (name) => ({ timing: 'before', afterPhase: false, sources: [name] })
+  assert.equal(matchTriggers([dies, survives], ['markedDies'], context('Corpse Candle')).length, 1)
+  assert.equal(matchTriggers([dies, survives], ['markedSurvives'], context('Corpse Candle'))[0], survives)
+  assert.equal(matchTriggers([dies], ['markedDies'], context('Hex')).length, 0)
+  assert.equal(matchTriggers([dies], ['kill'], context('Corpse Candle')).length, 0)
+})
+
+test('Until the start of your next Crawler Action Phase', () => {
+  assert.ok(SPECIAL_DURATIONS.includes('Until the start of your next Crawler Action Phase'))
+  assert.deepEqual(endTriggers('Until the start of your next Crawler Action Phase'), ['crawlerAction'])
+  assert.deepEqual(endTriggers('until the start of the next crawler action phase'), ['crawlerAction'])
+  assert.deepEqual(endTriggers('Until the end of combat'), ['combatEnd'])
 })
