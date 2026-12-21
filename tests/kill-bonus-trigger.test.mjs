@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { foeLevelMet, MARKED_EVENTS, markOriginUuids, matchTriggers, nextStacks, stackLimit, TRIGGERS, unwrapTriggered, wrapTriggered } from '../src/effects/trigger-events.ts'
-import { endTriggers, SPECIAL_DURATIONS } from '../src/effects/end-triggers.ts'
+import { endsWithCombat, endTriggers, SPECIAL_DURATIONS } from '../src/effects/end-triggers.ts'
 import { missingAlwaysOn } from '../src/effects/always-on-rules.ts'
 
 const applyBonus = { key: 'applyCondition', type: 'crawlspace.special', value: JSON.stringify({ condition: 'Kill bonus', stacks: 1, target: 'self', upTo: 'RANK' }) }
@@ -102,4 +102,13 @@ test('Until the start of your next Crawler Action Phase', () => {
   assert.deepEqual(endTriggers('Until the start of your next Crawler Action Phase'), ['crawlerAction'])
   assert.deepEqual(endTriggers('until the start of the next crawler action phase'), ['crawlerAction'])
   assert.deepEqual(endTriggers('Until the end of combat'), ['combatEnd'])
+})
+
+test('Combat ending clears a mark still waiting for the next Crawler Action Phase', () => {
+  assert.equal(endsWithCombat('Until the start of your next Crawler Action Phase'), true)
+  assert.equal(endsWithCombat('Until the end of combat'), true)
+  assert.equal(endsWithCombat('Until the end of combat or 10 minutes'), true)
+  assert.equal(endsWithCombat('Until the end of a short rest'), false)
+  assert.equal(endsWithCombat('5 minutes'), false)
+  assert.equal(endsWithCombat(undefined), false)
 })
