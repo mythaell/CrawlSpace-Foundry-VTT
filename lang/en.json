@@ -2920,6 +2920,7 @@
       "Open": "Open box",
       "OpenConfirm": "Open {quantity} × {name} now? Boxes usually open during Safe Room upkeep.",
       "Opened": "{name} opens loot boxes",
+      "Distributed": "Loot boxes opened",
       "Empty": "Empty",
       "NoBoxes": "{name} has no sealed loot boxes.",
       "Pending": "Loot boxes: {count}",

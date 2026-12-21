@@ -7,7 +7,7 @@ import { meditationTimeAction, upkeepAction } from '../socket'
 import { openGrinding } from './grinding'
 import { openAwards } from './awards'
 import { openAutoLoot, openItemGenerator } from './loot-tools'
-import { isSealedBox, openLootBoxes } from '../loot/boxes'
+import { isSealedBox, openingLootTogether, openLootBoxes } from '../loot/boxes'
 import { advanceTime, expireActorEvent, settleTime } from '../time'
 import { startRegenCollect, stopRegenCollect } from '../effects/regen-collector'
 import { recoveryRow } from '../rules/upkeep-summary'
@@ -322,9 +322,14 @@ export async function performUpkeep(uuids: string[], kind: string, hours = 1, sk
   if (['short', 'long', 'full', 'hourly'].includes(kind)) {
     await restParty(actors, kind as RecoveryKind, hours, { advance: !skipTime })
   } else if (['safeRoom', 'session', 'floor'].includes(kind)) {
-    for (const actor of actors) await advanceMarked(actor, kind as AdvancementKind)
+    // A Safe Room opens everyone's loot boxes: shown together.
+    await openingLootTogether(async () => {
+      for (const actor of actors) await advanceMarked(actor, kind as AdvancementKind)
+    })
   } else if (kind === 'lootBoxes') {
-    for (const actor of actors) if (actor.items.some(isSealedBox)) await openLootBoxes(actor)
+    await openingLootTogether(async () => {
+      for (const actor of actors) if (actor.items.some(isSealedBox)) await openLootBoxes(actor)
+    })
   } else if (kind === 'grinding') {
     await openGrinding(actors, hours, { advance: !skipTime })
   } else if (kind === 'level') {

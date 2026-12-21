@@ -408,7 +408,7 @@ export class CrawlItem extends Item {
       content: `<p>${game.i18n.format('CRAWLSPACE.Loot.OpenConfirm', { name: foundry.utils.escapeHTML(this.name), quantity: this.system.quantity })}</p>`,
       rejectClose: false,
     })
-    if (ok) return openLootBoxes(this.actor, [this])
+    if (ok) return openLootBoxes(this.actor, [this], { single: true })
   }
 
   /** Post the item's description as a chat card (with who used it, when `used`). */
