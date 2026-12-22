@@ -61,6 +61,12 @@ export function endTriggers(text: unknown): EndTrigger[] {
   return PATTERNS.filter(([, pattern]) => pattern.test(value)).map(([trigger]) => trigger)
 }
 
+/**
+ * A condition with this duration text ends when combat does: it says so, or it waits for the next Crawler Action
+ * Phase, which won't come (left on, a mark would pay its "survives" reward in the next fight).
+ */
+export const endsWithCombat = (text: unknown) => endTriggers(text).some((trigger) => trigger === 'combatEnd' || trigger === 'crawlerAction')
+
 /** A full rest also counts as a long and a short rest; a long rest as a short one. */
 const INCLUDES: Partial<Record<EndTrigger, EndTrigger[]>> = {
   fullRest: ['fullRest', 'longRest', 'shortRest'],

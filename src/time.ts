@@ -4,7 +4,7 @@ import { regenAdvance, hasRegen } from './effects/specials'
 import { effectDuration } from './import/convert'
 import { refreshCooldowns } from './effects/cooldowns'
 import { fireEvent } from './effects/triggers'
-import { endConditionsOn, type EndTrigger } from './effects/end-triggers'
+import { endConditionsOn, endsWithCombat, type EndTrigger } from './effects/end-triggers'
 
 let updates: Promise<any> = Promise.resolve()
 let advancing = false
@@ -27,11 +27,11 @@ export async function expireActorEvent(event: string, actors: any[]) {
   if (event === 'cleanUp') for (const actor of actors) await fireEvent(actor, 'cleanUp')
 }
 
-/** Standard conditions can end at combat's end OR their time limit (debuffs.ts). */
+/** Conditions that end with combat, whatever else ends them: standard ones (debuffs.ts) and unanswered marks. */
 export async function expireCombatConditions(actors: any[]) {
   const ended: { name: string; conditions: string[] }[] = []
   for (const actor of actors) {
-    const effects = actor.effects.filter((effect: any) => effect.active && /\bend of (?:the )?combat\b/i.test(effect.system.durationText))
+    const effects = actor.effects.filter((effect: any) => effect.active && endsWithCombat(effect.system.durationText))
     if (!effects.length) continue
     await actor.deleteEmbeddedDocuments('ActiveEffect', effects.map((effect: any) => effect.id))
     ended.push({ name: actor.name, conditions: effects.map((effect: any) => effect.name) })
