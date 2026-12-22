@@ -4,7 +4,8 @@ import { bladeClapAllowed, bladeClapSkill } from '../rules/blade-clap'
 import { expireActorEvent, expireCombatConditions, settleTime } from '../time'
 import { COMBAT_PHASES } from '../config'
 import { attackOutcome, outcomeLabel, resolveFormulaTokens, SUCCESS_OUTCOMES, type AttackOutcome } from '../rules/core'
-import { debuffById } from '../rules/debuffs'
+import { debuffById, failedDebuffAt } from '../rules/debuffs'
+import { guardsEvadeFails } from '../effects/specials'
 import { mobModes, naturalD20, penaltyModifiers, rollD20, rollDamage, sizeFor, withSizeDamage, type RollModeName } from '../dice/rolls'
 import { canEvadeAgain, mobDifficulty, netMode, targetDifficulty, type Mode } from '../rules/mob-advantage'
 import { combatAction } from '../socket'
@@ -815,7 +816,7 @@ export class CrawlCombat extends Combat {
     const targetMods: Record<string, { bonus?: number; multiplier?: number; note?: string; dr?: number }> = {}
     for (const target of hit) {
       const tier = target.response?.failTier
-      if (tier) targetMods[target.actorUuid] = { ...evadeFailDamage(tier, floor), note: game.i18n.format(`CRAWLSPACE.Combat.EvadeFail.${tier}`, { floor }) }
+      if (tier && !guardsEvadeFails(fromUuidSync(target.actorUuid))) targetMods[target.actorUuid] = { ...evadeFailDamage(tier, floor), note: game.i18n.format(`CRAWLSPACE.Combat.EvadeFail.${tier}`, { floor }) }
       // A catcher's Catcher Ranks: more DR against the attack it caught.
       const dr = target.redirected?.how === 'catch' ? catcherDr(target.redirected.catcherRank) : 0
       if (dr) {
@@ -971,7 +972,7 @@ export class CrawlCombat extends Combat {
         freeEvade: firstEvadeFree(declaration, target),
         evadeSpent: this.#evadeSpent(target.combatantId),
         halfNote: target.response?.half,
-        failNote: target.response?.failTier ? game.i18n.format(`CRAWLSPACE.Combat.EvadeFail.${target.response.failTier}`, { floor: Number(fromUuidSync(declaration.mobActorUuid)?.system?.floor) || 0 }) : '',
+        failNote: target.response?.failTier ? game.i18n.format(`CRAWLSPACE.Combat.EvadeFail.${target.response.failTier}${guardsEvadeFails(fromUuidSync(target.actorUuid)) ? 'Guarded' : ''}`, { floor: Number(fromUuidSync(declaration.mobActorUuid)?.system?.floor) || 0 }) : '',
         edgeNote: target.response?.edge ? game.i18n.localize('CRAWLSPACE.Combat.EvadeEdge') : '',
         // A failed Evade (not a Natural 1) can still be saved by an ally's Intervene.
         // Only while an Intervene die could still turn it into a successful Evade.
@@ -988,7 +989,7 @@ export class CrawlCombat extends Combat {
         canBlock: answerAllowed(declaration, fromUuidSync(target.actorUuid), 'block'),
         canClap: answerAllowed(declaration, fromUuidSync(target.actorUuid), 'clap'),
         // A catcher at Catcher Rank 15 ignores the caught attack's Debuffs.
-        failedDebuff: target.response?.hit && declaration.attack.failedDebuff && !(target.redirected?.how === 'catch' && catcherIgnoresDebuffs(target.redirected.catcherRank)) ? declaration.attack.failedDebuff : '',
+        failedDebuff: target.response?.hit && declaration.attack.failedDebuff && !(target.redirected?.how === 'catch' && catcherIgnoresDebuffs(target.redirected.catcherRank)) ? failedDebuffAt(declaration.attack.failedDebuff, target.response.failTier) : '',
       })),
     })
   }

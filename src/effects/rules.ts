@@ -199,6 +199,8 @@ const SPLIT_SPECIALS: RuleType[] = [
   ),
   specialRule('magicDamageCap', [field('target', 'from', 'magicKind')], (d) => ({ target: d.target ?? '' }), (v) => ({ target: v.target || '', value: '' })),
   specialRule('areaDamageHalf', [], () => ({}), () => ({ target: '', value: '' })),
+  // A Major or Critical Fail on an Evade Check costs no extra damage (a Skellie).
+  specialRule('evadeFailGuard', [], () => ({}), () => ({ target: '', value: '' })),
   regenRule('manaPerRound'),
   regenRule('regenPerRound'),
   specialRule(
@@ -276,7 +278,7 @@ const CATEGORIES: { id: string; rules: string[] }[] = [
   { id: 'stats', rules: ['statBonus', 'baseStatBonus', 'statModifier', 'statPercent', 'modLoss', 'evade', 'move', 'step', 'movementLimit'] },
   { id: 'skillsSpells', rules: ['skillRank', 'baseSkillRank', 'spellRank', 'baseSpellRank', 'range', 'rankCap', 'rollMode', 'dieSize', 'inherentSpell'] },
   { id: 'attacks', rules: ['attackBonus', 'damageBonus', 'armorPiercing'] },
-  { id: 'damageResponse', rules: ['dr', 'resistance', 'vulnerability', 'immunity', 'conditionImmunity', 'magicDamageCap', 'areaDamageHalf', 'slotCap'] },
+  { id: 'damageResponse', rules: ['dr', 'resistance', 'vulnerability', 'immunity', 'conditionImmunity', 'magicDamageCap', 'areaDamageHalf', 'evadeFailGuard', 'slotCap'] },
   { id: 'health', rules: ['healthBonus', 'conditionShield', 'regenPerRound'] },
   { id: 'mana', rules: ['mana', 'manaPerRound'] },
   { id: 'special', rules: ['applyCondition', 'reduceCondition', 'rollCheck', 'reward', 'note', 'adoptForm', 'hotlist', 'extraActions', 'cleanupDamage', 'lightOrb', 'darkOrb', 'raiseMinion', 'clockworkCopies', 'custom'] },
@@ -329,7 +331,15 @@ export const RULE_TYPES: RuleType[] = [
   namedRule('baseSkillRank', { name: 'target', label: 'CRAWLSPACE.Rules.Field.skill', kind: 'skill' }),
   namedRule('baseSpellRank', { name: 'target', label: 'CRAWLSPACE.Rules.Field.spell', kind: 'spell' }),
   { ...namedRule('range', { name: 'target', label: 'CRAWLSPACE.Rules.Field.skillOrSpell', kind: 'skillOrSpell' }), fields: [{ name: 'target', label: 'CRAWLSPACE.Rules.Field.skillOrSpell', kind: 'skillOrSpell' }, { name: 'value', label: 'CRAWLSPACE.Rules.Field.rangeFeet', kind: 'number' }] },
-  namedRule('healthBonus', { name: 'target', label: 'CRAWLSPACE.Rules.Field.slots', kind: 'text' }),
+  {
+    // Its amount may be the floor (a Skin Skellie's +F in the 100% slot), so it is kept as typed (change-types.ts).
+    ...namedRule('healthBonus', { name: 'target', label: 'CRAWLSPACE.Rules.Field.slots', kind: 'text' }),
+    fields: [
+      { name: 'target', label: 'CRAWLSPACE.Rules.Field.slots', kind: 'text' },
+      { name: 'value', label: 'CRAWLSPACE.Rules.Field.value', kind: 'text' },
+    ],
+    write: (v) => make(String(v.target ?? ''), CUSTOM_CHANGE_TYPES.healthBonus, String(v.value ?? '').trim() || '0'),
+  },
   {
     id: 'rollMode',
     label: 'CRAWLSPACE.Rules.Type.rollMode',

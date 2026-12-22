@@ -154,6 +154,9 @@ export const capsMagicDamage = (actor: any, kind: DamageKind = 'spell') =>
 
 export const halvesAreaDamage = (actor: any) => specialsOf(actor, 'areaDamageHalf').length > 0
 
+/** Takes no extra damage from a Major or Critical Fail on an Evade Check. */
+export const guardsEvadeFails = (actor: any) => specialsOf(actor, 'evadeFailGuard').length > 0
+
 /** conditionEffects.ts regenAmount: a number, a stat code (its modifier), or a percentage of the maximum. */
 export function regenAmount(value: unknown, maximum: number, statMod: (code: string) => number) {
   const text = String(value ?? '').trim()

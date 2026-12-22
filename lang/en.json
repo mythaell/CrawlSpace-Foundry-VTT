@@ -797,6 +797,7 @@
       "PublishedToHit": "Published to hit",
       "AoeType": "Area",
       "FailedDebuff": "Debuff if hit",
+      "FailedDebuffExample": "Stunned, or Paralyzed (Major Fail)",
       "Abilities": "Abilities",
       "Items": "Items",
       "Tags": "Tags",
@@ -1029,7 +1030,9 @@
       "Clapped": "Blade Clap {total}",
       "EvadeFail": {
         "major": "Major Fail: +{floor} damage, Minor Injury after combat",
-        "critical": "Critical Fail: double damage, Major Injury after combat"
+        "critical": "Critical Fail: double damage, Major Injury after combat",
+        "majorGuarded": "Major Fail: no extra damage, Minor Injury after combat",
+        "criticalGuarded": "Critical Fail: no extra damage, Major Injury after combat"
       },
       "EvadeEdge": "Advantage on the next Attack against this mob",
       "EvadeEdgeUsed": "Advantage: an Amazing or Critical Evade against this mob",
@@ -2451,6 +2454,7 @@
         "slotCap": "Health Slot Cap",
         "magicDamageCap": "Magic Damage Cap",
         "areaDamageHalf": "Half Area Damage",
+        "evadeFailGuard": "No Extra Damage on Failed Evades",
         "manaPerRound": "Mana Regeneration",
         "regenPerRound": "Health Regeneration",
         "rankCap": "Rank Cap",
@@ -2488,6 +2492,7 @@
         "slotCap": "Health slot cap",
         "magicDamageCap": "Magic damage cap",
         "areaDamageHalf": "Half area damage",
+        "evadeFailGuard": "No extra damage on failed Evades",
         "manaPerRound": "Mana per round",
         "regenPerRound": "Regeneration per round",
         "rankCap": "Rank cap",

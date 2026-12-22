@@ -6,6 +6,8 @@
  *   was an Amazing Success or better (or a Critical, or never).
  */
 
+import { resolveFormulaTokens, safeArithmetic } from './core.ts'
+
 export type HealthWhen = '' | 'hurt' | 'half'
 export const HEALTH_WHEN: HealthWhen[] = ['', 'hurt', 'half']
 
@@ -14,6 +16,12 @@ export function healthAllows(when: unknown, value: number, max: number) {
   if (when === 'hurt') return max > 0 && value < max
   if (when === 'half') return max > 0 && value <= max / 2
   return true
+}
+
+/** A bonus written as a number or with the floor in it ("3", "F", "+F", "2*F", "F+1"), rounded down; 0 when it is neither. */
+export function floorAmount(value: unknown, floor: number) {
+  const text = String(value ?? '').trim().replace(/^\+/, '').replace(/@F\b/g, 'F')
+  return safeArithmetic(resolveFormulaTokens(text, { floor })) ?? 0
 }
 
 export type SlotCapScope = 'melee' | 'ranged' | 'all'

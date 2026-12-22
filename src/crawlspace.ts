@@ -439,9 +439,11 @@ Hooks.once('init', () => {
   game.crawlspace = { config, startBossBattle, openParties, openHeadshotMaker: (actor: any) => HeadshotMakerApp.open(actor), openGrinding, openAwards, openBuilder, performUpkeep, openTime, advanceTime, settleTime, rest, importCharacter, importFile, openUpkeep, fillActorDamage, calibrateGrid, useAttack: useAttackRow, useAction: useActionRow, declareAttack: () => DeclareSelectedApp.open(), declareSelected: () => DeclareSelectedApp.open(), declareAll: () => DeclareSelectedApp.open(), reviveSelected, openTokenMaker: (actor: any, options?: { source?: string; foreground?: string; pixelArt?: boolean }) => TokenMakerApp.open(actor, options), openNeighborhoodBuilder: () => new NeighborhoodBuilder().render({ force: true }), createBlankJournal: createBlank, compileFieldGuide, bestiary: bestiaryApi, bestiaryArt: bestiaryArtApi, openBestiary: bestiaryApi.open, openCrafting: (actor?: any) => openCraftingFor(actor), encounter: encounterApi, skillCreator: skillCreatorApi, importHomebrew, leaderboard: leaderboardApi, minimapMarker: minimapMarkerApi, priceItems: itemEconomyApi.priceItems, economy: itemEconomyApi, shop: shopApi, openCompendiumBrowser: (tab?: string, filter?: string) => CompendiumBrowser.open(tab, { filter }), openLootTables: openLootBoxManager, exploreCheck, stats: { get: statsOf, reset: resetStats } }
 })
 
-/** A new crawler's tokens are linked to it unless the creator said otherwise. */
+/** A new crawler's tokens are linked to it, and a new NPC's are neutral, unless the creator said otherwise. */
 Hooks.on('preCreateActor', (actor: any, data: any) => {
   if (actor.type === 'crawler' && data.prototypeToken?.actorLink === undefined) actor.updateSource({ 'prototypeToken.actorLink': true })
+  // Foundry makes every new token hostile. Mobs are; NPCs start neutral.
+  if (actor.type === 'npc' && data.prototypeToken?.disposition === undefined) actor.updateSource({ 'prototypeToken.disposition': CONST.TOKEN_DISPOSITIONS.NEUTRAL })
 })
 
 /** Equipping gear turns its effects back on for that actor (they may have been switched off while unequipped), except a torch's light. */

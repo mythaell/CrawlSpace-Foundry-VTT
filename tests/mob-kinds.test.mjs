@@ -57,6 +57,8 @@ test('minimap markers follow the actor type', () => {
   assert.equal(markerCategory({ actorType: 'mob', system: { crawler: true } }), 'crawler')
   assert.equal(markerCategory({ actorType: 'mob', disposition: -1 }), 'hostile')
   assert.equal(markerCategory({ actorType: 'mob', disposition: 0 }), 'neutral')
+  assert.equal(markerCategory({ actorType: 'mob', disposition: 1 }), 'neutral')
+  assert.equal(markerCategory({ actorType: 'npc', disposition: 1 }), 'neutral')
   assert.equal(markerCategory({ actorType: 'mob', system: { outsider: true }, disposition: -1 }), 'outsider')
   assert.equal(markerCategory({ actorType: 'npc', disposition: 0 }), 'neutral')
   assert.equal(markerCategory({ actorType: 'npc', disposition: -1 }), 'hostile')

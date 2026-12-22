@@ -196,12 +196,13 @@ import.
 | `spellRank`, `baseSpellRank` | `target`, `value` | As above, for spells. |
 | `rankCap` | `target`, `value` (20) | `{ "rule": "rankCap", "target": "Dodge", "value": 20 }`. The skill can be raised to Rank 20 (from Floor 7). |
 | `dr`, `evade`, `move`, `step`, `mana`, `extraActions`, `hotlist` | `value` | `{ "rule": "move", "value": 5 }` |
-| `healthBonus` | `target` (slots, such as `1,2,3`), `value` | Extra health in those Health Bar slots. |
+| `healthBonus` | `target` (slots, such as `1,2,3`), `value` | Extra health in those Health Bar slots. The value can use `F`: `{ "rule": "healthBonus", "target": "10", "value": "F" }` adds the floor to the 100% slot. |
 | `resistance`, `vulnerability`, `immunity` | `value` (a damage type) | `{ "rule": "resistance", "value": "Fire" }` |
 | `conditionImmunity` | `value` (a condition) | `{ "rule": "conditionImmunity", "value": "Poisoned" }` |
 | `rollMode` | `kind` (`checkMode`, `attackMode`, `evadeMode`, `incomingAttackMode`), `target` (skill names, stat codes such as `INT`, or `All`), `value` (`advantage` or `disadvantage`) | `{ "rule": "rollMode", "kind": "checkMode", "target": "Repair", "value": "advantage" }` |
 | `damageBonus` | `value` (a formula), `scope` (`melee`, `ranged`, `weapon`, `skills`, `spells`, or blank for the named attacks), `target` (skill, spell or weapon names), `types`, `pierce` (`yes`/`no`) | Rage: `{ "rule": "damageBonus", "value": "@slotsLost", "scope": "melee" }` |
 | `armorPiercing`, `areaDamageHalf` | none | |
+| `evadeFailGuard` | none | No extra damage from a Major or Critical Fail on an Evade Check. |
 | `magicDamageCap` | `target` (`Skills`, `Spells`, or blank) | |
 | `regenPerRound`, `manaPerRound` | `value`, `interval`, `fastInterval`, `fastStat` | `{ "rule": "regenPerRound", "value": 1, "interval": "1 round" }` |
 | `inherentSpell` | `target`, `value` (Rank), `cooldown` | A spell the crawler can cast innately. |

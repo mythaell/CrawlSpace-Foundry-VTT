@@ -12,6 +12,7 @@ import { HEALTH_MAX } from '../config'
 import { applySlotDamage, type ConditionShield } from '../rules/core'
 import { statusesAfterHealth, syncDead, syncDying } from '../rules/defeat'
 import { debuffById } from '../rules/debuffs'
+import { rankNames } from '../rules/rank-names'
 import { CUSTOM_CHANGE_TYPES } from '../effects/mapping'
 import { noteRegen } from '../effects/regen-collector'
 import { capsMagicDamage, halvesAreaDamage, hasRegen, healthSlotCap, piercingDr, regenAdvance } from '../effects/specials'
@@ -120,7 +121,7 @@ export class CrawlActor extends Actor {
                 ? 'spell'
                 : null
           if (!bucket) continue
-          for (const name of String(change.key).split(',').map((n) => n.trim().toLowerCase()))
+          for (const name of rankNames(change.key, this.items.filter((item: any) => item.type === bucket).map((item: any) => item.name)))
             prepass[bucket][name] = (prepass[bucket][name] ?? 0) + (Number(change.value) || 0)
         }
       }

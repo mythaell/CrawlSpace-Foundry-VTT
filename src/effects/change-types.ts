@@ -7,6 +7,8 @@ import { lossScope } from '../rules/mod-loss'
 import { CUSTOM_CHANGE_TYPES } from './mapping'
 import { unwrapTriggered } from './trigger-events'
 import { ownTargets } from '../rules/die-size'
+import { rankNames } from '../rules/rank-names'
+import { floorAmount } from '../rules/hit-limits'
 
 type Handler = (target: any, change: any, options: { replacementData?: Record<string, unknown> }) => void
 
@@ -14,17 +16,15 @@ const amount = (value: unknown) => {
   const parsed = Number(value)
   return Number.isFinite(parsed) ? parsed : 0
 }
-const nameKey = (value: unknown) =>
-  String(value ?? '')
-    .trim()
-    .toLowerCase()
+/** The names of the actor's own skills and spells, so a name with a comma in it stays whole (rules/rank-names.ts). */
+const ownNames = (actor: any): string[] => [...(actor?.items ?? [])].filter((item: any) => item.type === 'skill' || item.type === 'spell').map((item: any) => String(item.name))
 
 const addRank =
   (bucket: 'skillRanks' | 'spellRanks' | 'baseSkillRanks' | 'baseSpellRanks'): Handler =>
   (actor, change) => {
     const ranks = actor.system?.bonuses?.[bucket]
     if (!ranks) return
-    for (const name of String(change.key).split(/,(?![^()]*\))/).map(nameKey).filter(Boolean))
+    for (const name of rankNames(change.key, ownNames(actor)))
       ranks[name] = (ranks[name] ?? 0) + amount(change.value)
   }
 
@@ -40,7 +40,7 @@ export const CHANGE_TYPE_HANDLERS: Record<string, { label: string; defaultPriori
       const bonuses = actor.system?.bonuses
       if (!bonuses) return
       bonuses.range ??= {}
-      for (const name of String(change.key).split(/,(?![^()]*\))/).map(nameKey).filter(Boolean)) bonuses.range[name] = (bonuses.range[name] ?? 0) + amount(change.value)
+      for (const name of rankNames(change.key, ownNames(actor))) bonuses.range[name] = (bonuses.range[name] ?? 0) + amount(change.value)
     },
   },
   [CUSTOM_CHANGE_TYPES.healthBonus]: {
@@ -50,7 +50,7 @@ export const CHANGE_TYPE_HANDLERS: Record<string, { label: string; defaultPriori
       const slots = actor.system?.bonuses?.healthSlots
       if (!slots) return
       for (const slot of String(change.key).split(',').map((s) => s.trim()).filter(Boolean))
-        slots[slot] = (slots[slot] ?? 0) + amount(change.value)
+        slots[slot] = (slots[slot] ?? 0) + floorAmount(change.value, Number(actor.system?.details?.floor ?? actor.system?.floor) || 0)
     },
   },
   [CUSTOM_CHANGE_TYPES.statPercent]: {

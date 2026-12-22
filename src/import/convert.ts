@@ -585,10 +585,16 @@ export function mobToActor(name: string, data: Record<string, any>, idSeed: stri
 /* ------------------------------------------------------------------ */
 
 function entryList(label: string, entries: unknown) {
+  const title = (entry: any) => [entry?.name, entry?.title].map(str).filter(Boolean).join(' — ')
+  const text = (entry: any) => str(entry?.description ?? entry?.text ?? entry?.notes)
+  const heading = `<h3>${escapeHtml(label)}</h3>`
+  // Entries with their own paragraphs (a quest's scenes) read as sections; short ones are a bulleted list.
+  if (list(entries).some((entry) => typeof entry !== 'string' && /\n{2,}/.test(text(entry).trim())))
+    return heading + list(entries).map((entry) => (typeof entry === 'string' ? toHtml(entry) : `${title(entry) ? `<h4>${escapeHtml(title(entry))}</h4>` : ''}${toHtml(text(entry))}`)).join('')
   const rows = list(entries)
-    .map((entry) => (typeof entry === 'string' ? entry : [entry?.name, entry?.title, entry?.description ?? entry?.text ?? entry?.notes].filter(Boolean).join(' — ')))
+    .map((entry) => (typeof entry === 'string' ? entry : [title(entry), text(entry)].filter(Boolean).join(' — ')))
     .filter(Boolean)
-  return rows.length ? `<h3>${escapeHtml(label)}</h3><ul>${rows.map((row) => `<li>${escapeHtml(row)}</li>`).join('')}</ul>` : ''
+  return rows.length ? `${heading}<ul>${rows.map((row) => `<li>${escapeHtml(row)}</li>`).join('')}</ul>` : ''
 }
 
 export function journalFrom(name: string, contentType: string, data: Record<string, any>) {
@@ -863,7 +869,7 @@ export function convertRow(row: ContentRow, database: 'game' | 'homebrew'): Conv
           name,
           type: 'trap',
           img: ICONS.trap,
-          system: { description: toHtml(data.notes), notes: '', source, trapType: str(data.type), damage: { formula: str(data.damage), types: [], armorPiercing: false, magic: false } },
+          system: { description: toHtml(data.notes), notes: '', source, trapType: str(data.type), damage: { formula: str(data.damage), types: types(data.damageTypes), armorPiercing: false, magic: false } },
           flags,
         },
       }

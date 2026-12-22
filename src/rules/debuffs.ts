@@ -121,6 +121,25 @@ export function failedDebuffs(text: string): { ids: string[]; other: string[] } 
   return { ids, other }
 }
 
+/**
+ * The part of an attack's failed-Evade text that applies to this fail. A debuff can say how bad the fail must be:
+ * "Paralyzed (Major Fail)" needs a Major Fail or worse, "Major Injury (Critical Fail)" a Critical Fail. The rest apply
+ * on any fail. `tier` is the Evade's (null for a plain fail, a Tank or a failed Block).
+ */
+export function failedDebuffAt(text: string, tier: 'major' | 'critical' | null | undefined): string {
+  const needs = /\s*\((major|critical)(?:\s+fail)?(?:\s+or\s+worse)?\)\s*$/i
+  const whole = String(text ?? '').trim()
+  const parts = whole.split(/\s*(?:,|;|&|\+|\/|\band\b)\s*/i).filter(Boolean)
+  if (!parts.some((part) => needs.test(part))) return whole
+  return parts
+    .filter((part) => {
+      const need = needs.exec(part)?.[1]?.toLowerCase()
+      return !need || tier === 'critical' || tier === need
+    })
+    .map((part) => part.replace(needs, '').trim())
+    .join(', ')
+}
+
 /** The standard debuff a condition is, by its name, allowing a Rank suffix ("Poisoned (Rank 5)"). */
 export const standardDebuffNamed = (name: string) =>
   debuffByName(name) ?? debuffByName(String(name ?? '').replace(/\s*\(ranks?\b[^)]*\)\s*$/i, ''))
