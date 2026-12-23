@@ -13,6 +13,7 @@ import { generateLootEntry, type LootContext } from '../crawlspace-shared/shared
 import { generateLootItem } from '../crawlspace-shared/shared/lootItemGenerator'
 import { setSpellRarityOverride, spellKey, spellRarities, spellRarity } from '../crawlspace-shared/shared/lootSpells'
 import type { InventoryItem } from '../crawlspace-shared/shared/inventoryItems'
+import { manaRestoreText } from '../rules/mana-restore'
 import { RANDOM_ITEMS } from '../rules/reward-lists'
 import {
   allExplosives,
@@ -63,7 +64,7 @@ async function namedItem(row: Extract<RewardRow, { kind: 'named' }>, quantity: n
   const item = row.item
   const description = row.note ? `<p>${esc(row.note)}</p>` : ''
   const system: Record<string, any> = { description, quantity }
-  if (item.type === 'consumable') Object.assign(system, { consumableType: item.consumableType ?? 'other', damage: { formula: item.damage ?? '', types: [] } })
+  if (item.type === 'consumable') Object.assign(system, { consumableType: item.consumableType ?? 'other', damage: { formula: item.damage ?? '', types: [] }, manaRestore: manaRestoreText(row.name, '') })
   if (item.type === 'equipment') Object.assign(system, { slot: item.slot ?? 'torso', armorDr: item.armorDr ?? 0 })
   return plainItem(row.name, quantity, { type: item.type, system })
 }

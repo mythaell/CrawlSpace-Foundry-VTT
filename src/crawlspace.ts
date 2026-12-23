@@ -8,6 +8,8 @@ import { openGrinding } from './apps/grinding'
 import { openAwards, registerBossAwardsPrompt } from './apps/awards'
 import { registerExamine } from './actors/examine'
 import { registerJsonEditor } from './apps/json-editor'
+import { registerActorSort } from './apps/actor-sort'
+import { registerBulkFolder } from './apps/bulk-folder'
 import { registerItemCopies } from './apps/item-copies'
 import { registerSuggestions } from './sheets/suggest'
 import { registerItemTransfer } from './actors/item-transfer'
@@ -397,6 +399,8 @@ Hooks.once('init', () => {
   registerExamine()
   registerJsonEditor()
   registerItemCopies()
+  registerActorSort()
+  registerBulkFolder()
   registerSuggestions()
   registerItemTransfer()
   registerLootChests()

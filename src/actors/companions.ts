@@ -4,6 +4,8 @@
  * so they can move it, roll for it and (except for raised minions) edit it.
  */
 
+import { actorSortMode } from '../apps/actor-sort'
+import { actorLevel, compareLevels } from '../rules/actor-sort'
 import { starterAttack } from './pets'
 
 const OWNER = () => CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER
@@ -136,18 +138,40 @@ export function refreshFollowers(crawler: any) {
 
 /**
  * The Actors sidebar in crawler-first order: crawlers on top, each followed by its pets, mounts and minions
- * (indented, even if they sit in another folder), then everything else. Folders keep their place.
+ * (indented, even if they sit in another folder), then everything else by name, or by level when the GM sorts that
+ * way (apps/actor-sort.ts). Folders keep their place. A list sorted by hand (the sidebar's Manual mode, or a folder's
+ * own Manual sorting) is left as the GM arranged it.
  */
 export function groupActorDirectory(root: HTMLElement) {
   const entries = [...root.querySelectorAll<HTMLElement>('li.directory-item[data-entry-id]')]
   const actorOf = (li: HTMLElement) => game.actors.get(li.dataset.entryId)
+  const mode = actorSortMode()
+  const compare = (a: any, b: any) => {
+    const others = mode === 'level' && partyOrder(a).group === 1 && partyOrder(b).group === 1
+    return others ? compareLevels(a, b) : comparePartyOrder(a, b)
+  }
+  const byHand = (li: HTMLElement) => {
+    if (mode === 'level') return false
+    const folder = actorOf(li)?.folder
+    return folder ? folder.sorting === 'm' : mode === 'manual'
+  }
   for (const list of new Set(entries.map((li) => li.parentElement).filter(Boolean)) as Set<HTMLElement>) {
     const own = [...list.children].filter((child): child is HTMLElement => entries.includes(child as HTMLElement))
-    own.sort((a, b) => comparePartyOrder(actorOf(a), actorOf(b))).forEach((li) => list.append(li))
+    if (own.length && byHand(own[0])) continue
+    own.sort((a, b) => compare(actorOf(a), actorOf(b))).forEach((li) => list.append(li))
   }
   const byId = new Map(entries.map((li) => [li.dataset.entryId, li]))
-  const followers = entries.filter((li) => partyOrder(actorOf(li)).follower).sort((a, b) => comparePartyOrder(actorOf(a), actorOf(b)))
-  for (const li of entries) li.classList.toggle('crawl-follower', followers.includes(li))
+  const followers = entries.filter((li) => partyOrder(actorOf(li)).follower && !byHand(li)).sort((a, b) => comparePartyOrder(actorOf(a), actorOf(b)))
+  for (const li of entries) {
+    li.classList.toggle('crawl-follower', followers.includes(li))
+    li.querySelector('.crawl-level-mark')?.remove()
+    const level = mode === 'level' ? actorLevel(actorOf(li)) : null
+    if (level === null) continue
+    const mark = document.createElement('span')
+    mark.className = 'crawl-level-mark'
+    mark.textContent = game.i18n.format('CRAWLSPACE.ActorSort.Mark', { level })
+    li.append(mark)
+  }
   for (const li of followers) {
     let anchor = byId.get(fromUuidSync(actorOf(li).system.master)?.id)
     if (!anchor) continue

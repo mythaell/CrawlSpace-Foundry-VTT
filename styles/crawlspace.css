@@ -4331,6 +4331,17 @@
   opacity: 0.7;
 }
 .crawl-party-mark.other { color: #f0c27a; }
+.crawl-level-mark { flex: 0 0 auto; align-self: center; padding: 0 6px; font-size: 0.85em; opacity: 0.75; }
+.crawl-bulk-filters { display: flex; gap: 6px; }
+.crawl-bulk-filters select { flex: 0 0 40%; }
+.crawl-bulk-all, .crawl-bulk-row { display: flex; align-items: center; gap: 6px; }
+.crawl-bulk-all output { margin-left: auto; }
+.crawl-bulk-list { max-height: 40vh; overflow-y: auto; border: 1px solid rgb(131 223 255 / 35%); border-radius: 4px; padding: 4px; }
+.crawl-bulk-row { padding: 2px 4px; }
+.crawl-bulk-row[hidden], .crawl-bulk-folder [data-bulk="new"][hidden] { display: none; }
+.crawl-bulk-row:hover { background: rgb(131 223 255 / 12%); }
+.crawl-bulk-row img { width: 24px; height: 24px; object-fit: cover; border: 0; }
+.crawl-bulk-row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crawlspace.crawl-parties .crawl-parties-body { display: flex; flex-direction: column; gap: 8px; }
 .crawlspace.crawl-parties fieldset { display: flex; flex-direction: column; gap: 6px; }
 .crawlspace.crawl-parties .crawl-party-name { display: flex; align-items: center; gap: 8px; }

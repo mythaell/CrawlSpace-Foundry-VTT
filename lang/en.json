@@ -400,6 +400,7 @@
     "Item": {
       "Use": "Use",
       "UsedLine": "{actor} used {item}.",
+      "ManaUnreadable": "{name} restored no mana: its Mana restored field says \"{amount}\". Use a number, a percentage such as 50%, Full, or dice.",
       "ConsumedLine": "{item} consumed.",
       "Edit": "Edit",
       "Delete": "Delete",
@@ -3614,6 +3615,31 @@
     "Advance": {
       "ChooseTitle": "Mark for Advancement",
       "ChooseHint": "A damage effect was used, so only one of these skills is marked for advancement. Pick one."
+    },
+    "ActorSort": {
+      "Level": "Sorted by level, lowest first",
+      "Mark": "Lv {level}"
+    },
+    "BulkFolder": {
+      "Open": "Move to folder",
+      "Hint": "Pick several entries that aren't in a folder and move them into one.",
+      "TitleActor": "Move actors to a folder",
+      "TitleItem": "Move items to a folder",
+      "Search": "Search names",
+      "Type": "Type",
+      "AllTypes": "All types",
+      "SelectShown": "Select all shown",
+      "Count": "{count} of {total} selected",
+      "Level": "Level {level}",
+      "Folder": "Folder",
+      "NewFolder": "New folder…",
+      "NewName": "New folder's name",
+      "Move": "Move",
+      "NoneActor": "Every actor is already in a folder.",
+      "NoneItem": "Every item is already in a folder.",
+      "NothingPicked": "Nothing was selected, so nothing was moved.",
+      "NoFolder": "That folder no longer exists.",
+      "Done": "Moved {count} into {folder}."
     },
     "ItemCopies": {
       "Open": "Update copies",

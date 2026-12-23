@@ -9,6 +9,8 @@ import { castScroll, learnFromTome, scrollSpell, tomeSpell } from '../actors/scr
 import { openLootBoxes } from '../loot/boxes'
 import { countConsumable, countUse } from '../effects/game-stats'
 import { recordUse } from '../actors/item-value'
+import { consumableFromLoot } from '../actors/loot-consumable'
+import { manaRestorePoints, manaRestoreText, restoredMana } from '../rules/mana-restore'
 import { buildEffect, effectDuration, stableId } from '../import/convert'
 import { BUILD_EFFECT_FIELDS } from '../data/items'
 import { isHandItem } from '../rules/hands'
@@ -169,7 +171,10 @@ export class CrawlItem extends Item {
    * spell or consumable used counts as an Action (combat/economy.ts); `noAction` when the caller counts it itself (an
    * action row, an attack row, a scroll's spell).
    */
-  async use(options: { fast?: boolean; castOption?: number; noAction?: boolean } = {}) {
+  async use(options: { fast?: boolean; castOption?: number; noAction?: boolean } = {}): Promise<any> {
+    // A potion kept as plain loot becomes the consumable it is, and that is used.
+    const consumable = await consumableFromLoot(this)
+    if (consumable) return consumable.use(options)
     const result = await this.#use(options)
     // "On use" rules on this item (effects/trigger-events.ts) fire once it has been used.
     if (result && this.actor) await fireTriggers(this.actor, ['onUse'], { timing: 'before', afterPhase: false, sources: [this.name] })
@@ -365,12 +370,16 @@ export class CrawlItem extends Item {
     await countPotion(actor, potionLimit)
     // One potion every other round in combat: sooner brings Potion Sickness (a warning, never a block).
     await notePotion(actor, this)
-    if (system.manaRestore) {
-      const max = Number(actor.system.mana?.max) || 0
-      const text = String(system.manaRestore).trim()
-      // manaRestore.ts manaRestorePoints: percentage and point recovery both round down.
-      const restore = text.endsWith('%') ? Math.floor((max * Number(text.slice(0, -1))) / 100) : Math.floor(Number(text) || 0)
-      await actor.update({ 'system.mana.value': Math.min(max, (Number(actor.system.mana.value) || 0) + restore) })
+    const mana = manaRestoreText(this.name, system.manaRestore)
+    if (mana && actor.system.mana) {
+      const max = Number(actor.system.mana.max) || 0
+      let points = manaRestorePoints(mana, max)
+      if (points === null) {
+        // Dice ("2d6"), or text that isn't an amount: say so rather than restore nothing in silence.
+        if (Roll.validate(mana)) points = Math.floor((await new Roll(mana).evaluate()).total ?? 0)
+        else ui.notifications.warn(game.i18n.format('CRAWLSPACE.Item.ManaUnreadable', { name: this.name, amount: mana }))
+      }
+      if (points) await actor.update({ 'system.mana.value': restoredMana(Number(actor.system.mana.value) || 0, max, points) })
     }
     // Healing rolls give health slots; the card's Heal button applies them.
     if (system.healing?.formula)
