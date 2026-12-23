@@ -19,19 +19,30 @@ async function consumableNamed(names: string[]): Promise<any | null> {
   return null
 }
 
-/** The consumable that takes this loot item's place in the inventory, or null when it isn't one. */
-export async function consumableFromLoot(item: any): Promise<any | null> {
-  if (item?.type !== 'loot' || !item.actor?.isOwner || (Number(item.system.quantity) || 0) <= 0) return null
+/** Loot item data as the consumable of the same name (keeping its quantity and place), or null when it isn't one. */
+export async function consumableData(item: any): Promise<any | null> {
+  if (item?.type !== 'loot') return null
   const found = await consumableNamed(consumableNames(item.name))
   if (!found && !isManaPotionName(item.name)) return null
   const data = found
     ? game.items.fromCompendium(found, { clearFolder: true, clearSort: true, clearOwnership: true })
-    : { name: item.name, type: 'consumable', img: item.img, system: { description: item.system.description, consumableType: 'potion', manaRestore: '100%' } }
+    : { name: item.name, type: 'consumable', img: item.img, system: { description: item.system?.description ?? '', consumableType: 'potion', manaRestore: '100%' } }
   delete data._id
-  data.sort = item.sort
-  data.system = { ...data.system, quantity: item.system.quantity }
-  const [made] = await item.actor.createEmbeddedDocuments('Item', [data], { crawlspaceNoPick: true })
-  if (!made) return null
-  await item.delete()
+  data.sort = item.sort ?? 0
+  data.system = { ...data.system, quantity: item.system?.quantity ?? 1 }
+  return data
+}
+
+/** Turn this loot item into the consumable it is; null when it isn't one. */
+export async function consumableFromLoot(item: any): Promise<any | null> {
+  if (item?.type !== 'loot' || !item.actor?.isOwner || (Number(item.system.quantity) || 0) <= 0) return null
+  const data = await consumableData(item)
+  if (!data) return null
+  // In place, so hotlist slots and hotbar macros that point at it still do.
+  const actor = item.actor
+  await item.update({ name: data.name, type: data.type, img: data.img, system: data.system }, { diff: false, recursive: false })
+  const made = actor.items.get(item.id)
+  if (made?.type !== 'consumable') return null
+  if (data.effects?.length) await made.createEmbeddedDocuments('ActiveEffect', data.effects)
   return made
 }

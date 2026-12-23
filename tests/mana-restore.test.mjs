@@ -16,6 +16,7 @@ test('mana restored reads percentages, points and Full, and leaves dice to be ro
 test('a Mana Potion with no amount fills mana; other names stay blank', () => {
   assert.equal(manaRestoreText('Mana Potions', ''), '100%')
   assert.equal(manaRestoreText('Mana Potion (Full restore)', ''), '100%')
+  assert.equal(manaRestoreText('Standard Mana Potion', ''), '100%')
   assert.equal(manaRestoreText('Mana Potion', '5'), '5')
   assert.equal(manaRestoreText('Good Mana Refill Potion', ''), '')
 })
@@ -30,6 +31,8 @@ test('a loot item is matched to a consumable by name, singular and without its n
   assert.deepEqual(consumableNames('Mana Potions'), ['mana potions', 'mana potion'])
   assert.deepEqual(consumableNames('Healing Potions (weak)'), ['healing potions (weak)', 'healing potions', 'healing potion (weak)', 'healing potion'])
   assert.deepEqual(consumableNames('Rope'), ['rope'])
+  assert.deepEqual(consumableNames('Standard Mana Potion'), ['standard mana potion', 'mana potion'])
+  assert.ok(!consumableNames('Gold Standard Healing Potion').includes('healing potion'))
 })
 
 test('actors sort by level, lowest first, those without one last', () => {

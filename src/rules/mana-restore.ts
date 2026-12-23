@@ -2,8 +2,8 @@
  * What a consumable's Mana restored field gives back. Pure module.
  */
 
-/** "Mana Potion", "Mana Potions", "Mana Potion (Full restore)": the book's, which fills mana. */
-export const isManaPotionName = (name: unknown) => /^\s*mana potions?\s*(?:\([^)]*\))?\s*$/i.test(String(name ?? ''))
+/** "Mana Potion", "Mana Potions", "Standard Mana Potion", "Mana Potion (Full restore)": the book's, which fills mana. */
+export const isManaPotionName = (name: unknown) => /^\s*(?:standard\s+)?mana potions?\s*(?:\([^)]*\))?\s*$/i.test(String(name ?? ''))
 
 /** The field's text; left blank on a Mana Potion, it is all of it. */
 export const manaRestoreText = (name: unknown, text: unknown) => String(text ?? '').trim() || (isManaPotionName(name) ? '100%' : '')
@@ -24,10 +24,14 @@ export function manaRestorePoints(text: unknown, max: number): number | null {
 /** Mana after restoring: up to max, and mana already above max (a temporary boost) isn't lowered. */
 export const restoredMana = (value: number, max: number, points: number) => Math.max(value, Math.min(max, value + Math.max(0, points)))
 
-/** The names a loot item could be a consumable under: as written, without a note in brackets, and in the singular. */
+/**
+ * The names a loot item could be a consumable under: as written, without a note in brackets, in the singular, and
+ * without a leading "Standard" (the character builder's "Standard Mana Potion").
+ */
 export function consumableNames(name: unknown): string[] {
   const written = String(name ?? '').trim().toLowerCase()
   const bare = written.replace(/\s*\([^)]*\)\s*$/, '')
   const singular = (text: string) => text.replace(/\b(potion|elixir|antidote|bandage|scroll|grenade)s\b/g, '$1')
-  return [...new Set([written, bare, singular(written), singular(bare)])].filter(Boolean)
+  const names = [written, bare, singular(written), singular(bare)]
+  return [...new Set([...names, ...names.map((text) => text.replace(/^standard\s+/, ''))])].filter(Boolean)
 }

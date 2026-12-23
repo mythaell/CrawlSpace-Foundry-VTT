@@ -332,8 +332,9 @@ export function buildCrawler(draft: BuilderDraft, entries: BuilderCatalogEntry[]
     const spell = addSpell(combat.skill, 3, chosen)
     attack(spell, 'spell')
     sheet.hotlist[0] = spell.name
-    addItem('Standard Mana Potion', '5')
-    sheet.hotlist[1] = 'Standard Mana Potion'
+    // Foundry: the compendium's name for it, so the crawler gets the potion itself.
+    addItem('Mana Potion', '5')
+    sheet.hotlist[1] = 'Mana Potion'
   } else {
     attack(addSkill(combat.skill, 3, chosen), 'skill')
     if (combat.effect) {

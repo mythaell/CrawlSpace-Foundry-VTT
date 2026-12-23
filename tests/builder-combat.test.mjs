@@ -134,3 +134,10 @@ test('the builder homebrew setting covers only the built-in builder rows', () =>
   assert.equal(builtInBuilderHomebrew({ uuid: 'Item.made', content_type: 'spell', data: { checkType: 'Attack' } }), false)
   assert.equal(builtInBuilderHomebrew({ uuid: 'Compendium.world.mine.Item.q', content_type: 'background_hobby', data: {} }), false)
 })
+
+test('every book starting spell the game holds is offered', () => {
+  const spells = ['Dirt Clod', 'Fire Fingers', 'Frost Scar', 'Shock Treatment', 'Soul Collector', 'Mind Tickle', 'Vine Porn']
+  const options = builderCombatOptions(spells.map((name) => book('spell', name, { mana: '1' })))
+  assert.deepEqual(options.map((option) => option.name), spells)
+  assert.ok(options.every((option) => option.kind === 'spell' && !option.homebrew))
+})

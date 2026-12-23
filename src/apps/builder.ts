@@ -6,6 +6,8 @@
  * a player's finished crawler is created by the active GM's client, which checks the choices again and checks
  * each rolled stat against that player's latest roll message for it.
  */
+import { consumableData } from '../actors/loot-consumable'
+import { isManaPotionName } from '../rules/mana-restore'
 import { buildCrawler, builderBackgroundOptions, builderCombatOptions, builderEntryKey, newBuilderDraft, randomBuilderDraft, validateBuilderStep, type BuilderCatalogEntry, type BuilderDraft } from '../crawlspace-shared/shared/characterBuilder'
 import { bookStories, builderStages, builderStoryKeys, type BuilderStage } from '../crawlspace-shared/shared/characterBuilderCatalog'
 import { attributes } from '../crawlspace-shared/shared/characterSheetModel'
@@ -125,6 +127,11 @@ export async function createBuiltCrawler(draft: Draft, userId: string) {
   if (chosen?.uuid) {
     const source = await fromUuid(chosen.uuid)
     useChosenItem(data.items ?? [], chosen.name, chosen.content_type, source?.toObject(), chosen.uuid)
+  }
+  // Starting mana potions arrive as plain gear: make them the potion, so they can be drunk.
+  for (const item of data.items ?? []) {
+    const potion = isManaPotionName(item.name) ? await consumableData(item) : null
+    if (potion) Object.assign(item, { name: potion.name, type: potion.type, img: potion.img, system: potion.system, effects: potion.effects ?? [] })
   }
   await fillDamageData(data.items ?? [])
   data.ownership = { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE, [user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }

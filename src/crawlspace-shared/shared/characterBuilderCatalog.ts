@@ -251,7 +251,7 @@ export const bookCombat: BuilderCombat[] = [
     const [skill, effect] = row.split('|')
     return { name: skill, skill, effect, kind: 'unarmed' as const }
   }),
-  ...['Dirt Clod', 'Fire Fingers', 'Frost Scar', 'Shock Treatment', 'Soul Collector'].map((name) => ({
+  ...['Dirt Clod', 'Fire Fingers', 'Frost Scar', 'Shock Treatment', 'Soul Collector', 'Mind Tickle', 'Vine Porn'].map((name) => ({
     name,
     skill: name,
     kind: 'spell' as const,

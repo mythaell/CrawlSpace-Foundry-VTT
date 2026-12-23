@@ -22,6 +22,9 @@ items made in Foundry, after the book and `builderCombat` choices, never Unarmed
 local `RichTextValue` type. It also no longer has `personalSpace` or `amenities`: Personal Spaces are their own actor here
 (`personalSpace`), and the importer reads those app fields loosely and turns them into one.
 
+`shared/characterBuilderCatalog.ts`: `bookCombat` also lists the starting spells Mind Tickle and Vine Porn, which the app's list misses. In `shared/characterBuilder.ts`
+a spellcaster's starting potions are named `Mana Potion`, as in the compendium, not `Standard Mana Potion`.
+
 The race and class build rules (`shared/raceClassRules.ts`, `shared/raceClassGrants.ts`, and `shared/adventureModels.ts`
 for its row helper) came over unchanged.
 
