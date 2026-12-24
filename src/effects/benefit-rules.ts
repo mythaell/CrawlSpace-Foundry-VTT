@@ -52,15 +52,31 @@ export function readChoice(value: unknown): BenefitChoice | null {
 
 const mentions = (change: { key?: unknown; value?: unknown }) => `${change.key ?? ''}${typeof change.value === 'string' ? change.value : JSON.stringify(change.value ?? '')}`.includes(CHOICE_TOKEN)
 
-/** Put a pick in a change: in its key, and in its value (plain or JSON text, or nested triggered data). */
+/** Text with the pick in it. Rule data in JSON text (nested, in a triggered rule) is filled inside, so a quote in a name stays safe. */
+function fillText(text: string, pick: string): string {
+  if (/^\s*[{[]/.test(text) && !text.trim().startsWith(CHOICE_TOKEN))
+    try {
+      return JSON.stringify(fillValue(JSON.parse(text), pick))
+    } catch {
+      // Not JSON after all: plain text.
+    }
+  return text.split(CHOICE_TOKEN).join(pick)
+}
+
+/** A rule's value with the pick in it. Foundry keeps rule data as JSON text on a new effect, but as an object once it is loaded. */
+function fillValue(value: any, pick: string): any {
+  if (typeof value === 'string') return value.includes(CHOICE_TOKEN) ? fillText(value, pick) : value
+  if (Array.isArray(value)) return value.map((entry) => fillValue(entry, pick))
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, fillValue(entry, pick)]))
+  return value
+}
+
+/** Put a pick in a change: in its key, and anywhere in its value. */
 function fill(change: Record<string, any>, pick: string) {
-  const swap = (text: string) => text.split(CHOICE_TOKEN).join(pick)
-  // Inside JSON text the pick must be escaped as a JSON string.
-  const json = JSON.stringify(pick).slice(1, -1)
-  const value = typeof change.value === 'string' ? (/^\s*[{[]/.test(change.value) ? change.value.split(CHOICE_TOKEN).join(json) : swap(change.value)) : change.value
+  const value = fillValue(change.value, pick)
   // A stat rule's path takes the stat's key: system.attributes.{choice}.value with "CHA" → system.attributes.cha.value.
   const key = String(change.key ?? '').replace(`system.attributes.${CHOICE_TOKEN}.`, `system.attributes.${pick.toLowerCase()}.`)
-  return { ...change, key: swap(key), value }
+  return { ...change, key: key.split(CHOICE_TOKEN).join(pick), value }
 }
 
 /**

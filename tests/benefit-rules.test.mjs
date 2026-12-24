@@ -98,3 +98,11 @@ test('Any success with Spells fires on a spell attack, not a weapon attack', () 
   assert.equal(sword.length, 0)
   assert.equal(missed.length, 0)
 })
+
+test('a pick fills rule data that Foundry has loaded as an object, nested rules too', () => {
+  const cap = { key: 'rankCap', type: 'crawlspace.special', value: { target: '{choice}', value: '20' } }
+  assert.deepEqual(applyChoice([cap], ['Wrasslin"', 'Dodge']).map((change) => change.value), [{ target: 'Wrasslin"', value: '20' }, { target: 'Dodge', value: '20' }])
+  assert.equal(cap.value.target, '{choice}')
+  const trigger = { key: 'rollCheck', type: 'crawlspace.triggered', value: { when: 'kill', change: { key: 'rollCheck', value: JSON.stringify({ skill: '{choice}' }) } } }
+  assert.equal(JSON.parse(applyChoice([trigger], ['Wrasslin"'])[0].value.change.value).skill, 'Wrasslin"')
+})
