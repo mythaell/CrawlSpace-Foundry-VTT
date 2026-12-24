@@ -20,7 +20,7 @@ import { partyCrawlers } from '../actors/party'
 import { isNearMiss } from '../rules/crb-rules'
 import { reflectDamage } from '../effects/buffs'
 import { naturalD20 } from '../dice/rolls'
-import { renderApplyRows, targetModOf } from './apply-rows'
+import { renderApplyRow, targetModOf } from './apply-rows'
 import { damagesFor, showsRedirect } from '../rules/declaration-groups'
 import { combatantSide as combatSide } from '../combat/combat'
 import { rerollRefusal, rerollWithFavor } from '../combat/ai-favor'
@@ -32,22 +32,15 @@ import { rerollRefusal, rerollWithFavor } from '../combat/ai-favor'
 const healthAction = (actor: any, method: string, ...args: unknown[]) =>
   !game.user.isGM && game.users.activeGM ? gmActorAction(actor, method, ...args) : actorAction(actor, method, ...args)
 
-/** A row's own target, or (the "Selected tokens" row) the controlled tokens, then the card's recorded targets. */
-async function rowActors(button: HTMLElement, fallbackUuids: string[] = []) {
-  const uuid = button.closest<HTMLElement>('[data-target]')?.dataset.target
-  if (uuid) {
-    const actor = await fromUuid(uuid)
-    return actor ? [actor] : []
-  }
-  return chosenActors(fallbackUuids)
-}
+/** The selected tokens' actors, each once. */
+const selectedActors = (): any[] => [...new Set((canvas?.tokens?.controlled ?? []).map((token: any) => token.actor).filter(Boolean))]
 
-/** Actors to apply a card to: controlled tokens first, then the card's recorded targets. */
-async function chosenActors(fallbackUuids: string[] = []) {
-  const controlled = (canvas?.tokens?.controlled ?? []).map((token: any) => token.actor).filter(Boolean)
-  if (controlled.length) return controlled
-  const actors = await Promise.all(fallbackUuids.map((uuid) => fromUuid(uuid)))
-  const found = actors.filter(Boolean)
+/** Who a damage or healing card's buttons act on: the selected tokens (chat/apply-rows.ts has the two exceptions). */
+async function chosenActors(flags: any = {}) {
+  const recorded = async () => (await Promise.all((flags.targets ?? []).map((uuid: string) => fromUuid(uuid)))).filter(Boolean) as any[]
+  if (flags.selfOnly) return recorded()
+  const selected = selectedActors()
+  const found = selected.length || !flags.aboutTargets ? selected : await recorded()
   if (!found.length) ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Warn.SelectTokens'))
   return found
 }
@@ -56,7 +49,7 @@ async function chosenActors(fallbackUuids: string[] = []) {
 async function debuffTargets(uuid?: string) {
   const target = uuid ? await fromUuid(uuid).catch(() => null) : null
   if (target) return [target]
-  const controlled = (canvas?.tokens?.controlled ?? []).map((token: any) => token.actor).filter(Boolean)
+  const controlled = selectedActors()
   if (!controlled.length) ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Warn.SelectTokens'))
   return controlled
 }
@@ -146,7 +139,11 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
     case 'apply-damage': {
       const multiplier = Number(button.dataset.multiplier) || 1
       const blocking = button.closest('.apply-row')?.querySelector('[data-crawl-action="toggle-block"]')?.getAttribute('aria-pressed') === 'true'
-      for (const actor of await rowActors(button, flags.targets ?? [])) await applyCardDamage(actor, flags, total, multiplier, blocking)
+      for (const actor of await chosenActors(flags)) {
+        // A successful Shield Block recorded on the card counts for that target without the toggle.
+        const blocked = (flags.blocked ?? []).includes(actor.uuid)
+        await applyCardDamage(actor, flags, total, multiplier, blocking || blocked, blocked)
+      }
       return
     }
     case 'apply-card-damage':
@@ -166,7 +163,7 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
       return
     }
     case 'apply-heal': {
-      const healed = await rowActors(button, flags.targets ?? [])
+      const healed = await chosenActors(flags)
       for (const actor of healed) await healthAction(actor, 'applyHealing', total, { healer: ChatMessage.getSpeakerActor(message.speaker)?.uuid })
       if (flags.firstAid) await cureBloodTrail(healed)
       return
@@ -303,7 +300,7 @@ async function renderFooter(message: any) {
       allMissed: targets.length > 0 && targets.every((target: any) => !target.success),
     })
   }
-  return renderApplyRows(flags)
+  return renderApplyRow(flags)
 }
 
 /** The declaration a button on a declaration card answers: its own section's on a card holding several attacks. */

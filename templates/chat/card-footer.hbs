@@ -24,23 +24,22 @@
     </div>
     {{/if}}
   {{else}}
-    {{#each rows as |row|}}
-    <div class="apply-row" data-target="{{row.uuid}}">
-      <span class="target-name">{{#if row.uuid}}{{row.name}}{{#if row.note}} <small class="hint target-mod-note">{{row.note}}</small>{{/if}}{{else}}<i class="fa-solid fa-hand-pointer"></i> {{localize "CRAWLSPACE.Damage.Selected"}}{{/if}}</span>
+    {{#each row.notes}}<p class="hint target-mod-note">{{name}}: {{note}}</p>{{/each}}
+    <div class="apply-row">
+      <span class="target-name" data-tooltip="{{localize (ifThen row.selfOnly 'CRAWLSPACE.Damage.SelfOnlyHint' (ifThen row.names 'CRAWLSPACE.Damage.SelectedOrHint' 'CRAWLSPACE.Damage.SelectedHint')) names=row.names}}">{{#if row.selfOnly}}<i class="fa-solid fa-user"></i> {{row.names}}{{else}}<i class="fa-solid fa-hand-pointer"></i> {{#if row.names}}{{localize "CRAWLSPACE.Damage.SelectedOr" names=row.names}}{{else}}{{localize "CRAWLSPACE.Damage.Selected"}}{{/if}}{{/if}}</span>
       <span class="apply-buttons">
-        {{#if @root.healing}}
+        {{#if healing}}
         <button type="button" data-crawl-action="apply-heal" data-tooltip="{{localize 'CRAWLSPACE.Damage.HealHint'}}"><i class="fa-solid fa-heart"></i> {{localize "CRAWLSPACE.Damage.ApplyHeal"}}</button>
         {{else}}
         <button type="button" data-crawl-action="apply-damage" data-multiplier="0.5" data-tooltip="{{localize 'CRAWLSPACE.Damage.HalfHint'}}">½</button>
         <button type="button" class="primary" data-crawl-action="apply-damage" data-multiplier="1" data-tooltip="{{localize 'CRAWLSPACE.Damage.ApplyHint'}}"><i class="fa-solid fa-burst"></i></button>
         <button type="button" data-crawl-action="apply-damage" data-multiplier="2" data-tooltip="{{localize 'CRAWLSPACE.Damage.DoubleHint'}}">×2</button>
         {{#if row.canBlock}}
-        <button type="button" class="toggle {{#if row.blocked}}active{{/if}}" data-crawl-action="toggle-block" aria-pressed="{{#if row.blocked}}true{{else}}false{{/if}}" {{#unless row.blockAllowed}}disabled{{/unless}} data-tooltip="{{localize (ifThen row.blockAllowed 'CRAWLSPACE.Damage.BlockHint' 'CRAWLSPACE.Damage.BlockUnavailable')}}"><i class="fa-solid fa-shield-halved"></i></button>
+        <button type="button" class="toggle" data-crawl-action="toggle-block" aria-pressed="false" {{#unless row.blockAllowed}}disabled{{/unless}} data-tooltip="{{localize (ifThen row.blockAllowed 'CRAWLSPACE.Damage.BlockHint' 'CRAWLSPACE.Damage.BlockUnavailable')}}"><i class="fa-solid fa-shield-halved"></i></button>
         {{/if}}
         <button type="button" data-crawl-action="apply-heal" data-tooltip="{{localize 'CRAWLSPACE.Damage.HealHint'}}"><i class="fa-solid fa-heart"></i></button>
         {{/if}}
       </span>
     </div>
-    {{/each}}
   {{/if}}
 </div>

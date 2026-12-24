@@ -76,6 +76,7 @@ export function registerVehicleExplosions() {
     await rollDamage(actor, { formula: explosionFormula(sizeValue(actor.system.size), floorOf(driver)), types: ['Fire'] }, {
       label: game.i18n.format('CRAWLSPACE.Vehicle.Explodes', { vehicle: actor.name }),
       targets: driver ? [driver.uuid] : [],
+      aboutTargets: true,
       details: `<p class="hint">${game.i18n.localize('CRAWLSPACE.Vehicle.ExplodesHint')}</p>`,
       dieSize: false,
     })

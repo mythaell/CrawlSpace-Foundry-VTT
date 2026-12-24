@@ -65,6 +65,8 @@ export type CheckOptions = {
   difficulty?: number | null
   /** Skip the dialog (shift-click). */
   fast?: boolean
+  /** A healing card follows the check (First Aid): curing Blood Trail is left to it. */
+  healsNext?: boolean
   flavor?: string
   flags?: Record<string, unknown>
   /** Spend resources only after the check dialog is accepted. */
@@ -328,7 +330,8 @@ export async function rollCheck(actor: any, options: CheckOptions) {
   await countRoll(actor, 'checks', graded)
   if (result.showOff && success) await showOffAward(actor, options.label)
   await afterHideCheck(actor, options.sources, gradedSuccess, natural)
-  if (gradedSuccess && isFirstAid(options.sources)) await cureBloodTrail(firstAidPatients(actor))
+  // A First Aid check that heals cures Blood Trail from its healing card, on whoever it heals.
+  if (gradedSuccess && !options.healsNext && isFirstAid(options.sources)) await cureBloodTrail(firstAidPatients(actor))
   await afterAction(actor)
   return { roll, outcome, message }
 }
@@ -560,6 +563,10 @@ export async function rollDamage(
     tier?: 'normal' | 'amazing' | 'critical'
     targets?: string[]
     healing?: boolean
+    /** Healing only for its caster (Heal, Drain Life): the card heals the target recorded, whatever is selected. */
+    selfOnly?: boolean
+    /** The card is about its recorded targets (a potion's drinker): it acts on them when no token is selected. */
+    aboutTargets?: boolean
     /** Targets whose Shield Block succeeded: their Block toggle starts on. */
     blocked?: string[]
     /** HTML under the title: a healing spell's description and conditions. */
@@ -644,6 +651,8 @@ export async function rollDamage(
           itemId: options.itemId ?? '',
           sources: options.sources ?? [],
           targets: options.targets ?? [],
+          selfOnly: !!options.selfOnly,
+          aboutTargets: !!options.aboutTargets,
           blocked: options.blocked ?? [],
           ...(options.onCard ? { onCard: true } : {}),
         },

@@ -35,12 +35,11 @@ import { applyTableUpgrade, tableUpgradeOf } from '../actors/crafting'
 import { noteFavorUse } from '../combat/ai-favor'
 import { useAction } from '../combat/economy'
 import { useCountsAsAction } from '../rules/action-economy'
+import { healsOnlySelf } from '../rules/heal-self'
 
-/** Targeted tokens, or the user themself when nothing is targeted. */
-const healTargets = (actor: any): string[] => {
-  const targeted = [...game.user.targets].map((token: any) => token.actor?.uuid).filter(Boolean)
-  return targeted.length ? targeted : [actor.uuid]
-}
+/** Who a healing spell's or skill's card heals: only its user (range Self), else the selected tokens. */
+const healsWho = (item: any) =>
+  healsOnlySelf({ name: item.name, range: item.system.rangeAtRank ?? item.system.range }) ? { selfOnly: true, targets: [item.actor.uuid] } : {}
 
 export class CrawlItem extends Item {
   /** The Create Item dialog is marked so its types can be listed in groups (apps/item-create.ts). */
@@ -299,7 +298,7 @@ export class CrawlItem extends Item {
       // An attack that also heals (Drain Life) heals its caster once the attack goes through.
       const drain = String(system.healing?.atRank ?? '').trim()
       if (attacked && drain)
-        await rollDamage(this.actor, { formula: drain, types: [] }, { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, targets: [this.actor.uuid], itemId: this.id })
+        await rollDamage(this.actor, { formula: drain, types: [] }, { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, selfOnly: true, targets: [this.actor.uuid], itemId: this.id })
       return attacked
     }
     // Heal spells and skills: pay, roll the healing at the current Rank, and let the card apply the slots.
@@ -311,7 +310,7 @@ export class CrawlItem extends Item {
     // A healing skill with an Unopposed check (First Aid) rolls the check first and heals only on a Success;
     // First Aid heals 1 more slot per degree of Success past a Standard Success (rules/crb-rules.ts healingDegreeBonus).
     if (healing && this.type === 'skill' && String(system.checkType ?? '').trim().toLowerCase() === 'unopposed') {
-      const checked = await rollCheck(this.actor, { details, label: this.name, kind: 'check', modifiers: this.checkModifiers(), sources: [this.name], fast: options.fast })
+      const checked = await rollCheck(this.actor, { details, label: this.name, kind: 'check', modifiers: this.checkModifiers(), sources: [this.name], fast: options.fast, healsNext: true })
       if (!checked) return null
       // A failed check heals nothing. With the Difficulty unticked there is no result to judge: the healing is rolled.
       if (checked.outcome && !SUCCESS_OUTCOMES.includes(checked.outcome)) return checked
@@ -319,7 +318,7 @@ export class CrawlItem extends Item {
       return rollDamage(
         this.actor,
         { formula: bonus ? `${healing} + ${bonus}` : healing, types: [] },
-        { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, targets: healTargets(this.actor), itemId: this.id },
+        { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, ...healsWho(this), itemId: this.id },
       )
     }
     if (healing) {
@@ -327,7 +326,7 @@ export class CrawlItem extends Item {
       return rollDamage(
         this.actor,
         { formula: healing, types: [] },
-        { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, targets: healTargets(this.actor), details, itemId: this.id },
+        { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, ...healsWho(this), details, itemId: this.id },
       )
     }
     if (system.checkType === 'Passive') {
@@ -383,7 +382,7 @@ export class CrawlItem extends Item {
     }
     // Healing rolls give health slots; the card's Heal button applies them.
     if (system.healing?.formula)
-      await rollDamage(actor, { formula: system.healing.formula, types: [] }, { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, targets: [actor.uuid], itemId: this.id })
+      await rollDamage(actor, { formula: system.healing.formula, types: [] }, { label: `${this.name}: ${game.i18n.localize('CRAWLSPACE.Damage.Healing')}`, img: this.img, healing: true, aboutTargets: true, targets: [actor.uuid], itemId: this.id })
     if (system.damage?.formula) await rollDamage(actor, { ...system.damage, types: system.damage.types }, { label: this.name, itemId: this.id })
     // Conditions the item gives when used (a potion's Good Mana Refill) go on the user, timed by core durations.
     // Reduce Condition rules act now (an Antidote), whether or not their effect applies to the owner; a

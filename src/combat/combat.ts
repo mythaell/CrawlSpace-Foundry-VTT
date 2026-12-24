@@ -1033,7 +1033,7 @@ export class CrawlCombat extends Combat {
         await rollDamage(
           actor,
           { formula: stacks > 1 ? `(${resolved})*${stacks}` : resolved, types, floor, ignoreDr: true, fromDebuff: effect.uuid },
-          { label: game.i18n.format('CRAWLSPACE.Combat.CleanupDamage', { effect: effect.name, name: actor.name }), targets: [actor.uuid] },
+          { label: game.i18n.format('CRAWLSPACE.Combat.CleanupDamage', { effect: effect.name, name: actor.name }), targets: [actor.uuid], aboutTargets: true },
         )
       }
       if (actor.type === 'crawler' && actor.statuses.has('dying')) {

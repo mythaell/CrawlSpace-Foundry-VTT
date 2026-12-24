@@ -129,7 +129,7 @@ async function openGroupCheck() {
 /* ------------------------------------------------------------------ */
 
 async function openFalling() {
-  const tokens = [...new Set([...(canvas?.tokens?.controlled ?? []), ...game.user.targets])].filter((token: any) => token.actor)
+  const tokens = (canvas?.tokens?.controlled ?? []).filter((token: any) => token.actor)
   if (!tokens.length) return ui.notifications.warn(t('FallingNoTokens'))
   const feet = await DialogV2.prompt({
     window: { title: t('Falling') },
@@ -145,7 +145,7 @@ async function openFalling() {
   if (caught.length) ui.notifications.info(t('SafeFall', { names: caught.map((actor: any) => actor.name).join(', ') }))
   const actors = tokens.map((token: any) => token.actor).filter((actor: any) => !safe(actor))
   if (!actors.length) return
-  await rollDamage(actors[0], { formula: `${dice}d6`, types: ['Bludgeoning'] }, { label: t('FallingCard', { feet }), targets: actors.map((actor: any) => actor.uuid), dieSize: false })
+  await rollDamage(actors[0], { formula: `${dice}d6`, types: ['Bludgeoning'] }, { label: t('FallingCard', { feet }), targets: actors.map((actor: any) => actor.uuid), aboutTargets: true, dieSize: false })
   // Landing knocks them prone.
   for (const actor of actors) await actor.addDebuff('take-down')
 }
