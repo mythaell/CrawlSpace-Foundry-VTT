@@ -133,7 +133,7 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const input = form?.elements?.namedItem?.(path)
       if (input?.dataset?.own === undefined || !foundry.utils.hasProperty(data, path)) continue
       const number = (text: string) => (text === '' ? null : Number(text))
-      foundry.utils.setProperty(data, path, ownStat(number(input.value), number(input.defaultValue), number(input.dataset.own)))
+      foundry.utils.setProperty(data, path, ownStat(number(input.value), number(input.defaultValue), number(input.dataset.own), { base: number(input.dataset.base ?? ''), factor: Number(input.dataset.factor) || 1 }))
     }
     return data
   }

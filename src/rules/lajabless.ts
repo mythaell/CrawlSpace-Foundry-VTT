@@ -1,7 +1,8 @@
 /**
  * The Lajabless race's two forms (pure, so tests can import it). Each form is a built-in condition (rules/buffs.ts)
- * whose rules are LAJABLESS_CHANGES, filled in like every named buff's (rules/debuffs.ts NAMED_CHANGES). Strength is
- * halved or doubled after everything that adds to it; Mana costs round down like the rest of the system.
+ * whose rules are LAJABLESS_CHANGES, filled in like every named buff's (rules/debuffs.ts NAMED_CHANGES). The +5 is a
+ * racial bonus, so it goes on the unenhanced score. Strength is halved or doubled after everything that adds to it,
+ * the unenhanced score and gear's bonuses alike (data/actors.ts prepareAttributes); Mana costs round down like the rest of the system.
  */
 export type LajablessForm = 'day' | 'night'
 
@@ -12,8 +13,23 @@ type Change = { key: string; type: string; value: string; phase: 'initial' }
 const change = (key: string, type: string, value: string): Change => ({ key, type, value, phase: 'initial' })
 
 export const LAJABLESS_CHANGES: Record<LajablessForm, Change[]> = {
-  day: [change('system.attributes.int.bonus', 'add', '5'), change('system.attributes.str.factor', 'multiply', '0.5'), change('system.spellCost.factor', 'multiply', '0.5')],
-  night: [change('system.attributes.str.bonus', 'add', '5'), change('system.attributes.str.factor', 'multiply', '2'), change('system.spellCost.factor', 'multiply', '2')],
+  day: [change('system.attributes.int.value', 'add', '5'), change('system.attributes.str.factor', 'multiply', '0.5'), change('system.spellCost.factor', 'multiply', '0.5')],
+  night: [change('system.attributes.str.value', 'add', '5'), change('system.attributes.str.factor', 'multiply', '2'), change('system.spellCost.factor', 'multiply', '2')],
+}
+
+/**
+ * A form's rules with 0.9.9.59's enhanced +5 moved to the unenhanced score, or null when there is nothing to move.
+ * Without this, a form turned on back then would be given the new +5 on top of its old one.
+ */
+export function movedToBase<T extends { key: string; type: string; value: unknown }>(name: unknown, changes: readonly T[]): T[] | null {
+  const form = /^\s*lajabless: (day|night)\b/i.exec(String(name ?? ''))?.[1].toLowerCase()
+  if (!form) return null
+  const base = LAJABLESS_CHANGES[form as LajablessForm][0].key
+  const old = base.replace(/value$/, 'bonus')
+  const at = changes.findIndex((entry) => entry.key === old && entry.type === 'add' && Number(entry.value) === 5)
+  if (at < 0) return null
+  const has = changes.some((entry) => entry.key === base && entry.type === 'add')
+  return changes.flatMap((entry, index) => (index !== at ? [entry] : has ? [] : [{ ...entry, key: base }]))
 }
 
 /** Is any of these race names Lajabless? The sheet's race field is free text, so "Lajabless (Elite)" counts. */

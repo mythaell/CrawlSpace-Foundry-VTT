@@ -276,7 +276,7 @@
       "OverrideTotal": "Override total",
       "OverrideMod": "Override modifier",
       "FromEffects": "From effects",
-      "BaseFromRules": "{own} of its own, {rules} from Base Stat Bonus rules (race, class, gear). Type the full score; the rules' part isn't saved.",
+      "BaseFromRules": "{own} of its own, {rules} from its race, class and other Base Stat rules. Type the full score; the rules' part isn't saved.",
       "ArmorBase": "Armor DR",
       "DrBuffs": "DR buffs",
       "DrOverride": "DR override",

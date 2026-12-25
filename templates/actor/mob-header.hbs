@@ -81,7 +81,7 @@
     {{#each stats as |stat|}}
     <span class="pf-strip-stat">
       <a class="rollable code" data-action="rollStat" data-stat="{{stat.key}}" data-tooltip="{{stat.label}}">{{stat.code}}</a>
-      <input type="number" name="system.attributes.{{stat.key}}.value" value="{{crawlNumberOrBlank stat.value}}" data-own="{{crawlNumberOrBlank stat.source.value}}" {{#if stat.fromRules}}data-tooltip="{{localize 'CRAWLSPACE.Stat.BaseFromRules' own=(crawlSub stat.source.value 0) rules=(crawlSigned stat.fromRules)}}"{{/if}} aria-label="{{stat.label}}">
+      <input type="number" name="system.attributes.{{stat.key}}.value" value="{{crawlNumberOrBlank stat.value}}" data-own="{{crawlNumberOrBlank stat.source.value}}" data-base="{{crawlNumberOrBlank stat.base}}" data-factor="{{stat.factor}}" {{#if stat.fromRules}}data-tooltip="{{localize 'CRAWLSPACE.Stat.BaseFromRules' own=(crawlSub stat.source.value 0) rules=(crawlSigned stat.fromRules)}}"{{/if}} aria-label="{{stat.label}}">
       <span class="slash">/</span>
       <a class="rollable mod" data-action="rollStat" data-stat="{{stat.key}}">{{crawlSigned stat.mod}}</a>
     </span>

@@ -26,7 +26,7 @@
         </label>
         <span class="attribute-slash">/</span>
         <label>
-          <input type="number" name="system.attributes.{{stat.key}}.value" value="{{crawlNumberOrBlank stat.value}}" data-own="{{crawlNumberOrBlank stat.source.value}}" {{#if stat.fromRules}}data-tooltip="{{localize 'CRAWLSPACE.Stat.BaseFromRules' own=(crawlSub stat.source.value 0) rules=(crawlSigned stat.fromRules)}}"{{/if}} aria-label="{{stat.label}} {{localize 'CRAWLSPACE.Sheet.Unenhanced'}}">
+          <input type="number" name="system.attributes.{{stat.key}}.value" value="{{crawlNumberOrBlank stat.value}}" data-own="{{crawlNumberOrBlank stat.source.value}}" data-base="{{crawlNumberOrBlank stat.base}}" data-factor="{{stat.factor}}" {{#if stat.fromRules}}data-tooltip="{{localize 'CRAWLSPACE.Stat.BaseFromRules' own=(crawlSub stat.source.value 0) rules=(crawlSigned stat.fromRules)}}"{{/if}} aria-label="{{stat.label}} {{localize 'CRAWLSPACE.Sheet.Unenhanced'}}">
           <span>{{localize "CRAWLSPACE.Sheet.Unenhanced"}}</span>
         </label>
       </div>

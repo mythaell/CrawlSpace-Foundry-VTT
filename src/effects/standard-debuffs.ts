@@ -6,6 +6,7 @@
  * Restore act at once and go. On load, the GM fills them into conditions already on actors.
  */
 import { instantRestore, missingNamedChanges, missingStandardChanges } from '../rules/debuffs'
+import { movedToBase } from '../rules/lajabless'
 import { HEALTH_MAX } from '../config'
 
 /** The Floor of the actor an effect sits on (Good Sleep adds it to every stat), or undefined off an actor. */
@@ -16,10 +17,15 @@ const floorOf = (effect: any) => {
   return Number.isFinite(floor) ? floor : undefined
 }
 
-const missingFor = (effect: any) => {
-  const existing = effect._source?.system?.changes ?? effect.system?.changes ?? []
+/** The effect's rules with the missing ones filled in, or null when it already has them all. */
+const filledChanges = (effect: any): any[] | null => {
+  const saved = effect._source?.system?.changes ?? effect.system?.changes ?? []
+  // A Lajabless form from before its +5 was a base bonus is moved over first (rules/lajabless.ts).
+  const moved = movedToBase(effect.name, saved)
+  const existing = moved ?? saved
   const standard = missingStandardChanges(effect.statuses ?? [], existing)
-  return [...standard, ...missingNamedChanges(effect.name, [...existing, ...standard], { floor: floorOf(effect) })]
+  const missing = [...standard, ...missingNamedChanges(effect.name, [...existing, ...standard], { floor: floorOf(effect) })]
+  return moved || missing.length ? [...existing, ...missing] : null
 }
 
 /** Recovery and Restore act once when they land on an actor: full Health or full Mana, then they are gone. */
@@ -38,17 +44,16 @@ async function fillExisting() {
   const actors = [...game.actors, ...game.scenes.contents.flatMap((scene: any) => scene.tokens.contents.filter((token: any) => !token.actorLink && token.actor).map((token: any) => token.actor))]
   for (const actor of actors) {
     const updates = actor.effects.contents
-      .map((effect: any) => ({ effect, missing: missingFor(effect) }))
-      .filter(({ missing }: any) => missing.length)
-      .map(({ effect, missing }: any) => ({ _id: effect.id, 'system.changes': [...(effect._source.system?.changes ?? []), ...missing] }))
+      .map((effect: any) => ({ _id: effect.id, 'system.changes': filledChanges(effect) }))
+      .filter((update: any) => update['system.changes'])
     if (updates.length) await actor.updateEmbeddedDocuments('ActiveEffect', updates)
   }
 }
 
 export function registerStandardDebuffRules() {
   Hooks.on('preCreateActiveEffect', (effect: any) => {
-    const missing = missingFor(effect)
-    if (missing.length) effect.updateSource({ 'system.changes': [...(effect._source.system?.changes ?? []), ...missing] })
+    const changes = filledChanges(effect)
+    if (changes) effect.updateSource({ 'system.changes': changes })
   })
   Hooks.on('createActiveEffect', (effect: any) => {
     if (game.user.isActiveGM) restore(effect).catch((error) => console.error('CrawlSpace | Recovery or Restore failed', error))

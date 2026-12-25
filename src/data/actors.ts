@@ -8,6 +8,7 @@ import { KILL_KINDS, migrateKills } from '../rules/crawler-marks'
 import { BOSS_TIERS, DAMAGE_TYPES, HEALTH_MAX, HEALTH_SLOTS, STAT_KEYS, statKeyFromCode, type StatKey } from '../config'
 import { abilityScoreModifier, mobDerived, mobToHit, resolveFormulaTokens, safeArithmetic, type DamageResponse } from '../rules/core'
 import { debuffById } from '../rules/debuffs'
+import { statScores } from '../rules/base-stats'
 import { buffDamageResponses } from '../rules/buffs'
 import { DEITY_LEVELS, MOB_KINDS, isDeity, mobBaseStat, mobLevel, rebasedStats } from '../rules/mob-kinds'
 
@@ -56,7 +57,7 @@ abstract class CrawlActorData extends foundry.abstract.TypeDataModel {
       attribute.bonus = 0
       attribute.modBonus = 0
       attribute.percentBonus = 0
-      // Halved or doubled stats (a Lajabless's Strength): multiplies the total, not a GM's override.
+      // Halved or doubled stats (a Lajabless's Strength): multiplies both scores, not a GM's override.
       attribute.factor = 1
       attribute.modLost = false
       attribute.modLostFor = []
@@ -91,10 +92,11 @@ abstract class CrawlActorData extends foundry.abstract.TypeDataModel {
   protected prepareAttributes() {
     for (const key of STAT_KEYS) {
       const attribute = this.attributes[key]
-      const hasBase = attribute.value !== null && attribute.value !== undefined
-      attribute.total =
-        attribute.override ?? (hasBase ? (attribute.value + attribute.bonus + attribute.percentBonus) * (attribute.factor ?? 1) : null)
-      if (attribute.total !== null) attribute.total = Math.floor(attribute.total)
+      // The unenhanced score before the factor: the actor's own points and Base Stat rules (sheets save from it).
+      attribute.base = attribute.value ?? null
+      const scores = statScores(attribute.base, attribute.bonus + attribute.percentBonus, attribute.factor ?? 1)
+      attribute.value = scores.value
+      attribute.total = attribute.override === null || attribute.override === undefined ? scores.total : Math.floor(attribute.override)
       const baseMod =
         attribute.modOverride ?? (attribute.total === null ? 0 : abilityScoreModifier(attribute.total))
       // fullMod keeps the modifier a Modifier Loss took away, so a mob's published numbers can drop by it.
