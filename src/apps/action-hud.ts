@@ -45,7 +45,7 @@ function hotlistTip(item: any, cooldown: { text: string } | null) {
   if (item.type === 'skill' || item.type === 'spell') {
     add('Item.Rank', system.rank?.total)
     add('Item.CheckType', system.checkType)
-    if (item.type === 'spell') add('Stat.Mana', system.mana)
+    if (item.type === 'spell') add('Stat.Mana', system.manaNow ?? system.mana)
     add('Item.Range', system.rangeAtRank ?? system.range)
     add('Item.Cooldown', system.cooldownAtRank ?? system.cooldown)
   }

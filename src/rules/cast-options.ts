@@ -58,12 +58,15 @@ export function normalizeCastOptions(value: unknown): CastOption[] {
     .filter((entry) => entry.mana || entry.damage || entry.healing || entry.types.length || entry.details || entry.label)
 }
 
+/** What a Mana cost comes to once the caster's effects halve or double it, rounded down. */
+export const scaledMana = (cost: number, factor: unknown = 1) => Math.floor(cost * (Number(factor ?? 1) || 0))
+
 /**
  * The choices a caster has at this Rank: the usual cast, then each option the Rank allows, cheapest first. A spell
  * with no option open at its Rank has only the usual cast (and is cast straight away).
  */
-export function castChoices(spell: { name?: string; mana: unknown; rank: number; options: unknown }, usualLabel = 'Usual'): CastChoice[] {
-  const usual = manaNumber(spell.mana)
+export function castChoices(spell: { name?: string; mana: unknown; rank: number; options: unknown; costFactor?: number }, usualLabel = 'Usual'): CastChoice[] {
+  const usual = scaledMana(manaNumber(spell.mana), spell.costFactor)
   const open = normalizeCastOptions(spell.options)
     .map((option, index) => ({ option, index }))
     .filter(({ option }) => spell.rank >= option.minRank)
@@ -72,7 +75,7 @@ export function castChoices(spell: { name?: string; mana: unknown; rank: number;
   const choices: CastChoice[] = [
     usualChoice,
     ...open.map(({ option, index }) => {
-      const mana = option.mana ? manaNumber(option.mana) : usual
+      const mana = option.mana ? scaledMana(manaNumber(option.mana), spell.costFactor) : usual
       return { index, label: option.label || `${mana} Mana`, named: !!option.label, mana, details: option.details, option }
     }),
   ]

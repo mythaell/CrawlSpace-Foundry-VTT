@@ -3755,6 +3755,8 @@
   .crawlspace .field-with-pack > :is(input, textarea) { flex: 1; min-width: 0; }
   .crawlspace .field-with-pack .field-pack { flex: 0 0 26px; display: grid; place-items: center; border: 1px solid var(--dcc-blue-light, var(--crawl-border)); background: var(--btn-bg, transparent); border-radius: 2px; font-size: 11px; }
   .crawlspace .field-with-pack .field-pack:hover { border-color: var(--hud-cyan); }
+  .crawlspace .field-with-pack a.field-pack.lajabless-day { color: #ffd34d; }
+  .crawlspace .field-with-pack a.field-pack.lajabless-night { color: #a9b8ff; }
   .crawlspace .crawl-table .head-controls { display: flex; align-items: center; gap: 10px; }
   .crawlspace .row-name .row-auto { padding: 0 4px; border: 1px solid var(--crawl-border); border-radius: 2px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
 

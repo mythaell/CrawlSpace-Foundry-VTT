@@ -276,6 +276,7 @@
       "OverrideTotal": "Override total",
       "OverrideMod": "Override modifier",
       "FromEffects": "From effects",
+      "BaseFromRules": "{own} of its own, {rules} from Base Stat Bonus rules (race, class, gear). Type the full score; the rules' part isn't saved.",
       "ArmorBase": "Armor DR",
       "DrBuffs": "DR buffs",
       "DrOverride": "DR override",
@@ -472,6 +473,7 @@
       "UpgradeText": "What changes at this rank",
       "RankCooldownHint": "The cooldown from this Rank on (blank keeps the one before)",
       "RangeNow": "Range now: {range}, with Rank upgrades and Range rules. Click to edit the written range.",
+      "ManaNow": "Costs {mana} Mana now, because of an effect ({written} as written). Click to edit the written cost.",
       "RankRangeHint": "The range from this Rank on, such as 90 ft (blank keeps the one before). Range rules add to it.",
       "RankDamageTypesHint": "The damage types from this Rank on (empty keeps the ones before). Several types split the damage between them for resistances.",
       "Name": "Name",
@@ -3571,7 +3573,9 @@
     },
     "Minimap": {
       "Title": "Minimap",
-      "Toggle": "Minimap"
+      "Toggle": "Minimap",
+      "HideOnScene": "Hide the minimap",
+      "HideOnSceneHint": "No minimap on this scene for anyone, including you. Each user's own minimap setting still applies on other scenes."
     },
     "Calibrate": {
       "Title": "Map grid calibration",
@@ -4810,6 +4814,14 @@
       "QuestLevels": "Quest completed: {name}",
       "QuestLevelsNote": "At least one level each. Change it by hand if the quest was worth more.",
       "SafeFall": "Safe Fall: {names} land on their feet and take no damage."
+    },
+    "Lajabless": {
+      "DayHint": "Day: +5 INT, half STR, half Mana costs. Click to swap to night, or drag to the hotbar.",
+      "NightHint": "Night: +5 STR, then double STR, double Mana costs. Click to swap to day, or drag to the hotbar.",
+      "NoneHint": "Neither day nor night is on. Click to start with day, or drag to the hotbar.",
+      "Macro": "{name}: Day/Night",
+      "NotYours": "You can only swap day and night on a crawler you own.",
+      "NotLajabless": "{name} is not a Lajabless."
     },
     "Buff": {
       "ReflectTitle": "Damage Reflection",

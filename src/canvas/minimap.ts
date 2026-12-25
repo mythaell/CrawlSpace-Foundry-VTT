@@ -214,9 +214,18 @@ class Minimap extends foundry.applications.api.ApplicationV2 {
 
 let minimap: Minimap | null = null
 
-/** Shows the minimap on the viewed scene unless this user turned it off. */
+/** The GM can turn the minimap off for everyone on a scene, in its configuration (apps/scene-config.ts). */
+const hiddenHere = () => !!canvas.scene?.getFlag('crawlspace', 'hideMinimap')
+/** Whether the toggle was last shown as hidden, so the controls are rebuilt only when that changes. */
+let toggleHidden = false
+
+/** Shows the minimap on the viewed scene unless this user turned it off, or the GM did for the scene. */
 function sync() {
-  const wanted = canvas.ready && !!canvas.scene && game.settings.get('crawlspace', 'showMinimap')
+  if (toggleHidden !== hiddenHere()) {
+    toggleHidden = hiddenHere()
+    ui.controls?.render?.({ reset: true })
+  }
+  const wanted = canvas.ready && !!canvas.scene && !hiddenHere() && game.settings.get('crawlspace', 'showMinimap')
   if (!wanted) {
     if (minimap?.rendered) minimap.close({ animate: false })
     return
@@ -242,11 +251,13 @@ export function registerMinimap() {
       title: 'CRAWLSPACE.Minimap.Toggle',
       icon: 'fa-solid fa-compass',
       toggle: true,
+      visible: !hiddenHere(),
       active: game.settings.get('crawlspace', 'showMinimap'),
       onChange: (_event: Event, active: boolean) => game.settings.set('crawlspace', 'showMinimap', active),
     }
   })
   Hooks.on('canvasReady', sync)
+  Hooks.on('updateScene', (scene: any) => scene === canvas.scene && sync())
   const redraw = () => minimap?.rendered && minimap.draw()
   for (const hook of ['refreshToken', 'createToken', 'updateToken', 'deleteToken', 'updateActor', 'updateScene', 'sightRefresh']) Hooks.on(hook, redraw)
 }

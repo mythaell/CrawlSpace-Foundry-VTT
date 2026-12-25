@@ -8,6 +8,7 @@ import { penaltyModifiers, rollCheck } from '../dice/rolls'
 import { useAction } from '../combat/economy'
 import { findCompendiumEntry } from '../import/fill-damage'
 import { DAY_SECONDS } from '../rules/time'
+import { addToOwnStat } from '../rules/base-stats'
 import { canAssignStats } from '../rules/upkeep'
 import {
   PET_START,
@@ -166,7 +167,7 @@ export async function assignPetStats(actor: any) {
   const total = Object.values(additions as Record<string, number>).reduce((sum, value) => sum + value, 0)
   if (total !== points) return ui.notifications.warn(game.i18n.format('CRAWLSPACE.Upkeep.AssignAll', { points }))
   const update: Record<string, number> = { 'system.pet.allocatedThrough': actor.system.level }
-  for (const key of PET_STAT_KEYS) update[`system.attributes.${key}.value`] = (Number(actor.system.attributes[key].value) || 0) + (additions as any)[key]
+  for (const key of PET_STAT_KEYS) update[`system.attributes.${key}.value`] = addToOwnStat(actor, key, (additions as any)[key])
   return actor.update(update)
 }
 

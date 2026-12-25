@@ -2,6 +2,7 @@ import { levelPetsWith } from '../actors/pets'
 import { followersOf } from '../actors/companions'
 import { clearKillingBlows } from '../effects/killing-blows'
 import { rankCap } from '../effects/rank-cap'
+import { addToOwnStat } from '../rules/base-stats'
 import { advancementModifiers } from '../rules/build-links'
 import { meditationTimeAction, upkeepAction } from '../socket'
 import { openGrinding } from './grinding'
@@ -310,7 +311,7 @@ export async function assignStats(actor: any) {
   const total = Object.values(additions as Record<string, number>).reduce((sum, value) => sum + value, 0)
   if (total !== points) return ui.notifications.warn(game.i18n.format('CRAWLSPACE.Upkeep.AssignAll', { points }))
   const update: Record<string, number> = { 'system.upkeep.allocatedThroughLevel': system.details.level }
-  for (const key of STAT_KEYS) update[`system.attributes.${key}.value`] = (Number(system.attributes[key].value) || 0) + (additions as any)[key]
+  for (const key of STAT_KEYS) update[`system.attributes.${key}.value`] = addToOwnStat(actor, key, (additions as any)[key])
   await actor.update(update)
 }
 

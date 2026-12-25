@@ -56,6 +56,8 @@ abstract class CrawlActorData extends foundry.abstract.TypeDataModel {
       attribute.bonus = 0
       attribute.modBonus = 0
       attribute.percentBonus = 0
+      // Halved or doubled stats (a Lajabless's Strength): multiplies the total, not a GM's override.
+      attribute.factor = 1
       attribute.modLost = false
       attribute.modLostFor = []
     }
@@ -66,6 +68,8 @@ abstract class CrawlActorData extends foundry.abstract.TypeDataModel {
     this.triggers = []
     this.mana ??= {}
     this.mana.bonus = 0
+    // What the actor's spells cost, times this (a Lajabless pays half by day and double by night).
+    this.spellCost = { factor: 1 }
     this.dr ??= {}
     this.dr.bonus = 0
     // Iron Skin doubles DR (rules/debuffs.ts): a multiplier on the worked-out total, not on a GM's override.
@@ -89,7 +93,7 @@ abstract class CrawlActorData extends foundry.abstract.TypeDataModel {
       const attribute = this.attributes[key]
       const hasBase = attribute.value !== null && attribute.value !== undefined
       attribute.total =
-        attribute.override ?? (hasBase ? attribute.value + attribute.bonus + attribute.percentBonus : null)
+        attribute.override ?? (hasBase ? (attribute.value + attribute.bonus + attribute.percentBonus) * (attribute.factor ?? 1) : null)
       if (attribute.total !== null) attribute.total = Math.floor(attribute.total)
       const baseMod =
         attribute.modOverride ?? (attribute.total === null ? 0 : abilityScoreModifier(attribute.total))

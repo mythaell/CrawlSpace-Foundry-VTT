@@ -1,5 +1,7 @@
 /** The 27 standard debuffs from CrawlSpace `debuffs.ts`, with their mechanical hooks for Foundry. */
 
+import { LAJABLESS_CHANGES } from './lajabless.ts'
+
 export type DebuffDefinition = {
   id: string
   name: string
@@ -182,6 +184,9 @@ const NAMED_CHANGES: Record<string, DebuffChange[] | ((context: NamedContext) =>
   'good sleep': ({ floor }) =>
     floor === undefined ? [] : ['str', 'int', 'con', 'dex', 'cha'].map((stat) => ({ key: `system.attributes.${stat}.bonus`, type: 'add', value: String(Math.floor(floor)), phase: 'initial' as const })),
   'iron skin potion': [{ key: 'system.dr.factor', type: 'multiply', value: '2', phase: 'initial' }],
+  // The Lajabless race's two forms (rules/lajabless.ts).
+  'lajabless: day': LAJABLESS_CHANGES.day,
+  'lajabless: night': LAJABLESS_CHANGES.night,
   // Unseen Attackers: Advantage on its attacks, Disadvantage on attacks against it.
   invisible: [rollMode('attackMode', 'advantage'), rollMode('incomingAttackMode', 'disadvantage')],
   'replenish buff': [specialChange('manaPerRound', { value: 'INT', interval: '10 minutes' })],

@@ -14,6 +14,7 @@ import { equippedShields } from '../rules/shield-block'
 import { cooldownLabel, itemCooldown } from '../effects/cooldowns'
 import { CHECK_FILTERS, CHECK_TYPES, CREATURE_SIZES, CREATURE_TYPES, DAMAGE_TYPES, GEAR_SLOTS, STATS, STAT_KEYS } from '../config'
 import { DEBUFFS } from '../rules/debuffs'
+import { lajablessButton, lajablessDragData, swapLajabless } from '../actors/lajabless'
 import { penaltyModifiers, rollCheck } from '../dice/rolls'
 import { openUpkeep } from '../apps/upkeep'
 import { gmActorAction, upkeepAction } from '../socket'
@@ -21,6 +22,7 @@ import { createFollower, followerKind, followersOf, linkFollower, unlinkFollower
 import { isOpposed } from '../rules/opposed'
 import { consumableKind } from '../rules/compendium-browser'
 import { applyFollowerAbility, assignPetStats, commandFollower, currentPetRole, followerEvade, hasFollowerEvade, hasRegeneration, isFollowerAbility, petRoles, regeneratePet, setPetRole, tameFollower } from '../actors/pets'
+import { ownStat } from '../rules/base-stats'
 import { ATTITUDES, petStatButton } from '../rules/pets'
 import { pendingStatPoints } from '../rules/upkeep'
 import { grindingBadge, openGrindingHours } from '../apps/grinding-hours'
@@ -123,6 +125,19 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.document
   }
 
+  /** Base stats show with Base Stat rules included; only the actor's own points are saved. */
+  _processFormData(event: any, form: any, formData: any) {
+    const data = super._processFormData(event, form, formData)
+    for (const key of STAT_KEYS) {
+      const path = `system.attributes.${key}.value`
+      const input = form?.elements?.namedItem?.(path)
+      if (input?.dataset?.own === undefined || !foundry.utils.hasProperty(data, path)) continue
+      const number = (text: string) => (text === '' ? null : Number(text))
+      foundry.utils.setProperty(data, path, ownStat(number(input.value), number(input.defaultValue), number(input.dataset.own)))
+    }
+    return data
+  }
+
   /** Edit Immunities / Vulnerabilities / Resistances as damage-type checkboxes. */
   /** Every actor sheet's menu offers the token maker (sheets that set their own controls keep this one too). */
   _getHeaderControls() {
@@ -175,6 +190,7 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.systemSource = actor._source.system
     // The race and class items, for the ⋮ beside their fields (opens the one the crawler has).
     context.buildOwned = { race: actor.items.some((item: any) => item.type === 'race'), class: actor.items.some((item: any) => item.type === 'class') }
+    context.lajabless = actor.isOwner ? lajablessButton(actor) : null
     context.systemFields = actor.system.schema.fields
     // A mob's reward multiplier: what it covers (rules/mob-loot.ts).
     context.lootMultiplyChoices = { gold: 'CRAWLSPACE.Mob.LootMultiplyGold', junk: 'CRAWLSPACE.Mob.LootMultiplyJunk', both: 'CRAWLSPACE.Mob.LootMultiplyBoth' }
@@ -183,6 +199,8 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...STATS[key],
       ...system.attributes[key],
       source: actor._source.system.attributes[key],
+      // What Base Stat rules (race, class, gear) add to the actor's own score.
+      fromRules: (Number(system.attributes[key]?.value) || 0) - (Number(actor._source.system.attributes[key]?.value) || 0),
       // Strength's lifting limit, on the (i) beside it.
       ...(key === 'str' ? { lift: liftingLimit(system.attributes[key]?.total ?? system.attributes[key]?.value) } : {}),
     }))
@@ -254,7 +272,7 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       add('CRAWLSPACE.Item.Cooldown', system.cooldownAtRank ?? system.cooldown)
       add('CRAWLSPACE.Item.Range', system.rangeAtRank ?? system.range)
       if (item.type === 'spell') {
-        add('CRAWLSPACE.Stat.Mana', system.mana)
+        add('CRAWLSPACE.Stat.Mana', system.manaNow ?? system.mana)
         add('CRAWLSPACE.Item.Duration', system.duration)
       }
     }
@@ -658,6 +676,7 @@ export class CrawlerSheet extends CrawlActorSheet {
       configureActions: CrawlerSheet.#onConfigureActions,
       openBuildPack: CrawlerSheet.#onOpenBuildPack,
       openOwnedBuild: CrawlerSheet.#onOpenOwnedBuild,
+      swapLajabless: CrawlerSheet.#onSwapLajabless,
       formAction: CrawlerSheet.#onFormAction,
       openPaperDoll: CrawlerSheet.#onOpenPaperDoll,
       openCrafting: CrawlerSheet.#onOpenCrafting,
@@ -1322,9 +1341,17 @@ export class CrawlerSheet extends CrawlActorSheet {
     this.actor.items.find((item: any) => item.type === target.dataset.kind)?.sheet?.render(true)
   }
 
-  /** Attack and action rows drag as their own data, for the hotbar; item rows drag as items. */
+  /** The Lajabless race's day and night. */
+  static #onSwapLajabless(this: CrawlerSheet, event: PointerEvent) {
+    // The button sits in the race field's label: don't focus the field.
+    event.preventDefault()
+    return swapLajabless(this.actor)
+  }
+
+  /** Attack and action rows (and the Lajabless swap) drag as their own data, for the hotbar; item rows drag as items. */
   async _onDragStart(event: DragEvent) {
     const target = event.currentTarget as HTMLElement
+    if (target.dataset.action === 'swapLajabless') return event.dataTransfer?.setData('text/plain', JSON.stringify(lajablessDragData(this.actor)))
     const attackId = target.dataset.attackId
     const actionId = target.dataset.actionRow
     if (attackId || actionId) {

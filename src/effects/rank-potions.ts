@@ -4,6 +4,7 @@
  * random skill the crawler has. A stat potion asks for its stat, unless its name says it. Drinking one raises the
  * skill's Rank (learning it at that Rank if the crawler hasn't got it) or the stat.
  */
+import { addToOwnStat } from '../rules/base-stats'
 import { potionLimitKind } from '../rules/potion-limit'
 import { listedSkills, namedPotionSkill, pickPotionSkill, potionNameFor, singleSkill, potionAmount, raisedRank, skillTargetUnset, SKILL_POTION_MODES, STAT_KEYS, statFromName, statTargetUnset } from '../rules/rank-potions'
 
@@ -178,7 +179,7 @@ export async function prepareRankPotion(actor: any, item: any): Promise<(() => P
     const points = amount === 'max' ? 1 : amount
     return async () => {
       const before = Math.floor(Number(actor.system.attributes?.[stat]?.value) || 0)
-      await actor.update({ [`system.attributes.${stat}.value`]: before + points })
+      await actor.update({ [`system.attributes.${stat}.value`]: addToOwnStat(actor, stat, points) })
       await announce(actor, t('StatRaised', { actor: actor.name, stat: statLabel(stat), from: before, to: before + points }))
     }
   }

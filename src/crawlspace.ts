@@ -50,6 +50,7 @@ import { registerGameStats, resetStats, statsOf } from './effects/game-stats'
 import { registerLooting } from './apps/looting'
 import { registerTableAids } from './effects/table-aids'
 import { buffStatusEffects, registerBuffs } from './effects/buffs'
+import { registerLajabless, swapLajabless } from './actors/lajabless'
 import { registerTableTools } from './apps/table-tools'
 import { createTokenHUD } from './effects/stacks'
 import { createCrawlToken } from './canvas/token-badges'
@@ -406,6 +407,7 @@ Hooks.once('init', () => {
   registerLootChests()
   registerTableAids()
   registerBuffs()
+  registerLajabless()
   registerTableTools()
   registerGridCalibration()
   registerSceneConfigTweaks()
@@ -440,7 +442,7 @@ Hooks.once('init', () => {
   registerShop()
   registerGearSets()
 
-  game.crawlspace = { config, startBossBattle, openParties, openHeadshotMaker: (actor: any) => HeadshotMakerApp.open(actor), openGrinding, openAwards, openBuilder, performUpkeep, openTime, advanceTime, settleTime, rest, importCharacter, importFile, openUpkeep, fillActorDamage, calibrateGrid, useAttack: useAttackRow, useAction: useActionRow, declareAttack: () => DeclareSelectedApp.open(), declareSelected: () => DeclareSelectedApp.open(), declareAll: () => DeclareSelectedApp.open(), reviveSelected, openTokenMaker: (actor: any, options?: { source?: string; foreground?: string; pixelArt?: boolean }) => TokenMakerApp.open(actor, options), openNeighborhoodBuilder: () => new NeighborhoodBuilder().render({ force: true }), createBlankJournal: createBlank, compileFieldGuide, bestiary: bestiaryApi, bestiaryArt: bestiaryArtApi, openBestiary: bestiaryApi.open, openCrafting: (actor?: any) => openCraftingFor(actor), encounter: encounterApi, skillCreator: skillCreatorApi, importHomebrew, leaderboard: leaderboardApi, minimapMarker: minimapMarkerApi, priceItems: itemEconomyApi.priceItems, economy: itemEconomyApi, shop: shopApi, openCompendiumBrowser: (tab?: string, filter?: string) => CompendiumBrowser.open(tab, { filter }), openLootTables: openLootBoxManager, exploreCheck, stats: { get: statsOf, reset: resetStats } }
+  game.crawlspace = { config, startBossBattle, openParties, openHeadshotMaker: (actor: any) => HeadshotMakerApp.open(actor), openGrinding, openAwards, openBuilder, performUpkeep, openTime, advanceTime, settleTime, rest, importCharacter, importFile, openUpkeep, fillActorDamage, calibrateGrid, useAttack: useAttackRow, useAction: useActionRow, swapLajabless, declareAttack: () => DeclareSelectedApp.open(), declareSelected: () => DeclareSelectedApp.open(), declareAll: () => DeclareSelectedApp.open(), reviveSelected, openTokenMaker: (actor: any, options?: { source?: string; foreground?: string; pixelArt?: boolean }) => TokenMakerApp.open(actor, options), openNeighborhoodBuilder: () => new NeighborhoodBuilder().render({ force: true }), createBlankJournal: createBlank, compileFieldGuide, bestiary: bestiaryApi, bestiaryArt: bestiaryArtApi, openBestiary: bestiaryApi.open, openCrafting: (actor?: any) => openCraftingFor(actor), encounter: encounterApi, skillCreator: skillCreatorApi, importHomebrew, leaderboard: leaderboardApi, minimapMarker: minimapMarkerApi, priceItems: itemEconomyApi.priceItems, economy: itemEconomyApi, shop: shopApi, openCompendiumBrowser: (tab?: string, filter?: string) => CompendiumBrowser.open(tab, { filter }), openLootTables: openLootBoxManager, exploreCheck, stats: { get: statsOf, reset: resetStats } }
 })
 
 /** A new crawler's tokens are linked to it, and a new NPC's are neutral, unless the creator said otherwise. */
@@ -484,6 +486,7 @@ Hooks.once('ready', () => {
 Hooks.on('hotbarDrop', (_bar: any, data: any, slot: number) => {
   if (data.type === 'Item') createItemMacro(data, slot)
   else if (data.type === 'CrawlAttack' || data.type === 'CrawlAction') createRowMacro(data, slot)
+  else if (data.type === 'CrawlLajabless') createLajablessMacro(data, slot)
   else return
   return false
 })
@@ -493,6 +496,13 @@ async function createRowMacro(data: any, slot: number) {
   const use = data.type === 'CrawlAttack' ? 'useAttack' : 'useAction'
   const command = `game.crawlspace.${use}(${JSON.stringify(data.actorUuid)}, ${JSON.stringify(data.id)}, { fast: event?.shiftKey });`
   const macro = await hotbarMacro(command, { name: data.name, img: data.img || 'icons/svg/sword.svg', flags: { crawlspace: { rowMacro: true } } })
+  if (macro) game.user.assignHotbarMacro(macro, slot)
+}
+
+/** The Lajabless day and night button becomes a macro that swaps that crawler. */
+async function createLajablessMacro(data: any, slot: number) {
+  const command = `game.crawlspace.swapLajabless(${JSON.stringify(data.actorUuid)});`
+  const macro = await hotbarMacro(command, { name: data.name, img: data.img, flags: { crawlspace: { lajablessMacro: true } } })
   if (macro) game.user.assignHotbarMacro(macro, slot)
 }
 

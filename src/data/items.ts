@@ -7,6 +7,7 @@ import { damageTypesAtRank, rangeAt, stepsToTiers, tierValue } from '../rules/ra
 import { healingFormulaAtRank, migrateHealingBlock } from '../rules/healing-block.ts'
 import { normalizeCheckType } from '../rules/opposed.ts'
 import { parseAiFavor } from '../rules/ai-favor.ts'
+import { manaNumber, scaledMana } from '../rules/cast-options.ts'
 
 const f = () => foundry.data.fields
 const text = (initial = '') => new (f().StringField)({ required: true, blank: true, initial })
@@ -289,11 +290,17 @@ export class SpellData extends foundry.abstract.TypeDataModel {
   }
   prepareActorData() {
     prepareRanked(this, 'spell')
+    this.prepareManaCost()
   }
   prepareDerivedData() {
     prepareRanked(this, 'spell')
-    const cost = Number(String(this.mana).replace(/[^\d.-]/g, ''))
-    this.manaCost = Number.isFinite(cost) ? Math.floor(cost) : 0
+    this.prepareManaCost()
+  }
+  /** What casting costs now (`manaCost`), and as shown (`manaNow`): the written text unless an effect changes the cost. */
+  prepareManaCost() {
+    const written = manaNumber(this.mana)
+    this.manaCost = scaledMana(written, this.parent?.actor?.system?.spellCost?.factor)
+    this.manaNow = this.manaCost === written ? this.mana : String(this.manaCost)
   }
 }
 

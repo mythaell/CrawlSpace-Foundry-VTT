@@ -12,7 +12,7 @@ const t = (key: string, data?: Record<string, unknown>) => (data ? game.i18n.for
 /** A spell's choices at its current Rank: the usual cast, then its open options. */
 export function spellCastChoices(spell: any): CastChoice[] {
   if (spell?.type !== 'spell') return []
-  return castChoices({ mana: spell.system.mana, rank: Number(spell.system.rank?.total) || 0, options: spell.system.castOptions }, t('Usual'))
+  return castChoices({ mana: spell.system.mana, rank: Number(spell.system.rank?.total) || 0, options: spell.system.castOptions, costFactor: spell.actor?.system?.spellCost?.factor }, t('Usual'))
 }
 
 /** The option with this index, or null for the usual cast. */
