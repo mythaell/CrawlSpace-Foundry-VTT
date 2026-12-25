@@ -49,6 +49,7 @@ import { registerKillMarks } from './effects/kill-marks'
 import { registerGameStats, resetStats, statsOf } from './effects/game-stats'
 import { registerLooting } from './apps/looting'
 import { registerTableAids } from './effects/table-aids'
+import { registerTactics } from './effects/tactics'
 import { buffStatusEffects, registerBuffs } from './effects/buffs'
 import { registerLajabless, swapLajabless } from './actors/lajabless'
 import { registerTableTools } from './apps/table-tools'
@@ -406,6 +407,7 @@ Hooks.once('init', () => {
   registerItemTransfer()
   registerLootChests()
   registerTableAids()
+  registerTactics()
   registerBuffs()
   registerLajabless()
   registerTableTools()

@@ -4703,6 +4703,22 @@
       "TauntCheck": "Taunt {total} · {outcome}",
       "TauntInterveneHint": "Spend your Interrupt: roll 1d6 and add it to this Taunt. If it now succeeds, the attack goes to the taunter. Select your own token first."
     },
+    "Tactics": {
+      "Choose": "Which discipline does the party's bonus go to?",
+      "Discipline": {
+        "attack": "Attack",
+        "damage": "Damage",
+        "evade": "Evade"
+      },
+      "Observed": "Observed for 5 minutes",
+      "ObservedDetail": "Advantage: you watched the foes and battlefield for at least 5 minutes before combat",
+      "UsedThisCombat": "{name} already used Tactics this combat. It can be attempted once per combat.",
+      "EffectText": "{name}'s Tactics: +{bonus} to {disciplines} until the end of combat.",
+      "Given": "+{bonus} to {disciplines} until the end of combat: {names}",
+      "Chosen": "Discipline: {disciplines}",
+      "Failed": "Discipline: {disciplines}. No bonus on a failed check.",
+      "NoResult": "Discipline: {disciplines}. Rolled without a Difficulty, so no bonus was given."
+    },
     "Aid": {
       "PlayFrom": "Called Play ({name})",
       "HelpFrom": "Help ({name})",

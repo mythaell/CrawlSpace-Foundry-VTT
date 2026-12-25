@@ -1,5 +1,6 @@
 import { CREATE_ITEM_CLASS } from '../apps/item-create'
 import { notePotion } from '../effects/table-aids'
+import { noteTacticsUse, prepareTactics } from '../effects/tactics'
 import { askPotionLimit, countPotion } from '../effects/potion-limit'
 import { prepareRankPotion } from '../effects/rank-potions'
 import { fireTriggers } from '../effects/triggers'
@@ -36,6 +37,7 @@ import { noteFavorUse } from '../combat/ai-favor'
 import { useAction } from '../combat/economy'
 import { useCountsAsAction } from '../rules/action-economy'
 import { healsOnlySelf } from '../rules/heal-self'
+import { isTactics } from '../rules/tactics'
 
 /** Who a healing spell's or skill's card heals: only its user (range Self), else the selected tokens. */
 const healsWho = (item: any) =>
@@ -333,12 +335,16 @@ export class CrawlItem extends Item {
       if (pay && !(await pay())) return null
       return this.toMessage({ ranked: true })
     }
-    return rollCheck(this.actor, {
+    // Tactics asks which discipline the party's bonus goes to before it is rolled (effects/tactics.ts).
+    const tactics = this.type === 'skill' && isTactics(this.name) ? await prepareTactics(this.actor, this) : undefined
+    if (tactics === null) return null
+    const checked = await rollCheck(this.actor, {
       details,
       label: this.name,
       kind: 'check',
       pay,
-      modifiers: this.checkModifiers(),
+      modifiers: [...this.checkModifiers(), ...(tactics?.modifiers ?? [])],
+      ...(tactics ? { flags: tactics.flags } : {}),
       sources: [this.name],
       fast: options.fast,
       // Stat-Opposed: each targeted token's Difficulty in that stat (rules/opposed.ts).
@@ -346,6 +352,8 @@ export class CrawlItem extends Item {
       targets: [...game.user.targets].map((token: any) => token.actor).filter(Boolean),
       flavor: this.type === 'spell' && (cost ?? this.system.manaCost) ? game.i18n.format('CRAWLSPACE.Spell.Cast', { mana: cost ?? this.system.manaCost }) : '',
     })
+    if (checked && tactics) await noteTacticsUse(this.actor)
+    return checked
   }
 
   async #useWeapon(options: { fast?: boolean; noAction?: boolean }) {

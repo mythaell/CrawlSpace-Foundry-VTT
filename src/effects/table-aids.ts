@@ -14,6 +14,8 @@ import { missingNamedChanges } from '../rules/debuffs'
 import { EXTERNAL_BUFF_LIMIT, helpDie, isStatSources, paceMode, potionTooSoon, tooManyExternalBuffs } from '../rules/crb-rules'
 import { naturalD20, penaltyModifiers, rollD20, type Modifier } from '../dice/rolls'
 import { actorDieFormula } from '../rules/die-size'
+import { playFormula } from '../rules/tactics'
+import { tacticsPlays } from './tactics'
 import { escapeCondition } from './crb-effects'
 import { isExternalBuff } from './buffs'
 
@@ -62,11 +64,11 @@ function allyTarget(actor: any) {
   return allies[0]
 }
 
-/** Call a Play (an Action): 2d6 keep highest (Die Size effects change the dice), added to the ally's next Check, or to its damage when not needed. */
+/** Call a Play (an Action): 2d6 keep highest, or 2d10 after Tactics at Rank 10 (Die Size effects change the dice), added to the ally's next Check, or to its damage when not needed. */
 async function callPlay(actor: any) {
   const ally = allyTarget(actor)
   if (!ally) return null
-  const roll = await Roll.create(actorDieFormula(actor, '2d6kh', ['Call a Play'])).evaluate()
+  const roll = await Roll.create(playFormula(actor.system.dieSizes, tacticsPlays(actor))).evaluate()
   await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `<div class="crawl-card check"><h4 class="card-title">${esc(t('PlayCard', { name: ally.name }))}</h4><p class="hint">${esc(t('PlayHint'))}</p></div>` })
   await actorAction(ally, 'addPendingBonus', { kind: 'play', name: actor.name, value: Number(roll.total) || 0 })
   return roll
