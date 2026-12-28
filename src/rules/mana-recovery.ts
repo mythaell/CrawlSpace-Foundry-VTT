@@ -24,6 +24,10 @@ export function meditationTier(outcome: AttackOutcome): MeditationTier {
 /** Mana a Meditation result recovers, rounded up, before capping at max mana. */
 export const meditationMana = (tier: MeditationTier, max: number) => Math.ceil((Math.max(0, Number(max) || 0) * MEDITATION_PCT[tier]) / 100)
 
+/** Mana lost to a Critical Fail on Meditation, with that option on: as much as a Combat Recovery, never below 0. */
+export const meditationLoss = (tier: MeditationTier, floor: number, current: number) =>
+  tier === 'criticalFailure' ? Math.min(Math.max(0, Number(current) || 0), combatRecoveryMana(floor)) : 0
+
 /** Meditation takes 10 minutes. */
 export const MEDITATION_SECONDS = 600
 

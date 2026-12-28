@@ -1732,11 +1732,13 @@
       "NoPoints": "No stat points to assign.",
       "FloorThree": "Stat points can be assigned from floor 3.",
       "hourly": "Calm hourly recovery",
-      "GMRequired": "The GM has not enabled player upkeep.",
+      "GMRequired": "The GM runs upkeep in this world.",
       "NoTime": "Player upkeep changes recovery and progress without advancing time.",
       "Party": "Party Upkeep",
+      "RequestSetting": "Let players use upkeep",
+      "RequestSettingHint": "Players can open Party Upkeep and ask the GM for rests, advancement, grinding, loot boxes and level-ups. Turn this off and only the GM runs upkeep: players lose the Party Upkeep button and the Upkeep and Level up buttons on their sheets.",
       "PlayerSetting": "Allow player upkeep without time skips",
-      "PlayerSettingHint": "Players may run upkeep for crawlers they own. Only the GM can advance the clock.",
+      "PlayerSettingHint": "Players may run upkeep for crawlers they own without asking. Only the GM can advance the clock. Needs \"Let players use upkeep\".",
       "Actions": {
         "short": "Short Rest",
         "long": "Long Rest",
@@ -1756,6 +1758,7 @@
         "generator": "Item Generator"
       },
       "Meditated": "Recovered {mana} mana from Meditation.",
+      "MeditationLost": "Critical Fail: lost {mana} mana from Meditation.",
       "MeditatedRecently": "{name} has already meditated this hour.",
       "MeditateInCombat": "{name} can't meditate during combat.",
       "MeditateSkipTitle": "Meditation",
@@ -1781,6 +1784,17 @@
       "RequestHours": "{action} ({hours} h) for {names}.",
       "Approve": "Approve",
       "Decline": "Decline",
+      "WholeParty": "Whole party",
+      "RestOfParty": "Rest of the party",
+      "SkipTime": "Skip {time}",
+      "NoSkip": "No time skip",
+      "AlreadySkipped": "The clock just moved for a {action} for {names}. Choose \"No time skip\" to share that time.",
+      "AnswerApproved": "Approved for {names}.",
+      "AnswerSkipped": "The clock moved.",
+      "AnswerNoSkip": "The clock didn't move.",
+      "AnswerDeclined": "Declined.",
+      "AnswerManual": "Not automated.",
+      "AnswerCovered": "Already done with another request.",
       "Approved": "The GM approved your {action}.",
       "Declined": "The GM declined your {action}.",
       "AutomationSetting": "Automate upkeep",
@@ -1896,6 +1910,10 @@
       "ManaRecoveryHouseRule": {
         "Name": "House rule: Mana Recovery",
         "Hint": "Hourly Recovery gives each Calm Hour 20% of max mana (minimum 5). At Clean Up, a crawler who cast no spell that round and is not Dying regains half the floor number in mana (rounded up). Party Upkeep gains Meditate: an INT check against 10 + Floor, once per hour, for 20%, 10%, 5% or no mana. Meditating doesn't move the clock (the GM is asked whether to skip its 10 minutes), but it is that hour's mana: the Hourly Recovery for the hour it falls in, or that starts less than an hour after it, gives health and no mana for it. Short and Long Rests are unchanged. The Mana Recovery house rule is by Taldak (Discord: Taldak1337); first coded by Rob (Discord: bobbo_w)."
+      },
+      "MeditationCritLoss": {
+        "Name": "Mana Recovery: Critical Fails on Meditate cost mana",
+        "Hint": "With the Mana Recovery house rule on, a Critical Fail on Meditate loses mana equal to half the floor number, rounded up (the same amount as Combat Recovery). Mana can't go below 0. Off: a Critical Fail recovers nothing."
       },
       "CalmHourRecovery": {
         "Name": "Calm hours recover on the clock",

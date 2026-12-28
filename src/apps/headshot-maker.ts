@@ -5,7 +5,7 @@
  * game.crawlspace.openHeadshotMaker(actor).
  */
 import { ActorPopup } from './actions-config'
-import { ensureDirectory } from './account-import'
+import { ensureDirectory, headshotFolder } from './account-import'
 import { loadImage } from './token-maker'
 import { HEADSHOT_ZOOM_MAX, headshotCrop } from '../rules/headshot'
 
@@ -186,7 +186,7 @@ export class HeadshotMakerApp extends ActorPopup {
       this.#draw(canvas)
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
       if (!blob) throw new Error(t('SaveFailed'))
-      const directory = `worlds/${game.world.id}/crawlspace-headshots`
+      const directory = headshotFolder()
       await ensureDirectory(directory)
       // A new name each time, so nobody sees a cached older headshot.
       const file = new File([blob], `${slug(this.actor.name)}-headshot-${Date.now().toString(36)}.png`, { type: 'image/png' })

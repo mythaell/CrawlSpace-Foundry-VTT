@@ -4,7 +4,7 @@
  * world and makes it the actor's token; Download PNG saves it instead.
  */
 import { ActorPopup } from './actions-config'
-import { ensureDirectory } from './account-import'
+import { ensureDirectory, tokenFolder } from './account-import'
 import {
   backdropColor,
   blankSelection,
@@ -711,7 +711,7 @@ export class TokenMakerApp extends ActorPopup {
     try {
       const blob = await exportTokenBlob(this.image, this.placement, this.look, this.selection, this.output)
       // A new name each time, so browsers and Foundry don't show a cached older token.
-      const path = await uploadTokenPng(blob, `worlds/${game.world.id}/crawlspace-tokens`, `${this.#fileName()}-${Date.now().toString(36)}.png`)
+      const path = await uploadTokenPng(blob, tokenFolder(), `${this.#fileName()}-${Date.now().toString(36)}.png`)
       // Pop-out art spills past the ring, so the token is drawn larger than its grid square.
       const scale = this.look.popOut ? tokenFrameScale : 1
       const texture = { 'texture.src': path, 'texture.scaleX': scale, 'texture.scaleY': scale, 'texture.fit': 'contain', 'ring.enabled': false }

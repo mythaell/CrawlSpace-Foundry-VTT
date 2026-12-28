@@ -14,7 +14,8 @@ test('the Grinding window lets modules add sections and hears back once the sess
   // After the last chat card, so a cancelled session (any early return) never fires it.
   assert.ok(complete > source.lastIndexOf('await ChatMessage.create('))
   const end = source.slice(complete)
-  assert.ok(!/return\b/.test(end.slice(0, end.indexOf('\n}'))))
+  // Only the last line returns: true, for a session that finished.
+  assert.ok(!/return\b(?! true\s*$)/.test(end.slice(0, end.search(/\r?\n}/))))
 })
 
 test('the search check uses the floor skill Difficulty and the system roll', () => {

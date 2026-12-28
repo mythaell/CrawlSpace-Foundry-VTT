@@ -12,17 +12,18 @@ import { isSealedBox, openingLootTogether, openLootBoxes } from '../loot/boxes'
 import { advanceTime, expireActorEvent, settleTime } from '../time'
 import { startRegenCollect, stopRegenCollect } from '../effects/regen-collector'
 import { recoveryRow } from '../rules/upkeep-summary'
-import { restSeconds } from '../rules/time'
+import { compactTime, restSeconds } from '../rules/time'
 import { afterSpaceRest, restSecondsFor } from '../actors/personal-space'
-import { inParty, otherParties, partyCrawlers, playerPartyLabel } from '../actors/party'
+import { inParty, membersOfParty, otherParties, partyCrawlers, partyKeyFor, playerPartyLabel } from '../actors/party'
 import { PLAYERS, rosterGroups, toggleGroup, upkeepSections } from '../rules/upkeep-roster'
+import { approvalGroups, skipAlreadyMade, stillWaiting, takesTime, type UpkeepRequest } from '../rules/upkeep-request'
 import { STATS, STAT_KEYS } from '../config'
 import { debuffByName } from '../rules/debuffs'
 import { advancementCheck, advances, canAssignStats, followerSlotsAfterRest, learnsUntrainedOn, pendingStatPoints, recoverCrawler, type AdvancementKind, type RecoveryKind } from '../rules/upkeep'
-import { canMeditate, MEDITATION_SECONDS, meditationMana, meditationTier, pressedCalmHours, recentMeditations } from '../rules/mana-recovery'
+import { canMeditate, MEDITATION_SECONDS, meditationLoss, meditationMana, meditationTier, pressedCalmHours, recentMeditations } from '../rules/mana-recovery'
 import { floorCheckDc } from '../rules/floor-checks'
 import { penaltyModifiers, rollCheck } from '../dice/rolls'
-import { actorCombat, manaRecoveryHouseRuleOn } from '../settings/mana'
+import { actorCombat, manaRecoveryHouseRuleOn, meditationCritLossOn } from '../settings/mana'
 import { holdCalm, restartCalm } from '../actors/calm'
 import { checkCalmHours } from './calm-hours'
 
@@ -174,11 +175,13 @@ export async function meditate(actor: any): Promise<boolean> {
   const now = game.time.worldTime
   const max = Number(actor.system.mana.max) || 0
   const current = Number(actor.system.mana.value) || 0
+  const tier = meditationTier(result.outcome)
+  const lost = meditationCritLossOn() ? meditationLoss(tier, floor, current) : 0
   // Mana already at or above max (a temporary boost) is left as it is, never lowered to max.
-  const restored = current >= max ? current : Math.min(max, current + meditationMana(meditationTier(result.outcome), max))
+  const restored = lost ? current - lost : current >= max ? current : Math.min(max, current + meditationMana(tier, max))
   await actor.update({ 'system.mana.value': restored, 'flags.crawlspace.meditations': [...recentMeditations(meditations, now), now] })
   await report(actor, game.i18n.localize('CRAWLSPACE.Upkeep.Actions.meditate'), [
-    `<b>${esc(actor.name)}</b>: ${game.i18n.format('CRAWLSPACE.Upkeep.Meditated', { mana: Math.max(0, restored - current) })}`,
+    `<b>${esc(actor.name)}</b>: ${lost ? game.i18n.format('CRAWLSPACE.Upkeep.MeditationLost', { mana: lost }) : game.i18n.format('CRAWLSPACE.Upkeep.Meditated', { mana: Math.max(0, restored - current) })}`,
   ])
   return true
 }
@@ -315,11 +318,14 @@ export async function assignStats(actor: any) {
   await actor.update(update)
 }
 
-/** One GM session advances time once, regardless of the number of participating crawlers. */
-export async function performUpkeep(uuids: string[], kind: string, hours = 1, skipTime = false) {
-  if (!game.user.isGM) return
+/**
+ * One GM session advances time once, regardless of the number of participating crawlers. Returns whether it was done
+ * (grinding can be cancelled).
+ */
+export async function performUpkeep(uuids: string[], kind: string, hours = 1, skipTime = false): Promise<boolean> {
+  if (!game.user.isGM) return false
   const actors = (await Promise.all([...new Set(uuids)].map((uuid) => fromUuid(uuid)))).filter((actor) => actor?.type === 'crawler')
-  if (!actors.length) return
+  if (!actors.length) return false
   if (['short', 'long', 'full', 'hourly'].includes(kind)) {
     await restParty(actors, kind as RecoveryKind, hours, { advance: !skipTime })
   } else if (['safeRoom', 'session', 'floor'].includes(kind)) {
@@ -332,10 +338,11 @@ export async function performUpkeep(uuids: string[], kind: string, hours = 1, sk
       for (const actor of actors) if (actor.items.some(isSealedBox)) await openLootBoxes(actor)
     })
   } else if (kind === 'grinding') {
-    await openGrinding(actors, hours, { advance: !skipTime })
+    return !!(await openGrinding(actors, hours, { advance: !skipTime }))
   } else if (kind === 'level') {
     for (const actor of actors) await levelUp(actor)
   }
+  return true
 }
 
 /** Whether upkeep buttons apply their changes on their own (the "Automate upkeep" setting). */
@@ -371,45 +378,129 @@ export async function gmAllowsAutomation(kind: string, actors: any[], hours = 1)
   return answer === true ? true : answer === false ? false : null
 }
 
+/** Whether players may use upkeep at all (the "Let players use upkeep" setting). The GM always can. */
+export const upkeepOpenToUser = () => game.user.isGM || playersMayAskUpkeep()
+export const playersMayAskUpkeep = () => game.settings.get('crawlspace', 'playerUpkeepRequests') !== false
+
+const crawlersOf = async (uuids: string[]): Promise<any[]> => (await Promise.all(uuids.map((uuid) => fromUuid(uuid)))).filter((actor: any) => actor?.type === 'crawler')
+
+/** The approved request whose skip just covered this one's activity for others, if any. */
+const earlierSkip = (request: UpkeepRequest) => skipAlreadyMade(request, requestCards().map((message) => message.flags.crawlspace), game.time.worldTime)
+
 /**
- * A player's upkeep, posted for the GMs. Without the "players run upkeep" setting it asks Approve or Decline; with
- * automation off (manual) it asks whether to automate it, and declining only notes it.
+ * Who a request can be approved for: the crawlers it names, and their party when that adds anyone. Crawlers an earlier
+ * request just covered are left out of the party, so they don't rest twice.
+ */
+const groupsFor = (actors: any[], done: string[] = []) =>
+  approvalGroups(actors.map((actor) => actor.uuid), [...new Set(actors.map((actor) => partyKeyFor(actor)))].flatMap((key) => membersOfParty(key)).filter((actor) => actor.type === 'crawler' && !done.includes(actor.uuid)).map((actor) => actor.uuid))
+
+/** Every upkeep request card in chat, oldest first. */
+const requestCards = (): any[] => game.messages.filter((message: any) => message.flags?.crawlspace?.kind === 'upkeepRequest')
+
+/** How far approving an activity for these crawlers moves the clock. */
+const skipSeconds = (actors: any[], kind: string, hours: number) => (kind === 'grinding' ? hours * 3600 : restSecondsFor(actors, kind, hours, restSeconds))
+
+/** A request card's text and choices; once answered, what was decided instead of the choices. */
+async function requestContent(request: UpkeepRequest & { userId: string; manual?: boolean }, answer = '') {
+  const actors = await crawlersOf(request.uuids)
+  const esc = foundry.utils.escapeHTML
+  const label = (key: string, data?: Record<string, unknown>) => (data ? game.i18n.format(`CRAWLSPACE.Upkeep.${key}`, data) : game.i18n.localize(`CRAWLSPACE.Upkeep.${key}`))
+  const names = (list: any[]) => list.map((actor) => esc(actor.name)).join(', ')
+  const { upkeep: kind, hours, manual } = request
+  const timed = takesTime(kind)
+  let body = answer ? `<p class="upkeep-answer">${answer}</p>` : ''
+  if (!answer) {
+    const rows: string[] = []
+    const earlier = earlierSkip(request)
+    for (const group of groupsFor(actors, earlier?.done)) {
+      const members = await crawlersOf(group.uuids)
+      const button = (skip: boolean, icon: string, text: string) => `<button type="button" data-crawl-action="upkeep-approve" data-party="${group.party ? 1 : 0}" data-skip="${skip ? 1 : 0}"><i class="fa-solid ${icon}"></i> ${text}</button>`
+      const buttons = timed
+        ? button(true, 'fa-forward', label('SkipTime', { time: compactTime(skipSeconds(members, kind, hours)) })) + button(false, 'fa-pause', label('NoSkip'))
+        : button(false, manual ? 'fa-gears' : 'fa-check', label(manual ? 'Automate' : 'Approve'))
+      rows.push(`<div class="upkeep-choice" data-tooltip="${names(members)}"><b>${group.party ? label(earlier ? 'RestOfParty' : 'WholeParty') : names(members)}</b><div class="card-buttons">${buttons}</div></div>`)
+    }
+    if (earlier) body += `<p class="hint">${label('AlreadySkipped', { action: label(`Actions.${kind}`), names: names(await crawlersOf(earlier.done ?? [])) })}</p>`
+    if (manual) body += `<p>${label('AutomateAsk')}</p>`
+    body += `${rows.join('')}<div class="card-buttons">
+      <button type="button" data-crawl-action="upkeep-decline"><i class="fa-solid ${manual ? 'fa-hand' : 'fa-xmark'}"></i> ${label(manual ? 'DontAutomate' : 'Decline')}</button>
+    </div>`
+  }
+  return `<div class="crawl-card upkeep-request">
+    <h4 class="card-title"><i class="fa-solid fa-campground"></i> ${label('RequestTitle', { user: esc(game.users.get(request.userId)?.name ?? '') })}</h4>
+    <p>${describeUpkeep(kind, actors, hours)}</p>${body}
+  </div>`
+}
+
+/**
+ * A player's upkeep, posted for the GMs. The card approves it for the crawlers asked for or their whole party, and
+ * with or without its time skip when it takes time. With automation off (manual) declining only notes it in chat.
  */
 export async function postUpkeepRequest(user: any, uuids: string[], kind: string, hours: number, manual = false) {
-  if (!game.user.isGM) return
-  const actors = (await Promise.all(uuids.map((uuid) => fromUuid(uuid)))).filter((actor: any) => actor?.type === 'crawler')
+  if (!game.user.isGM || !playersMayAskUpkeep()) return
+  const actors = await crawlersOf(uuids)
   if (!actors.length) return
-  const esc = foundry.utils.escapeHTML
-  const label = (key: string) => game.i18n.localize(`CRAWLSPACE.Upkeep.${key}`)
-  const content = `<div class="crawl-card upkeep-request">
-    <h4 class="card-title"><i class="fa-solid fa-campground"></i> ${game.i18n.format('CRAWLSPACE.Upkeep.RequestTitle', { user: esc(user.name) })}</h4>
-    <p>${describeUpkeep(kind, actors, hours)}</p>${manual ? `<p>${label('AutomateAsk')}</p>` : ''}
-    <div class="card-buttons">
-      <button type="button" data-crawl-action="upkeep-approve"><i class="fa-solid ${manual ? 'fa-gears' : 'fa-check'}"></i> ${label(manual ? 'Automate' : 'Approve')}</button>
-      <button type="button" data-crawl-action="upkeep-decline"><i class="fa-solid ${manual ? 'fa-hand' : 'fa-xmark'}"></i> ${label(manual ? 'DontAutomate' : 'Decline')}</button>
-    </div>
-  </div>`
+  const request = { uuids: actors.map((actor: any) => actor.uuid), upkeep: kind, hours, userId: user.id, manual }
   await ChatMessage.create({
-    content,
+    content: await requestContent(request),
     speaker: { alias: user.name },
     whisper: game.users.filter((entry: any) => entry.isGM).map((entry: any) => entry.id),
-    flags: { crawlspace: { kind: 'upkeepRequest', uuids: actors.map((actor: any) => actor.uuid), upkeep: kind, hours, userId: user.id, manual } },
+    flags: { crawlspace: { kind: 'upkeepRequest', ...request } },
   })
 }
 
-/** The GM answers a request card: approving runs the upkeep (and its time) as if the GM chose it. */
-export async function answerUpkeepRequest(message: any, approve: boolean) {
+/** Tell the player who asked what the GM decided. */
+async function tellRequester(flags: any, key: 'Approved' | 'Declined') {
+  if (!game.users.get(flags.userId)) return
+  await ChatMessage.create({ content: `<p>${game.i18n.format(`CRAWLSPACE.Upkeep.${key}`, { action: game.i18n.localize(`CRAWLSPACE.Upkeep.Actions.${flags.upkeep}`) })}</p>`, whisper: [flags.userId] })
+}
+
+/**
+ * The GM answers a request card. Approving runs the upkeep once for everyone chosen, moving the clock only if `skip`.
+ * Waiting requests for the same activity from crawlers it covered are settled with it, so nobody rests twice, and the
+ * rest are told the clock already moved.
+ */
+export async function answerUpkeepRequest(message: any, approve: boolean, { party = false, skip = true }: { party?: boolean; skip?: boolean } = {}) {
   const flags = message.flags?.crawlspace
   if (!game.user.isGM || flags?.kind !== 'upkeepRequest' || flags.answered) return
+  const esc = foundry.utils.escapeHTML
+  const label = (key: string, data?: Record<string, unknown>) => (data ? game.i18n.format(`CRAWLSPACE.Upkeep.${key}`, data) : game.i18n.localize(`CRAWLSPACE.Upkeep.${key}`))
   await message.update({ 'flags.crawlspace.answered': approve ? 'approved' : 'declined' })
-  if (approve) await performUpkeep(flags.uuids, flags.upkeep, flags.hours)
-  // Manual upkeep: declining is "do it by hand", which everyone sees in chat.
-  if (flags.manual) {
-    if (!approve) await noteManualUpkeep(flags.upkeep, (await Promise.all(flags.uuids.map((uuid: string) => fromUuid(uuid)))).filter(Boolean), flags.hours)
-    return
+  const asked = await crawlersOf(flags.uuids)
+  if (!approve) {
+    await message.update({ content: await requestContent(flags, label(flags.manual ? 'AnswerManual' : 'AnswerDeclined')) })
+    // Manual upkeep: declining is "do it by hand", which everyone sees in chat.
+    return flags.manual ? noteManualUpkeep(flags.upkeep, asked, flags.hours) : tellRequester(flags, 'Declined')
   }
-  const user = game.users.get(flags.userId)
-  if (user) await ChatMessage.create({ content: `<p>${game.i18n.format(approve ? 'CRAWLSPACE.Upkeep.Approved' : 'CRAWLSPACE.Upkeep.Declined', { action: game.i18n.localize(`CRAWLSPACE.Upkeep.Actions.${flags.upkeep}`) })}</p>`, whisper: [user.id] })
+  const done = groupsFor(asked, earlierSkip(flags)?.done).find((group) => group.party === party)?.uuids ?? flags.uuids
+  const skipped = skip && takesTime(flags.upkeep)
+  let finished: boolean | undefined
+  try {
+    finished = await performUpkeep(done, flags.upkeep, flags.hours, !skip)
+  } catch (error: any) {
+    ui.notifications.error(error.message)
+  }
+  // The clock couldn't move (a combat is on), or grinding was cancelled: nothing happened, so the card can be answered again.
+  if (!finished) return message.update({ 'flags.crawlspace.answered': null })
+  const time = !takesTime(flags.upkeep) ? '' : ` ${label(skipped ? 'AnswerSkipped' : 'AnswerNoSkip')}`
+  const names = (await crawlersOf(done)).map((actor) => esc(actor.name)).join(', ')
+  await message.update({
+    content: await requestContent(flags, label('AnswerApproved', { names }) + time),
+    'flags.crawlspace.done': done,
+    'flags.crawlspace.skippedTo': skipped ? game.time.worldTime : null,
+  })
+  if (!flags.manual) await tellRequester(flags, 'Approved')
+  for (const other of requestCards()) {
+    const waiting = other.flags.crawlspace
+    if (other.id === message.id || waiting.answered || waiting.upkeep !== flags.upkeep) continue
+    const uuids = stillWaiting(waiting, flags, done)
+    if (uuids.length) {
+      await other.update({ content: await requestContent({ ...waiting, uuids }), 'flags.crawlspace.uuids': uuids })
+      continue
+    }
+    await other.update({ content: await requestContent(waiting, label('AnswerCovered')), 'flags.crawlspace.answered': 'covered' })
+    if (!waiting.manual) await tellRequester(waiting, 'Approved')
+  }
 }
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api
@@ -562,6 +653,7 @@ class UpkeepApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
 /** Party Upkeep for the players' party, or for one crawler (from its sheet). */
 export async function openUpkeep(actor?: any) {
+  if (!upkeepOpenToUser()) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Upkeep.GMRequired'))
   const id = actor ? `crawl-upkeep-${actor.id}` : 'crawl-upkeep'
   const open: any = foundry.applications.instances.get(id)
   if (open) return open.render({ force: true })
@@ -588,6 +680,19 @@ export function registerUpkeep() {
   game.settings.register('crawlspace', 'upkeepAutomation', {
     name: 'CRAWLSPACE.Upkeep.AutomationSetting', hint: 'CRAWLSPACE.Upkeep.AutomationSettingHint',
     scope: 'world', config: true, restricted: true, type: Boolean, default: true,
+  })
+  game.settings.register('crawlspace', 'playerUpkeepRequests', {
+    name: 'CRAWLSPACE.Upkeep.RequestSetting', hint: 'CRAWLSPACE.Upkeep.RequestSettingHint',
+    scope: 'world', config: true, restricted: true, type: Boolean, default: true,
+    onChange: () => {
+      if (game.user.isGM) return
+      // The players' ways in come and go with it: the CarlRPG button, the sheet's buttons and any open window.
+      void ui.controls?.render({ reset: true })
+      for (const app of [...foundry.applications.instances.values()] as any[]) {
+        if (app instanceof UpkeepApp && !upkeepOpenToUser()) void app.close()
+        else if (app.document?.type === 'crawler') void app.render()
+      }
+    },
   })
   game.settings.register('crawlspace', 'playerUpkeep', {
     name: 'CRAWLSPACE.Upkeep.PlayerSetting', hint: 'CRAWLSPACE.Upkeep.PlayerSettingHint',

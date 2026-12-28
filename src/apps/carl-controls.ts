@@ -4,7 +4,7 @@
  */
 import { CARL_TOOLS, type CarlTool } from '../rules/upkeep-roster'
 import { openPartyScreen } from './party-screen'
-import { openUpkeep } from './upkeep'
+import { openUpkeep, upkeepOpenToUser } from './upkeep'
 import { openCraftingFor } from './crafting'
 import { leaderboardApi, leaderboardToolsOn, openLeaderboard } from './leaderboard'
 import { openTime } from './time'
@@ -21,7 +21,7 @@ type ToolSpec = { title: string; icon: string; visible: () => boolean; open: (ac
 
 const TOOLS: Record<CarlTool, ToolSpec> = {
   partyScreen: { title: 'CRAWLSPACE.PartyScreen.Open', icon: 'fa-solid fa-users-viewfinder', visible: () => true, open: () => openPartyScreen() },
-  upkeep: { title: 'CRAWLSPACE.Upkeep.Party', icon: 'fa-solid fa-campground', visible: () => true, open: () => openUpkeep() },
+  upkeep: { title: 'CRAWLSPACE.Upkeep.Party', icon: 'fa-solid fa-campground', visible: () => upkeepOpenToUser(), open: () => openUpkeep() },
   crafting: { title: 'CRAWLSPACE.Craft.Title', icon: 'fa-solid fa-hammer', visible: () => true, open: () => openCraftingFor() },
   // Players see the leaderboard only while the GM shows it.
   leaderboard: { title: 'CRAWLSPACE.Leaderboard.Title', icon: 'fa-solid fa-ranking-star', visible: () => leaderboardToolsOn() && (game.user.isGM || !!leaderboardApi.get().visible), open: () => openLeaderboard() },

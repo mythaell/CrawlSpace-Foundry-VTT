@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { brushStops, scrollForZoom, stampCenters, stepViewZoom, undoDepth, UndoStack } from '../src/tokens/brush.ts'
+import { brushStops, hasOwnCutout, scrollForZoom, stampCenters, stepViewZoom, undoDepth, UndoStack } from '../src/tokens/brush.ts'
 
 test('a soft brush stamps evenly along a stroke, without restamping its start', () => {
   const points = stampCenters({ x: 0, y: 0 }, { x: 10, y: 0 }, 2.5)
@@ -54,4 +54,12 @@ test('zooming the view keeps the point under the pointer in place', () => {
   assert.equal(scrollForZoom(50, 100, 1, 2), 200)
   assert.equal(scrollForZoom(200, 100, 2, 1), 50)
   assert.equal(scrollForZoom(0, 10, 2, 1), 0, 'never scrolls past the start')
+})
+
+test('a picture with a see-through background is its own cut-out; an opaque one, or one with a few soft pixels, is not', () => {
+  const picture = (clear, total = 100) => Uint8ClampedArray.from({ length: total * 4 }, (_, i) => (i % 4 === 3 ? (i >> 2 < clear ? 0 : 255) : 10))
+  assert.equal(hasOwnCutout(picture(60)), true)
+  assert.equal(hasOwnCutout(picture(5)), true)
+  assert.equal(hasOwnCutout(picture(4)), false)
+  assert.equal(hasOwnCutout(picture(0)), false)
 })

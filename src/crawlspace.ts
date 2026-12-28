@@ -136,7 +136,7 @@ import { registerMessenger } from './apps/messenger'
 import { registerFlavorTooltip } from './canvas/flavor-tooltip'
 import { registerMinimap } from './canvas/minimap'
 import { readImportFile } from './import/account-import'
-import { openAccountImport } from './apps/account-import'
+import { openAccountImport, preparePlayerFolders } from './apps/account-import'
 import { NeighborhoodBuilder, compileFieldGuide, createBlank, registerJournals } from './journals/register'
 import { bestiaryApi, registerBestiary } from './apps/bestiary'
 import { bestiaryArtApi, registerBestiaryArt } from './apps/bestiary-art'
@@ -474,6 +474,7 @@ Hooks.once('ready', () => {
     void repairDamageEffects().catch((error) => console.error('CrawlSpace | damage effect repair', error))
     void cleanLootDescriptions().catch((error) => console.error('CrawlSpace | loot description cleanup', error))
     void syncAnimationDefaults()
+    void preparePlayerFolders().catch((error) => console.error('CrawlSpace | token and headshot folders', error))
   }
   registerSocket()
   registerAlwaysOn()

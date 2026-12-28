@@ -89,7 +89,7 @@ export async function grindingSkillCheck(actor: any, item: any, fatigue = 0) {
   return { passed, line: t('CheckResult', { name: item.name, total: result!.roll.total, rank, result: t(passed ? 'Advanced' : 'NotAdvanced') }) }
 }
 
-export async function openGrinding(actors: any[], hours = 1, policy: { advance?: boolean } = {}) {
+export async function openGrinding(actors: any[], hours = 1, policy: { advance?: boolean } = {}): Promise<boolean | undefined> {
   if (!game.user.isGM) return
   // Grinding hours are the crawlers' alone: pets, mounts and minions never grind (their ranks follow the floor and
   // their levels follow their crawler's level-ups, actors/pets.ts levelPetsWith).
@@ -203,4 +203,5 @@ export async function openGrinding(actors: any[], hours = 1, policy: { advance?:
   }
   // The session is done (a cancelled one never gets here): modules act on what their sections asked for.
   Hooks.callAll('crawlspace.grindingComplete', { actors, hours, aid: options.aid, values: options.values ?? {} })
+  return true
 }

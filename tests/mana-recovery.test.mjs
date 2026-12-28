@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { calmHourMana, calmHoursDue, canMeditate, clockCalmHours, combatRecoveryMana, pressedCalmHours, meditationMana, meditationTier, recentMeditations } from '../src/rules/mana-recovery.ts'
+import { calmHourMana, calmHoursDue, canMeditate, clockCalmHours, combatRecoveryMana, pressedCalmHours, meditationLoss, meditationMana, meditationTier, recentMeditations } from '../src/rules/mana-recovery.ts'
 import { recoverCrawler } from '../src/rules/upkeep.ts'
 import { floorCheckDc } from '../src/rules/floor-checks.ts'
 
@@ -116,4 +116,12 @@ test('Short and Long Rests are unchanged', () => {
   assert.equal(recoverCrawler('short', 50, 0, 61).mana, 30)
   assert.equal(recoverCrawler('long', 50, 0, 61).mana, 61)
   assert.equal(recoverCrawler('full', 50, 0, 61).mana, 61)
+})
+
+test('A Critical Fail on Meditation loses half the floor, rounded up, and never more than there is', () => {
+  assert.equal(meditationLoss('criticalFailure', 3, 20), 2)
+  assert.equal(meditationLoss('criticalFailure', 6, 20), 3)
+  assert.equal(meditationLoss('criticalFailure', 9, 2), 2)
+  assert.equal(meditationLoss('criticalFailure', 9, 0), 0)
+  assert.equal(meditationLoss('failure', 9, 20), 0)
 })

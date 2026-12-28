@@ -1,10 +1,10 @@
-// Ported unchanged from the CrawlSpace app's token maker (src/tokenCreator/tokenRender.ts).
+// Ported from the CrawlSpace app's token maker (src/tokenCreator/tokenRender.ts).
 /**
  * Canvas drawing for round tokens. The ring is 512 design pixels across and fills the canvas; with pop-out on, the
  * canvas grows by a transparent margin on every side for the art to extend into. Export scales the design.
  */
 import { hangingParts } from './pop-out'
-import { brushStops, stampCenters } from './brush'
+import { brushStops, hasOwnCutout, stampCenters } from './brush'
 
 export const tokenDesignSize = 512
 /** Transparent space around the ring when pop-out artwork extends past it. */
@@ -152,7 +152,8 @@ export function fitPopOut(image: TokenImage, cutout: TokenImage | null | undefin
 /**
  * The creature alone, for portraits on a flat background: background-colored pixels joined to the image's edge become
  * transparent, so background-colored parts inside the creature stay. Edge pixels fade with their distance from the
- * backdrop color and have that color removed so they don't keep a halo. Returns null when the background isn't flat.
+ * backdrop color and have that color removed so they don't keep a halo. A picture that is already see-through around the
+ * creature is used as it is. Returns null when the background isn't flat.
  */
 export function cutoutFromBackdrop(image: TokenImage, backdrop: Rgb) {
   const { width, height } = size(image)
@@ -163,6 +164,7 @@ export function cutoutFromBackdrop(image: TokenImage, backdrop: Rgb) {
   ctx.drawImage(image, 0, 0)
   const pixels = ctx.getImageData(0, 0, width, height),
     data = pixels.data
+  if (hasOwnCutout(data)) return layer
   const count = width * height
   const distance = new Float32Array(count)
   for (let p = 0; p < count; p++)

@@ -6,10 +6,22 @@
  */
 export const manaRecoveryHouseRuleOn = () => game.settings.get('crawlspace', 'manaRecoveryHouseRule') === true
 
+/** Its option: a Critical Fail on Meditation costs mana. Does nothing while the house rule is off. */
+export const meditationCritLossOn = () => manaRecoveryHouseRuleOn() && game.settings.get('crawlspace', 'meditationCritLoss') === true
+
 export function registerManaRecoverySetting() {
   game.settings.register('crawlspace', 'manaRecoveryHouseRule', {
     name: 'CRAWLSPACE.Settings.ManaRecoveryHouseRule.Name',
     hint: 'CRAWLSPACE.Settings.ManaRecoveryHouseRule.Hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Boolean,
+    default: false,
+  })
+  game.settings.register('crawlspace', 'meditationCritLoss', {
+    name: 'CRAWLSPACE.Settings.MeditationCritLoss.Name',
+    hint: 'CRAWLSPACE.Settings.MeditationCritLoss.Hint',
     scope: 'world',
     config: true,
     restricted: true,

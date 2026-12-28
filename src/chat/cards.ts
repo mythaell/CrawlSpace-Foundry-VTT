@@ -198,7 +198,7 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
     }
     case 'upkeep-approve':
     case 'upkeep-decline':
-      return answerUpkeepRequest(message, action === 'upkeep-approve')
+      return answerUpkeepRequest(message, action === 'upkeep-approve', { party: button.dataset.party === '1', skip: button.dataset.skip !== '0' })
     case 'craft-approve':
     case 'craft-decline':
       return answerCraftRequest(message, action === 'craft-approve')

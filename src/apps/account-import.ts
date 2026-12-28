@@ -90,7 +90,13 @@ export async function openAccountImport(bundle: ImportBundle) {
   }
 }
 
+/**
+ * Make a data folder and those above it. Foundry lets only Assistants and GMs make folders, and refuses anyone else
+ * even when the folder is there, so for a player this does nothing: the folders players save into are made when a GM
+ * loads the world (preparePlayerFolders).
+ */
 export async function ensureDirectory(path: string) {
+  if (!game.user.hasRole('ASSISTANT')) return
   const FilePicker = foundry.applications.apps.FilePicker.implementation
   let current = ''
   for (const part of path.split('/')) {
@@ -102,6 +108,15 @@ export async function ensureDirectory(path: string) {
       if (!/EEXIST|already exists/i.test(error?.message ?? '')) throw error
     }
   }
+}
+
+/** Where the token maker and headshot maker save, players included. */
+export const tokenFolder = () => `worlds/${game.world.id}/crawlspace-tokens`
+export const headshotFolder = () => `worlds/${game.world.id}/crawlspace-headshots`
+
+/** GM: have those folders ready for players who may upload files. */
+export async function preparePlayerFolders() {
+  for (const path of [tokenFolder(), headshotFolder()]) await ensureDirectory(path)
 }
 
 async function folder(name: string, type: string, parent?: any) {

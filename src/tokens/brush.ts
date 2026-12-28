@@ -6,6 +6,16 @@
 export type Point = { x: number; y: number }
 
 /**
+ * Does a picture (RGBA pixels) already come without its background: at least a twentieth of it see-through? Its
+ * see-through pixels read as black, so telling the background by color would take dark hair and outlines with it.
+ */
+export function hasOwnCutout(pixels: ArrayLike<number>) {
+  let clear = 0
+  for (let i = 3; i < pixels.length; i += 4) if (pixels[i] <= 24) clear++
+  return clear >= (pixels.length / 4) * 0.05
+}
+
+/**
  * Where a soft brush stamps between two pointer positions, `spacing` apart. The start is left out (the previous
  * segment stamped it), except for a single click, which stamps once where it is.
  */

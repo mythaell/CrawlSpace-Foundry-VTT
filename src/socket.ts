@@ -1,4 +1,4 @@
-import { gmAllowsAutomation, meditationTimeRequest, performUpkeep, postUpkeepRequest, upkeepAutomated } from './apps/upkeep'
+import { gmAllowsAutomation, meditationTimeRequest, performUpkeep, playersMayAskUpkeep, postUpkeepRequest, upkeepAutomated } from './apps/upkeep'
 import { createBuiltCrawler, type Draft } from './apps/builder'
 import { giveCondition, mayGive } from './effects/use-conditions'
 import { triggerRequest } from './effects/triggers'
@@ -93,6 +93,7 @@ async function perform(request: Request) {
     const user = game.users.get(request.userId)
     if (!user || !Array.isArray(request.uuids) || request.uuids.length > 100) return
     if (!user.isGM) {
+      if (!playersMayAskUpkeep()) return
       // Automation was turned off since the player chose: the GM decides on a card instead.
       if (!upkeepAutomated()) return postUpkeepRequest(user, request.uuids, request.kind, request.hours, true)
       if (!game.settings.get('crawlspace', 'playerUpkeep')) return
@@ -208,6 +209,7 @@ export async function upkeepAction(uuids: string[], kind: string, hours = 1) {
     if (!(await gmAllowsAutomation(kind, actors, hours))) return
     return perform(request)
   }
+  if (!playersMayAskUpkeep()) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Upkeep.GMRequired'))
   // With automation off, every player upkeep goes to the GM, who decides whether to automate it.
   if (!upkeepAutomated()) {
     relay({ ...request, type: 'upkeepRequest', manual: true })

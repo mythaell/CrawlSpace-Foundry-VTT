@@ -16,7 +16,7 @@ import { CHECK_FILTERS, CHECK_TYPES, CREATURE_SIZES, CREATURE_TYPES, DAMAGE_TYPE
 import { DEBUFFS } from '../rules/debuffs'
 import { lajablessButton, lajablessDragData, swapLajabless } from '../actors/lajabless'
 import { penaltyModifiers, rollCheck } from '../dice/rolls'
-import { openUpkeep } from '../apps/upkeep'
+import { openUpkeep, upkeepOpenToUser } from '../apps/upkeep'
 import { gmActorAction, upkeepAction } from '../socket'
 import { createFollower, followerKind, followersOf, linkFollower, unlinkFollower } from '../actors/companions'
 import { isOpposed } from '../rules/opposed'
@@ -737,6 +737,8 @@ export class CrawlerSheet extends CrawlActorSheet {
   async _preparePartContext(partId: string, context: any, options: any) {
     context = await super._preparePartContext(partId, context, options)
     if (context.tabs?.[partId]) context.tab = context.tabs[partId]
+    // The sidebar's Upkeep button and the header's Level up.
+    context.upkeepOpen = upkeepOpenToUser()
     const actor = this.actor
     const system = actor.system
     const items = [...actor.items].sort((a: any, b: any) => (a.sort || 0) - (b.sort || 0))

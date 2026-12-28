@@ -5012,6 +5012,10 @@
   .crawl-card .craft-card-list li { display: flex; align-items: center; gap: 5px; }
   .crawl-card .craft-card-list img { width: 20px; height: 20px; border: 0; }
   .crawl-card .craft-card-note { font-style: italic; font-size: 12px; }
+  /* A player's upkeep request on the GM's card (apps/upkeep.ts): who to approve it for, then how. */
+  .upkeep-request .upkeep-choice { margin-top: 6px; }
+  .upkeep-request .upkeep-choice b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .upkeep-request .upkeep-answer { font-weight: 700; }
   .crawl-card .craft-answer { margin: 4px 0 0; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
   .crawl-card .craft-answer-approved, .crawl-card .craft-answer-grant, .crawl-card .craft-answer-other { color: var(--crawl-good); }
   .crawl-card .craft-answer-declined, .crawl-card .craft-answer-fail { color: var(--crawl-bad); }
