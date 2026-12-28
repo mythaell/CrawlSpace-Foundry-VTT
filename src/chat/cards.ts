@@ -16,6 +16,7 @@ import { interveneBar, interveneOnCard, interveneOnDefense, interveneOnTaunt, re
 import { awardLevels, rollGroupCheck } from '../apps/table-tools'
 import { cureBloodTrail, giveClueEdge, hideDifficulties, pvpEvade, stripDifficulties } from '../effects/table-aids'
 import { openAwards } from '../apps/awards'
+import { answerDay, grantBoon, smite } from '../actors/worship'
 import { partyCrawlers } from '../actors/party'
 import { isNearMiss } from '../rules/crb-rules'
 import { reflectDamage } from '../effects/buffs'
@@ -263,6 +264,13 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
       const uuids = button.dataset.uuids ? button.dataset.uuids.split(',') : [button.dataset.actor ?? '']
       const actors = (await Promise.all(uuids.filter(Boolean).map((uuid) => fromUuid(uuid).catch(() => null)))).filter(Boolean)
       return actors.length ? openAwards(actors) : undefined
+    }
+    case 'worship-day':
+      return answerDay(message, button.dataset.actor ?? '', !!button.dataset.made)
+    case 'worship-boon':
+    case 'worship-smite': {
+      const actor: any = game.user.isGM ? await fromUuid(button.dataset.actor ?? '') : null
+      return actor ? (action === 'worship-boon' ? grantBoon(actor) : smite(actor)) : undefined
     }
     case 'group-check-roll':
       return rollGroupCheck(message, button.dataset.actor ?? '')

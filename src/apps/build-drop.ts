@@ -26,7 +26,7 @@ const SOURCES: Record<BuildKind, { packs: string[]; type: string; folders: (stag
     type: 'background',
     folders: (stage) => [stage ? stage.charAt(0).toUpperCase() + stage.slice(1) : '', 'Backgrounds'].filter(Boolean),
   },
-  deity: { packs: ['crawlspace-content.lore'], type: 'JournalEntry', folders: () => ['Deity', 'Deities'] },
+  deity: { packs: ['crawlspace-content.deities', 'crawlspace.homebrew-items'], type: 'deity', folders: () => ['Deity', 'Deities'] },
 }
 
 /** Open every pack that holds this kind of entry, with only its folder expanded. */

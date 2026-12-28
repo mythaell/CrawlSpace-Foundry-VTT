@@ -23,7 +23,9 @@ export type BrowserEntry = {
   badge: string
   /** Short stats for the row's columns. */
   cols: string[]
-  /** Lower-cased name and tags, for the search box. */
+  /** A sentence under the name (an achievement's reason). */
+  note: string
+  /** Lower-cased name, tags and note, for the search box. */
   search: string
 }
 
@@ -128,7 +130,7 @@ export const BROWSER_TABS: TabSpec[] = [
     id: 'build',
     icon: 'fa-solid fa-dna',
     documentName: 'Item',
-    types: ['race', 'class', 'background'],
+    types: ['race', 'class', 'background', 'deity'],
     checkboxes: [{ key: 'type', label: 'Type', open: true }, { key: 'origin', label: 'Origin' }, { key: 'classType', label: 'ClassType' }, { key: 'stage', label: 'Stage' }, { key: 'species', label: 'Species' }],
     ranges: [],
     sorts: [],
@@ -138,9 +140,9 @@ export const BROWSER_TABS: TabSpec[] = [
     icon: 'fa-solid fa-trophy',
     documentName: 'Item',
     types: ['achievement'],
-    checkboxes: [{ key: 'rewards', label: 'Rewards' }],
-    ranges: [],
-    sorts: [],
+    checkboxes: [{ key: 'rewards', label: 'Rewards', open: true }, { key: 'earnedBy', label: 'EarnedBy' }],
+    ranges: [{ key: 'floor', label: 'Floor' }],
+    sorts: [{ key: 'floor', label: 'Floor' }],
   },
   {
     id: 'bestiary',
@@ -190,6 +192,15 @@ export const BOOKS: Record<string, string> = {
   'carl-gm-toolkit': "Game Master's Campaign Toolkit",
   'carl-par-for-the-course': 'Par for the Course',
   'carl-mordecai-almanac-2027': "Mordecai's Dungeon Almanac 2027",
+  // The novels, for achievements and other entries taken from the story.
+  'novel-1': 'Book 1: Dungeon Crawler Carl',
+  'novel-2': "Book 2: Carl's Doomsday Scenario",
+  'novel-3': "Book 3: The Dungeon Anarchist's Cookbook",
+  'novel-4': 'Book 4: The Gate of the Feral Gods',
+  'novel-5': "Book 5: The Butcher's Masquerade",
+  'novel-6': 'Book 6: The Eye of the Bedlam Bride',
+  'novel-7': 'Book 7: This Inevitable Ruin',
+  'novel-8': 'Book 8: A Parade of Horribles',
 }
 /** The value an entry with no book files under in the Book filter. */
 export const NO_BOOK = 'none'
@@ -217,7 +228,7 @@ export const INDEX_FIELDS: Record<DocumentName, string[]> = {
     'system.damage.types', 'system.damage.formula', 'system.healing.formula', 'system.mana', 'system.weaponType', 'system.twoHanded', 'system.hands',
     'system.skill', 'system.slot', 'system.isShield', 'system.armorDr', 'system.consumableType', 'system.ammoType', 'system.special',
     'system.tier', 'system.boxType', 'system.category', 'system.categories', 'system.kind', 'system.stage', 'system.species', 'system.origin',
-    'system.classTypes', 'system.earthClass', 'system.trapType', 'system.rewards', 'system.reward', 'system.conditionType', 'system.durationText',
+    'system.classTypes', 'system.earthClass', 'system.trapType', 'system.rewards', 'system.reward', 'system.awardedFor', 'system.favoredStat', 'system.favoredSkills', 'system.favoredSpells', 'system.rival', 'system.earnedBy', 'system.floor', 'system.conditionType', 'system.durationText',
     'system.source.book', 'flags.crawlspace.book',
   ],
   Actor: ['system.kind', 'system.level', 'system.floor', 'system.size', 'system.type', 'system.race', 'system.tags', 'system.bossTier', 'system.elite', 'flags.crawlspace.book'],
@@ -280,6 +291,7 @@ export function toEntry(raw: RawIndexEntry, documentName: DocumentName, pack: { 
   const cols: string[] = []
   let tags = list(system.tags)
   let badge = ''
+  let note = ''
 
   if (documentName === 'Item') {
     if (PHYSICAL.includes(type)) {
@@ -365,8 +377,16 @@ export function toEntry(raw: RawIndexEntry, documentName: DocumentName, pack: { 
         fields.species = one(system.species)
         cols.push(titleCase(String(system.stage ?? '')))
         break
+      case 'deity':
+        fields.stat = one(system.favoredStat)
+        cols.push(String(system.favoredStat ?? ''), system.rival ? `vs ${system.rival}` : '')
+        note = [system.favoredSkills, system.favoredSpells].map((names) => String(names ?? '').trim()).filter(Boolean).join(', ')
+        break
       case 'achievement':
         fields.rewards = [(Array.isArray(system.rewards) && system.rewards.length) || String(system.reward ?? '').trim() ? 'yes' : 'no']
+        fields.earnedBy = list(system.earnedBy)
+        numbers.floor = num(system.floor)
+        note = String(system.awardedFor ?? '').trim()
         cols.push(String(system.reward ?? ''))
         break
       case 'condition':
@@ -407,7 +427,8 @@ export function toEntry(raw: RawIndexEntry, documentName: DocumentName, pack: { 
     tags,
     badge,
     cols: cols.map((col) => String(col ?? '').trim()),
-    search: [raw.name ?? '', ...tags].join(' ').toLowerCase(),
+    note,
+    search: [raw.name ?? '', ...tags, note].join(' ').toLowerCase(),
   }
 }
 

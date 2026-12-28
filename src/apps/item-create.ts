@@ -4,7 +4,7 @@
  */
 export const ITEM_TYPE_GROUPS: { id: string; types: string[] }[] = [
   { id: 'physical', types: ['ammunition', 'consumable', 'craftingTable', 'equipment', 'loot', 'lootBox', 'material', 'tattoo', 'weapon'] },
-  { id: 'character', types: ['ability', 'achievement', 'background', 'class', 'race', 'skill', 'spell'] },
+  { id: 'character', types: ['ability', 'achievement', 'background', 'class', 'deity', 'race', 'skill', 'spell'] },
   { id: 'other', types: [] },
 ]
 

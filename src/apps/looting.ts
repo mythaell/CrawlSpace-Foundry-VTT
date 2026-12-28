@@ -7,6 +7,7 @@
  * window as the killer holds the body for them until they close it, and if they don't open it within the wait,
  * everyone may loot.
  */
+import { oweTithe } from '../actors/worship'
 import { ActorPopup } from './actions-config'
 import { gmTool, registerGmTool } from '../socket'
 import { killerCrawlerOf } from '../effects/kill-marks'
@@ -283,6 +284,7 @@ async function takeLoot(userId: string, bodyUuid: string, looterUuid: string, it
   })
   if (creates.length) await looter.createEmbeddedDocuments('Item', creates)
   if (coins) await looter.update({ 'system.details.gold': goldOf(looter) + coins })
+  if (coins) await oweTithe(looter, coins)
 
   // Off the body: part of a stack leaves the rest.
   const updates = items.map((item: any, index: number) => ({ item, left: quantityOf(item) - leaving[index] })).filter((entry, index) => leaving[index] > 0 && entry.left > 0)

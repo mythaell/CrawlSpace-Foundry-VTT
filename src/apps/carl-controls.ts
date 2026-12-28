@@ -12,6 +12,7 @@ import { RaceApp } from './race'
 import { startBossBattle } from './boss-battle'
 import { encounterTunerOn, openEncounterTuner } from './encounter-tuner'
 import { openTableTools } from './table-tools'
+import { openCelebrity } from './celebrity'
 import { pvpMode, setPvpMode } from '../combat/pvp'
 
 export const CARL_CONTROL = 'crawlspace'
@@ -24,6 +25,7 @@ const TOOLS: Record<CarlTool, ToolSpec> = {
   upkeep: { title: 'CRAWLSPACE.Upkeep.Party', icon: 'fa-solid fa-campground', visible: () => upkeepOpenToUser(), open: () => openUpkeep() },
   crafting: { title: 'CRAWLSPACE.Craft.Title', icon: 'fa-solid fa-hammer', visible: () => true, open: () => openCraftingFor() },
   // Players see the leaderboard only while the GM shows it.
+  celebrity: { title: 'CRAWLSPACE.Celebrity.Title', icon: 'fa-solid fa-star', visible: () => game.user.isGM, open: () => openCelebrity() },
   leaderboard: { title: 'CRAWLSPACE.Leaderboard.Title', icon: 'fa-solid fa-ranking-star', visible: () => leaderboardToolsOn() && (game.user.isGM || !!leaderboardApi.get().visible), open: () => openLeaderboard() },
   timers: { title: 'CRAWLSPACE.Time.Title', icon: 'fa-solid fa-hourglass-half', visible: () => game.user.isGM, open: () => openTime() },
   race: { title: 'CRAWLSPACE.Race.Title', icon: 'fa-solid fa-flag-checkered', visible: () => game.user.isGM, open: () => RaceApp.open() },

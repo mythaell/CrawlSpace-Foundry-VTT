@@ -6,7 +6,7 @@ export const SETTING_GROUPS: readonly { id: string; keys: readonly string[] }[] 
   { id: 'frames', keys: ['crawlerFramePlayers', 'crawlerMarks'] },
   { id: 'combat', keys: ['autoAdvancePhase', 'chatAutoScroll', 'attackPopout', 'attackPopoutGm', 'rollsOnCard', 'actionEconomy', 'actionEconomyRuler', 'actionEconomyWarn', 'sizeRuleThreshold', 'spellCastOptions', 'encounterTuner'] },
   { id: 'bosses', keys: ['autoBossBattle', 'bossHealthBar', 'bossBattleSound', 'achievementSound', 'questSound', 'soundBites'] },
-  { id: 'upkeep', keys: ['upkeepAutomation', 'playerUpkeepRequests', 'playerUpkeep', 'dayLength'] },
+  { id: 'upkeep', keys: ['upkeepAutomation', 'playerUpkeepRequests', 'playerUpkeep', 'dayLength', 'worshipReminders'] },
   { id: 'crafting', keys: ['craftApproval', 'craftRules', 'craftCategories'] },
   // The Loot Box Manager button (apps/loot-box-manager.ts); it replaced the Homebrew "reward tables" switch.
   { id: 'loot', keys: ['lootTableBuilder', 'lootFirstPick', 'lootFirstPickSeconds'] },

@@ -169,6 +169,7 @@ export class CrawlCombat extends Combat {
         await ChatMessage.create({
           content: `<div class="crawl-card combat-wrap"><h3 class="card-title">${esc(game.i18n.localize('CRAWLSPACE.Combat.Wrap.Title'))}</h3>${body}</div>`,
           speaker: { alias: game.i18n.localize('CRAWLSPACE.Combat.SystemAI') },
+          flags: { crawlspace: { combatId: this.id } },
         })
     }
   }
@@ -364,7 +365,7 @@ export class CrawlCombat extends Combat {
       round: roundText(this),
       phase: this.phase.label,
     })}</h3></div>`
-    await ChatMessage.create({ content, speaker: { alias: game.i18n.localize('CRAWLSPACE.Combat.SystemAI') }, whisper: [] })
+    await ChatMessage.create({ content, speaker: { alias: game.i18n.localize('CRAWLSPACE.Combat.SystemAI') }, whisper: [], flags: { crawlspace: { combatId: this.id } } })
   }
 
   /* ------------------------------------------------------------------ */

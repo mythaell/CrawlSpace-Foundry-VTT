@@ -44,6 +44,8 @@ import { chooseSampleVehicle, ramWith } from '../actors/vehicles'
 import { moveInOrder } from '../rules/row-order'
 import { effectMultiplier } from '../rules/damage-effects'
 import { stripRankUpgradeText } from '../rules/rank-upgrade-text'
+import { faithContext, setRanking, worshipAction } from '../actors/worship'
+import { openCelebrity } from '../apps/celebrity'
 import { applyBackground, applyBuildItem, openBuildPacks } from '../apps/build-drop'
 import { chooseForm, endForm, forgetForm, formsContext, learnFromTargets, pickForLibrary } from '../actors/forms'
 import { ActionsConfig, actionRowsOf, addActionRow, addToHotlist, cooldownState, HotlistConfig, postAction, runAction } from '../apps/actions-config'
@@ -189,7 +191,7 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.system = system
     context.systemSource = actor._source.system
     // The race and class items, for the ⋮ beside their fields (opens the one the crawler has).
-    context.buildOwned = { race: actor.items.some((item: any) => item.type === 'race'), class: actor.items.some((item: any) => item.type === 'class') }
+    context.buildOwned = { race: actor.items.some((item: any) => item.type === 'race'), class: actor.items.some((item: any) => item.type === 'class'), deity: actor.items.some((item: any) => item.type === 'deity') }
     context.lajabless = actor.isOwner ? lajablessButton(actor) : null
     context.systemFields = actor.system.schema.fields
     // A mob's reward multiplier: what it covers (rules/mob-loot.ts).
@@ -251,6 +253,7 @@ class CrawlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       { label: 'CRAWLSPACE.Effect.FromSkills', types: ['skill'] },
       { label: 'CRAWLSPACE.Effect.FromBuild', types: ['race', 'class', 'background'] },
       { label: 'CRAWLSPACE.Effect.FromAchievements', types: ['achievement'] },
+      { label: 'CRAWLSPACE.Effect.FromDeity', types: ['deity'] },
     ]
     return {
       conditions: actorEffects.filter((e: any) => e.kind === 'debuff'),
@@ -676,6 +679,8 @@ export class CrawlerSheet extends CrawlActorSheet {
       configureActions: CrawlerSheet.#onConfigureActions,
       openBuildPack: CrawlerSheet.#onOpenBuildPack,
       openOwnedBuild: CrawlerSheet.#onOpenOwnedBuild,
+      worship: CrawlerSheet.#onWorship,
+      openCelebrity: CrawlerSheet.#onOpenCelebrity,
       swapLajabless: CrawlerSheet.#onSwapLajabless,
       formAction: CrawlerSheet.#onFormAction,
       openPaperDoll: CrawlerSheet.#onOpenPaperDoll,
@@ -796,6 +801,8 @@ export class CrawlerSheet extends CrawlActorSheet {
           number: index + 1,
           value: system.details.sponsors[index] ?? '',
         }))
+        context.faith = faithContext(actor)
+        context.isGM = game.user.isGM
         context.calculationsOpen = this.#calculationsOpen
         break
       case 'actions':
@@ -1024,6 +1031,12 @@ export class CrawlerSheet extends CrawlActorSheet {
     activateHotbar(this.element, this.actor)
     this.element.querySelector('details.char-calculations')?.addEventListener('toggle', (event: Event) => {
       this.#calculationsOpen = (event.currentTarget as HTMLDetailsElement).open
+    })
+    // GM: the crawler's ranking with their god; a cancelled change puts the menu back.
+    this.element.querySelector('[data-faith-rank]')?.addEventListener('change', async (event: Event) => {
+      event.stopPropagation()
+      await setRanking(this.actor, Number((event.currentTarget as HTMLSelectElement).value))
+      this.render()
     })
   }
 
@@ -1341,6 +1354,15 @@ export class CrawlerSheet extends CrawlActorSheet {
   /** The crawler's own race or class, opened. */
   static #onOpenOwnedBuild(this: CrawlerSheet, _event: PointerEvent, target: HTMLElement) {
     this.actor.items.find((item: any) => item.type === target.dataset.kind)?.sheet?.render(true)
+  }
+
+  /** The Faith panel: offering, tithe, and the GM's offenses, boons and smites (actors/worship.ts). */
+  static #onWorship(this: CrawlerSheet, _event: PointerEvent, target: HTMLElement) {
+    return worshipAction(this.actor, target.dataset.op ?? '')
+  }
+
+  static #onOpenCelebrity(this: CrawlerSheet, _event: PointerEvent, target: HTMLElement) {
+    return openCelebrity(target.dataset.tab as any, this.actor)
   }
 
   /** The Lajabless race's day and night. */

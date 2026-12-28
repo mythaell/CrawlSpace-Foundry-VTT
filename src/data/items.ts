@@ -633,6 +633,11 @@ export class AchievementData extends foundry.abstract.TypeDataModel {
     const fields = f()
     return {
       ...common(),
+      /** What a crawler did to earn it, in a sentence: shown and searched in the Compendium Browser. */
+      awardedFor: text(),
+      /** Who first earned it, when it comes from a story ("Carl"). */
+      earnedBy: text(),
+      floor: optionalNumber(),
       reward: text(),
       contents: text(),
       /** Items and loot boxes the achievement gives: a crawler who receives it receives these (actors/achievement-rewards.ts). */
@@ -644,6 +649,48 @@ export class AchievementData extends foundry.abstract.TypeDataModel {
           quantity: integer(1, { min: 1 }),
         }),
       ),
+    }
+  }
+}
+
+/**
+ * A god (rules/worship.ts, actors/worship.ts). On a crawler it is the one they worship, and `worship` is their
+ * standing. Its effects work from the ranking on them (flags.crawlspace.worshipTier) while the god's benefits do.
+ */
+export class DeityData extends foundry.abstract.TypeDataModel {
+  [key: string]: any
+  static defineSchema() {
+    const fields = f()
+    return {
+      ...common(),
+      temple: text(),
+      priest: text(),
+      offering: text(),
+      /** Asks for no daily offering. */
+      noOffering: new fields.BooleanField(),
+      rival: text(),
+      sponsor: text(),
+      symbol: text(),
+      favoredStat: text(),
+      /** Comma-separated names. */
+      favoredSkills: text(),
+      favoredSpells: text(),
+      acolyte: text(),
+      devotee: text(),
+      zealot: text(),
+      smite: text(),
+      worship: new fields.SchemaField({
+        tier: integer(0, { min: 0, max: 3 }),
+        offeredDay: optionalNumber(),
+        streak: integer(0, { min: 0 }),
+        missed: integer(0, { min: 0 }),
+        offenses: integer(0, { min: 0 }),
+        shunned: new fields.BooleanField(),
+        fallen: new fields.BooleanField(),
+        owed: integer(0, { min: 0 }),
+        killFloor: optionalNumber(),
+        grindFloor: optionalNumber(),
+      }),
     }
   }
 }

@@ -55,21 +55,28 @@ export function comparePartyOrder(a: any, b: any, nameA = a?.name ?? '', nameB =
 /** Make a pet, mount or minion follow a crawler: it records the crawler, and the crawler's owners own it too. */
 export async function linkFollower(actor: any, crawler: any) {
   if (crawler?.type !== 'crawler' || !('master' in (actor.system ?? {}))) return
-  const ownership = { ...releasedOwnership(actor), ...ownersOf(crawler) }
-  return actor.update({ 'system.master': crawler.uuid, ownership })
+  return follow(actor, crawler)
+}
+
+/** Only a GM may change ownership, so for a player the active GM's client does that part (registerCompanions). */
+function follow(actor: any, crawler: any | null) {
+  const from = actor.system.master ?? ''
+  const master = crawler?.uuid ?? ''
+  if (!game.user.hasRole('ASSISTANT')) return actor.update({ 'system.master': master }, { crawlspaceFollowed: from })
+  return actor.update({ 'system.master': master, ownership: { ...releasedOwnership(actor), ...ownersOf(crawler) } })
 }
 
 /** Ownership with the current master's players taken back out (GMs and anyone else stay). */
-function releasedOwnership(actor: any) {
+function releasedOwnership(actor: any, from = actor.system?.master) {
   const ownership = { ...(actor.ownership ?? {}) }
-  const master = actor.system?.master ? fromUuidSync(actor.system.master) : null
+  const master = from ? fromUuidSync(from) : null
   for (const id of Object.keys(ownersOf(master))) if (!game.users.get(id)?.isGM) ownership[id] = CONST.DOCUMENT_OWNERSHIP_LEVELS.INHERIT
   return ownership
 }
 
 /** Stop following: the old crawler's players lose ownership. */
 export async function unlinkFollower(actor: any) {
-  return actor.update({ 'system.master': '', ownership: releasedOwnership(actor) })
+  return follow(actor, null)
 }
 
 /** A new pet, mount or hired minion for a crawler, ready to edit. */
@@ -108,8 +115,12 @@ export function registerCompanions() {
     if (actor.system && 'master' in actor.system) actor._previousMaster = actor.system.master
   })
   Hooks.on('createActor', refresh)
-  Hooks.on('updateActor', (actor: any, changes: any) => {
+  Hooks.on('updateActor', (actor: any, changes: any, options: any) => {
     refresh(actor)
+    if (options?.crawlspaceFollowed !== undefined && game.user.isActiveGM) {
+      const crawler = actor.system.master ? fromUuidSync(actor.system.master) : null
+      void actor.update({ ownership: { ...releasedOwnership(actor, options.crawlspaceFollowed), ...ownersOf(crawler) } })
+    }
     // The Actors sidebar regroups when something starts or stops following a crawler.
     if (changes.system && 'master' in changes.system) ui.actors?.render()
     // A follower's floor (and so its Ranks) is its crawler's.

@@ -5132,6 +5132,34 @@
   .crawl-skill-creator .crawl-skill-credit { font-size: 0.85em; text-align: center; margin-top: 6px; }
   .chat-message button[data-crawl-hobby-skill] { margin: 2px 0 4px; }
   /* Leaderboard & Population (apps/leaderboard.ts). */
+  .crawlspace.crawler .char-faith { margin: 0 0 14px; padding: 8px 10px; display: grid; gap: 6px; background: var(--row-bg); border: 1px solid rgb(131 223 255 / 35%); }
+  .crawlspace.crawler .char-faith > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .crawlspace.crawler .char-faith > header img { width: 28px; height: 28px; border: none; object-fit: contain; }
+  .crawlspace.crawler .char-faith .faith-name { font-weight: 700; }
+  .crawlspace.crawler .char-faith select { width: auto; flex: none; }
+  .crawlspace.crawler .char-faith .faith-standing { margin-left: auto; font-size: 12px; color: var(--crawl-muted); }
+  .crawlspace.crawler .char-faith.out-of-favor .faith-standing { color: #ff9d8a; font-weight: 700; }
+  .crawlspace.crawler .char-faith p { margin: 0; font-size: 12px; }
+  .crawlspace.crawler .char-faith .faith-benefits { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px; }
+  .crawlspace.crawler .char-faith .faith-benefits span { white-space: pre-line; }
+  .crawlspace.crawler .char-faith .faith-benefits .off { opacity: 0.5; text-decoration: line-through; }
+  .crawlspace.crawler .char-faith .faith-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .crawlspace.crawler .char-faith .faith-buttons button { width: auto; margin: 0; padding: 2px 8px; font-size: 12px; }
+  .crawlspace.crawler .char-faith .faith-gm { margin-left: auto; display: flex; gap: 10px; }
+  .worship-days { margin: 0; padding: 0; list-style: none; }
+  .worship-days li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 0; }
+  .worship-days .worship-answers { display: flex; gap: 4px; }
+  .worship-days .worship-answers button { width: auto; padding: 0 8px; }
+  .crawl-celebrity .window-content { gap: 8px; overflow-y: auto; }
+  .crawl-celebrity nav { display: flex; gap: 4px; }
+  .crawl-celebrity nav button.active { background: var(--row-bg-hover, rgba(212, 71, 44, 0.2)); font-weight: 700; }
+  .crawl-celebrity fieldset { display: grid; gap: 6px; margin: 0; }
+  .crawl-celebrity .fame-row { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
+  .crawl-celebrity .fame-row > label { flex: 1 1 120px; display: grid; gap: 2px; font-size: 12px; }
+  .crawl-celebrity .fame-row > label.narrow { flex: 0 0 70px; }
+  .crawl-celebrity .fame-row > button { flex: none; width: auto; }
+  .crawl-celebrity .fame-status { font-size: 12px; }
+  .crawl-celebrity p { margin: 0; }
   .crawl-leaderboard .window-content { gap: 6px; }
   .crawl-leaderboard-tabs { display: flex; gap: 4px; }
   .crawl-leaderboard-tabs button.active { background: var(--row-bg-hover, rgba(212, 71, 44, 0.2)); font-weight: 700; }
@@ -5488,7 +5516,11 @@
   .crawl-browser .browser-name .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .crawl-browser .browser-name small { font-size: 10px; color: var(--crawl-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .crawl-browser .browser-name small.browser-world { color: var(--crawl-accent, var(--crawl-muted)); }
+  .crawl-browser .browser-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; line-height: 1.25; white-space: normal; }
   .crawl-browser .browser-col { flex: 0 1 70px; min-width: 0; font-size: 11px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A row whose only column is a sentence (an achievement's reward) gives it room for two lines. */
+  .crawl-browser .browser-row:has(.browser-note) .browser-col:has(+ .browser-col:empty + .browser-col:empty) { flex: 0 0 190px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: left; white-space: normal; }
+  .crawl-browser .browser-row:has(.browser-note) .browser-col:empty { display: none; }
   @container (width < 460px) { .crawl-browser .browser-col { display: none; } }
   .crawl-browser .browser-price { flex: 0 0 56px; font-size: 11px; text-align: right; white-space: nowrap; color: #e5c158; }
   .crawl-browser .browser-price:empty { flex-basis: 0; }
@@ -5960,3 +5992,73 @@ body.system-crawlspace #token-hud.monks-little-details .status-effects .effect-n
 .crawl-chest-viewers label { display: flex; align-items: center; gap: 6px; }
 .crawl-chest-viewers img { border: none; }
 .crawl-loot-persistent { font-size: 0.8em; opacity: 0.7; }
+
+/* ---------- Tutorials: the Settings tab button, the browser (apps/tutorial-browser.ts) and the overlay (tutorials/runner.ts) ---------- */
+@layer system {
+  .settings-sidebar .crawlspace-links .crawlspace-tutorials i { color: var(--hud-cyan, #8cfff6); }
+
+  .crawl-tutorials .window-content { display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; }
+  .crawl-tutorials .tutorial-top { flex: none; display: flex; flex-direction: column; gap: 6px; }
+  .crawl-tutorials .tutorial-top .hint { margin: 0; }
+  .crawl-tutorials .tutorial-top nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  .application.crawlspace.crawl-tutorials .tutorial-top nav button { height: 26px; min-height: 26px; padding: 0 10px; font-size: 12px; border-width: 1px; }
+  .application.crawlspace.crawl-tutorials .tutorial-top nav button.active { color: #08233a; background: var(--hud-cyan); }
+  .crawl-tutorials .tutorial-list { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .crawl-tutorials .tutorial-list h3 { margin: 4px 0 6px; font-size: 15px; border: none; }
+  .crawl-tutorials .tutorial-card { margin-bottom: 8px; padding: 10px; background: var(--row-bg); border: 1px solid var(--crawl-border); }
+  .crawl-tutorials .tutorial-card > header { display: flex; align-items: center; gap: 12px; }
+  .crawl-tutorials .tutorial-icon { flex: none; width: 32px; font-size: 24px; text-align: center; color: var(--hud-cyan); }
+  .crawl-tutorials .tutorial-about { flex: 1; min-width: 0; }
+  .crawl-tutorials .tutorial-about h4 { margin: 0; font-family: inherit; font-size: 16px; font-weight: 700; }
+  .crawl-tutorials .tutorial-about p { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
+  .application.crawlspace.crawl-tutorials .tutorial-about .tutorial-missing { color: #ffd98a; }
+  .application.crawlspace.crawl-tutorials .tutorial-play { flex: none; min-width: 104px; }
+  .crawl-tutorials details { margin-top: 8px; }
+  .crawl-tutorials summary { cursor: pointer; font-size: 12px; }
+  .crawl-tutorials details ol { list-style: none; margin: 6px 0 0; padding: 0; }
+  .application.crawlspace.crawl-tutorials details li button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 30px; padding: 0 10px; text-align: left; background: transparent; border: none; border-top: 1px solid var(--crawl-border); box-shadow: none; }
+  .application.crawlspace.crawl-tutorials details li button:hover:not(:disabled) { background: var(--row-bg-hover); }
+  .crawl-tutorials details .chapter-name { flex: 1; }
+  .crawl-tutorials details li i { color: var(--crawl-muted); }
+  .crawl-tutorials details li i.done { color: #7ee2a0; }
+}
+
+/* Windows a tutorial step isn't about. They keep their place and come back when it ends. */
+.crawl-tutorial-hidden { visibility: hidden !important; }
+
+/* Above every window, below tooltips and notifications. Only the shapes and the card catch the mouse. */
+/* A token's card is part of a step that shows it, so it sits above the dimming. */
+body:has(#crawl-tutorial) .crawl-flavor-tip { z-index: calc(var(--z-index-tooltip) - 8); }
+#crawl-tutorial { position: fixed; inset: 0; z-index: calc(var(--z-index-tooltip) - 9); pointer-events: none; font-family: 'Quantico', var(--font-sans, sans-serif); }
+/* In front of a menu it points at (runner.ts), without the browser's own popover look. */
+#crawl-tutorial[popover] { width: 100%; height: 100%; margin: 0; padding: 0; overflow: visible; color: inherit; background: none; border: none; }
+#crawl-tutorial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#crawl-tutorial .shade { fill: rgb(2 9 20 / 78%); }
+#crawl-tutorial .shade-window { fill: rgb(2 9 20 / 42%); }
+#crawl-tutorial .blocker { fill: transparent; pointer-events: fill; }
+#crawl-tutorial .ring { position: absolute; box-sizing: border-box; border: 2px solid #8cfff6; border-radius: 8px; box-shadow: 0 0 14px rgb(140 255 246 / 55%), inset 0 0 10px rgb(140 255 246 / 18%); }
+#crawl-tutorial .ring[hidden] { display: none; }
+#crawl-tutorial.pressing .ring { border-color: #ffd23f; box-shadow: 0 0 16px rgb(255 210 63 / 70%); animation: crawl-tutorial-pulse 1.3s ease-in-out infinite; }
+@keyframes crawl-tutorial-pulse { 50% { box-shadow: 0 0 6px 6px rgb(255 210 63 / 35%), 0 0 28px 8px rgb(255 210 63 / 55%); } }
+#crawl-tutorial .card { position: absolute; box-sizing: border-box; width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 14px 16px; pointer-events: auto; color: #f2fcff; background: #123253; border: 2px solid #66dfff; border-radius: 10px; box-shadow: 0 12px 36px rgb(0 0 0 / 60%); transition: left 180ms ease-out, top 180ms ease-out; }
+#crawl-tutorial .card header { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #c0dfef; }
+#crawl-tutorial .card .where { flex: 1; }
+#crawl-tutorial .card h3 { margin: 6px 0 4px; font: 700 18px/1.25 'Quantico', var(--font-sans, sans-serif); color: #fff; border: none; }
+#crawl-tutorial .card p { margin: 0; font-size: 14px; line-height: 1.5; }
+#crawl-tutorial .card p b { color: #8cfff6; }
+#crawl-tutorial .card .prompt { margin-top: 8px; color: #ffd98a; font-weight: 700; }
+#crawl-tutorial .card .bar { height: 3px; margin: 12px 0 8px; background: rgb(131 223 255 / 25%); }
+#crawl-tutorial .card .bar i { display: block; height: 100%; background: #8cfff6; }
+#crawl-tutorial .card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+#crawl-tutorial .card .count { flex: 1 0 100%; font-size: 12px; color: #c0dfef; }
+#crawl-tutorial .card button { width: auto; min-height: 30px; margin: 0; padding: 0 12px; font: 700 13px 'Quantico', var(--font-sans, sans-serif); color: #fff; background: #164976; border: 1px solid #83dfff; border-radius: 4px; cursor: pointer; }
+#crawl-tutorial .card button:hover:not(:disabled) { background: #246ca7; }
+#crawl-tutorial .card button:disabled { opacity: 0.4; cursor: default; }
+#crawl-tutorial .card button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#crawl-tutorial .card button.next { color: #08233a; background: #8cfff6; border-color: #8cfff6; }
+#crawl-tutorial .card button.next:hover { background: #c4fffa; }
+#crawl-tutorial .card button.exit { min-height: 24px; padding: 0 6px; background: transparent; border: none; }
+@media (prefers-reduced-motion: reduce) {
+  #crawl-tutorial .card { transition: none; }
+  #crawl-tutorial.pressing .ring { animation: none; }
+}

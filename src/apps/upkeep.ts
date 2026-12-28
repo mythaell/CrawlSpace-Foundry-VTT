@@ -256,7 +256,7 @@ export async function advanceMarked(actor: any, kind: AdvancementKind) {
     if (!['skill', 'spell'].includes(item.type) || !item.system.marked) continue
     const rank = Number(item.system.rank.base) || 0
     if (item.type === 'skill' && rank === 0) continue
-    const { eligible: allowed } = advancementCheck(rank, kind, floor, rankCap(actor, item.name) === 20)
+    const { eligible: allowed } = advancementCheck(rank, kind, floor, rankCap(actor, item.name) > 15)
     const eligible = allowed && rank < rankCap(actor, item.name)
     if (!eligible) {
       if (kind === 'floor' || rank <= 4) {

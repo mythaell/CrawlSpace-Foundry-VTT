@@ -3,6 +3,7 @@
  * gold and items. A box awarded without contents rolls them now, for its tier and type. Received items stack
  * with matching unequipped items already carried.
  */
+import { oweTithe } from '../actors/worship'
 import { addStats } from '../effects/game-stats'
 import { lootTiers, lootTypes, tierRules, type LootTier, type LootType } from '../crawlspace-shared/shared/lootData'
 import { finalizeLootItem, type InventoryItem } from '../crawlspace-shared/shared/inventoryItems'
@@ -182,6 +183,7 @@ export async function openLootBoxes(actor: any, boxes?: any[], options: { single
   // Gameplay stats: every box opened (a stack of three is three). Gold gained is counted as the gold arrives.
   await addStats(actor, { lootBoxes: sealed.reduce((sum: number, box: any) => sum + Math.max(0, Math.floor(Number(box.system.quantity) || 0)), 0) })
   if (gold) await actor.update({ 'system.details.gold': (Number(actor.system.details.gold) || 0) + gold })
+  if (gold) await oweTithe(actor, gold)
   const result: OpenedLoot = { actor, gold, boxes: opened }
   if (batch) batch.push(result)
   else await announceOpened([result], { userId: game.user.id, single: !!options.single, holdCards: new Map() })

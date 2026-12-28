@@ -196,3 +196,11 @@ test('the game content converter puts each row\'s book on actors and journals', 
   const none = convertRow({ id: 4, content_type: 'skill', name: 'Dodge', data: {} }, 'game')
   assert.equal(none.data.flags.crawlspace.book, undefined)
 })
+
+test('an achievement’s reason is shown, and found by the search box', () => {
+  const entry = toEntry({ uuid: 'x', name: 'Splash', type: 'achievement', system: { awardedFor: 'Jump into a lake of soup.', earnedBy: 'Someone', floor: 3, reward: 'Bronze Box' } }, 'Item', pack)
+  assert.equal(entry.note, 'Jump into a lake of soup.')
+  assert.ok(entry.search.includes('lake of soup'))
+  assert.equal(entry.numbers.floor, 3)
+  assert.deepEqual(entry.fields.earnedBy, ['Someone'])
+})

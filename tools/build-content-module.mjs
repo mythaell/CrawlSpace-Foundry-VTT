@@ -30,6 +30,7 @@ const PACKS = {
   'races-classes': { label: 'Races & Classes', type: 'Item' },
   backgrounds: { label: 'Backgrounds', type: 'Item' },
   achievements: { label: 'Achievements', type: 'Item' },
+  deities: { label: 'Gods', type: 'Item' },
   'loot-boxes': { label: 'Loot Boxes', type: 'Item' },
   traps: { label: 'Traps', type: 'Item' },
   conditions: { label: 'Buffs & Conditions', type: 'ActiveEffect' },

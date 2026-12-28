@@ -3,6 +3,7 @@
  * fields: buff/debuff kind, stacks, cast rank, rank gating, Clean Up damage and shield slots.
  */
 import { inRankWindow } from '../rules/rank-values'
+import { benefitTier } from '../rules/worship'
 
 const f = () => foundry.data.fields
 
@@ -90,7 +91,7 @@ export function createEffectDataModel() {
    * past its Until Rank ('rankPast'), or 'off' when
      * the owning actor switched an item's effect off for itself (the item keeps its own on/off).
      */
-    get suppression(): '' | 'expired' | 'broken' | 'unequipped' | 'rank' | 'rankPast' | 'off' | 'cast' | 'benefit' {
+    get suppression(): '' | 'expired' | 'broken' | 'unequipped' | 'rank' | 'rankPast' | 'off' | 'cast' | 'benefit' | 'worship' {
       const effect = this.parent
       if (effect?.duration?.expired) return 'expired'
       const item = effect?.parent?.documentName === 'Item' ? effect.parent : null
@@ -100,6 +101,8 @@ export function createEffectDataModel() {
       // its own choices and drops the choice).
       if (['race', 'class'].includes(item.type) && (String(effect.flags?.crawlspace?.benefit ?? '').trim() || effect.flags?.crawlspace?.choice)) return 'benefit'
       if (actorTurnedOff(effect)) return 'off'
+      // A god's benefits come with the ranking they need, and stop while its worshiper is out of favor.
+      if (item.type === 'deity' && benefitTier(item.system.worship) < (Math.floor(Number(effect.flags?.crawlspace?.worshipTier)) || 1)) return 'worship'
       // Broken gear does nothing until it is repaired.
       if (item.system?.broken) return 'broken'
       // A spell's own effects aren't always on: casting it puts a copy on the caster (applyCastEffects). An Always on

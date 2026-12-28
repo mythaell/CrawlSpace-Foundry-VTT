@@ -134,6 +134,7 @@ export const ITEM_TYPE_LABELS = {
   class: 'Classes',
   background: 'Backgrounds',
   achievement: 'Achievements',
+  deity: 'Deities',
   trap: 'Traps',
 }
 

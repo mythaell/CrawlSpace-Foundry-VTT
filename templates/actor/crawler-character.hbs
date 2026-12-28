@@ -7,7 +7,7 @@
       <label><span>{{localize "CRAWLSPACE.Crawler.Race"}}</span><span class="field-with-pack"><input type="text" name="system.details.race" value="{{systemSource.details.race}}">{{#if lajabless}}<a class="field-pack draggable lajabless-swap lajabless-{{lajabless.form}}" data-action="swapLajabless" data-tooltip="{{lajabless.tooltip}}" aria-label="{{lajabless.tooltip}}"><i class="fa-solid {{lajabless.icon}}"></i></a>{{/if}}{{#if buildOwned.race}}<a class="field-pack" data-action="openOwnedBuild" data-kind="race" data-tooltip="{{localize 'CRAWLSPACE.BuildPicker.OpenOwned'}}"><i class="fa-solid fa-ellipsis-vertical"></i></a>{{/if}}{{#if editable}}<a class="field-pack" data-browse="build" data-browse-filter="type:race" data-tooltip="{{localize 'CRAWLSPACE.BuildPicker.Browse'}}"><i class="fa-solid fa-magnifying-glass"></i></a>{{/if}}</span></label>
       <label><span>{{localize "CRAWLSPACE.Crawler.Number"}}</span><input type="text" name="system.details.crawlerNumber" value="{{systemSource.details.crawlerNumber}}"></label>
       <label><span>{{localize "CRAWLSPACE.Crawler.Class"}}</span><span class="field-with-pack"><input type="text" name="system.details.className" value="{{systemSource.details.className}}">{{#if buildOwned.class}}<a class="field-pack" data-action="openOwnedBuild" data-kind="class" data-tooltip="{{localize 'CRAWLSPACE.BuildPicker.OpenOwned'}}"><i class="fa-solid fa-ellipsis-vertical"></i></a>{{/if}}{{#if editable}}<a class="field-pack" data-browse="build" data-browse-filter="type:class" data-tooltip="{{localize 'CRAWLSPACE.BuildPicker.Browse'}}"><i class="fa-solid fa-magnifying-glass"></i></a>{{/if}}</span></label>
-      <label data-deity-drop><span>{{localize "CRAWLSPACE.Crawler.Deity"}}</span><span class="field-with-pack"><textarea name="system.details.deity" rows="1">{{systemSource.details.deity}}</textarea>{{#if editable}}<a class="field-pack" data-action="openBuildPack" data-kind="deity" data-tooltip="{{localize 'CRAWLSPACE.Build.Browse'}}"><i class="fa-solid fa-magnifying-glass"></i></a>{{/if}}</span></label>
+      <label data-deity-drop><span>{{localize "CRAWLSPACE.Crawler.Deity"}}</span><span class="field-with-pack"><textarea name="system.details.deity" rows="1">{{systemSource.details.deity}}</textarea>{{#if buildOwned.deity}}<a class="field-pack" data-action="openOwnedBuild" data-kind="deity" data-tooltip="{{localize 'CRAWLSPACE.BuildPicker.OpenOwned'}}"><i class="fa-solid fa-ellipsis-vertical"></i></a>{{/if}}{{#if editable}}<a class="field-pack" data-browse="build" data-browse-filter="type:deity" data-tooltip="{{localize 'CRAWLSPACE.Build.Browse'}}"><i class="fa-solid fa-magnifying-glass"></i></a>{{/if}}</span></label>
       <label><span>{{localize "CRAWLSPACE.Crawler.Size"}}</span><input type="text" name="system.details.size" value="{{systemSource.details.size}}"></label>
       <label><span>{{localize "CRAWLSPACE.Sheet.Pronouns"}}</span><input type="text" name="system.details.gender" value="{{systemSource.details.gender}}"></label>
     </div>
@@ -44,6 +44,48 @@
   </div>
   <hr>
 
+  {{#if faith}}
+  <section class="char-faith {{#unless faith.good}}out-of-favor{{/unless}}">
+    <header>
+      <img src="{{faith.img}}" alt="">
+      <a data-action="editItem" data-item-id="{{faith.id}}" class="faith-name">{{faith.name}}</a>
+      {{#if faith.worshiping}}
+      {{#if faith.gm}}<select data-faith-rank aria-label="{{localize 'CRAWLSPACE.Worship.Ranking'}}" {{#unless editable}}disabled{{/unless}}>{{#each faith.tiers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<b>{{faith.rank}}</b>{{/if}}
+      {{/if}}
+      <span class="faith-standing">{{faith.standing}}</span>
+    </header>
+    {{#if faith.worshiping}}
+    <p>{{localize "CRAWLSPACE.Worship.DailyOffering"}}: {{faith.offering}}</p>
+    <p>{{localize "CRAWLSPACE.Worship.Streak" days=faith.streak left=faith.toBoon}} · {{localize "CRAWLSPACE.Worship.Owed" gold=faith.owed percent=faith.tithe}}</p>
+    {{/if}}
+    {{#if faith.benefits.length}}
+    <ul class="faith-benefits">{{#each faith.benefits}}<li class="{{#if off}}off{{/if}}"><b>{{label}}</b> <span>{{text}}</span></li>{{/each}}</ul>
+    {{/if}}
+    {{#if editable}}
+    <div class="faith-buttons">
+      {{#if faith.worshiping}}
+      <button type="button" data-action="worship" data-op="offer" {{#if faith.offered}}disabled{{/if}}><i class="fa-solid fa-hands-praying"></i> {{localize (ifThen faith.offered "CRAWLSPACE.Worship.OfferedToday" "CRAWLSPACE.Worship.Offer")}}</button>
+      <button type="button" data-action="worship" data-op="tithe" {{#unless faith.owed}}disabled{{/unless}}><i class="fa-solid fa-coins"></i> {{localize "CRAWLSPACE.Worship.PayTithe"}}</button>
+      <button type="button" data-action="worship" data-op="leave"><i class="fa-solid fa-person-walking-arrow-right"></i> {{localize "CRAWLSPACE.Worship.Leave"}}</button>
+      {{else if (not faith.fallen)}}
+      <button type="button" data-action="worship" data-op="join"><i class="fa-solid fa-place-of-worship"></i> {{localize "CRAWLSPACE.Worship.Join" deity=faith.name}}</button>
+      {{/if}}
+      {{#if faith.gm}}
+      <span class="faith-gm">
+        <a data-action="worship" data-op="boon" data-tooltip="{{localize 'CRAWLSPACE.Worship.Boon'}}"><i class="fa-solid fa-gift"></i></a>
+        <a data-action="worship" data-op="rivalKill" data-tooltip="{{localize 'CRAWLSPACE.Worship.RivalKillHint'}}"><i class="fa-solid fa-khanda"></i></a>
+        <a data-action="worship" data-op="rivalGrind" data-tooltip="{{localize 'CRAWLSPACE.Worship.RivalGrindHint'}}"><i class="fa-solid fa-dungeon"></i></a>
+        <a data-action="worship" data-op="offense" data-tooltip="{{localize 'CRAWLSPACE.Worship.OffenseHint'}}"><i class="fa-solid fa-ban"></i></a>
+        <a data-action="worship" data-op="penance" data-tooltip="{{localize 'CRAWLSPACE.Worship.PenanceHint'}}"><i class="fa-solid fa-dove"></i></a>
+        <a data-action="worship" data-op="debuff" data-tooltip="{{localize 'CRAWLSPACE.Worship.DivineDebuff'}}"><i class="fa-solid fa-skull"></i></a>
+        <a data-action="worship" data-op="smite" data-tooltip="{{localize 'CRAWLSPACE.Worship.Smite'}}"><i class="fa-solid fa-bolt-lightning"></i></a>
+      </span>
+      {{/if}}
+    </div>
+    {{/if}}
+  </section>
+  {{/if}}
+
   <div class="char-social">
     <section class="list-panel">
       <h2 class="table-section-title">{{localize "CRAWLSPACE.Sheet.Clubs"}}</h2>
@@ -61,6 +103,7 @@
       {{#each sponsors as |sponsor|}}
       <label><span>{{localize "CRAWLSPACE.Sheet.Sponsor" number=sponsor.number}}</span><textarea name="system.details.sponsors.{{sponsor.index}}" rows="1">{{sponsor.value}}</textarea></label>
       {{/each}}
+      {{#if isGM}}<button type="button" data-action="openCelebrity" data-tab="sponsors"><i class="fa-solid fa-star"></i> {{localize "CRAWLSPACE.Celebrity.Title"}}</button>{{/if}}
     </div>
   </div>
 

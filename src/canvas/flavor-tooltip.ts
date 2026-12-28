@@ -7,6 +7,8 @@ import { crawlerFlavorText, flavorText } from '../rules/flavor'
 
 let hovered: any = null
 let shift = false
+/** Shown without Shift or the pointer, for a tutorial (showTokenCard). */
+let pinned: any = null
 let card: HTMLElement | null = null
 
 function hide() {
@@ -15,7 +17,7 @@ function hide() {
 }
 
 function show() {
-  const token = hovered
+  const token = pinned ?? hovered
   const actor = token?.actor
   // A crawler's card is built from its sheet (number, name, level, race, class), like the app's.
   const crawler = actor?.type === 'crawler'
@@ -24,7 +26,7 @@ function show() {
   const rawLevel = actor?.type === 'mob' ? actor.system?.level : null
   const level = rawLevel === null || rawLevel === undefined || rawLevel === '' ? null : Number(rawLevel)
   const levelLine = level === null || !Number.isFinite(level) ? '' : game.i18n.format('CRAWLSPACE.Flavor.Level', { level })
-  if (!token || !shift || !(text || levelLine) || !token.visible) return hide()
+  if (!token || !(shift || pinned) || !(text || levelLine) || !token.visible) return hide()
   card ??= document.body.appendChild(Object.assign(document.createElement('div'), { id: 'crawl-flavor-tip' }))
   card.className = `crawlspace crawl-flavor-tip${crawler ? ' crawler' : ''}`
   const body = foundry.utils.escapeHTML(text).replace(/\n/g, '<br>')
@@ -46,6 +48,12 @@ function show() {
   card.style.top = `${y}px`
 }
 
+/** Keep a token's card on the screen, or put it away with null (tutorials/kit.ts). */
+export function showTokenCard(token: any) {
+  pinned = token
+  show()
+}
+
 export function registerFlavorTooltip() {
   Hooks.on('hoverToken', (token: any, isHovered: boolean) => {
     hovered = isHovered ? token : hovered === token ? null : hovered
@@ -53,7 +61,7 @@ export function registerFlavorTooltip() {
   })
   Hooks.on('canvasPan', () => show())
   Hooks.on('canvasTearDown', () => {
-    hovered = null
+    hovered = pinned = null
     hide()
   })
   Hooks.on('updateToken', (document: any) => {

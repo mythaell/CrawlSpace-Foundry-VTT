@@ -1,4 +1,6 @@
-/** Community links shown to every user in the Settings sidebar tab, under Foundry's own Documentation section. */
+import { openTutorials } from '../apps/tutorial-browser'
+
+/** The CrawlSpace section of the Settings sidebar tab, under Foundry's own Documentation: the tutorials, then community links. */
 export const CRAWLSPACE_LINKS = {
   wiki: 'https://github.com/mythaell/CrawlSpace-Foundry-VTT/wiki',
   discord: 'https://discord.gg/HBXKnTkcWs',
@@ -20,6 +22,13 @@ export function registerSettingsLinks() {
     heading.className = 'divider'
     heading.textContent = game.i18n.localize('CRAWLSPACE.Links.Header')
     section.append(heading)
+    const tutorials = document.createElement('button')
+    tutorials.type = 'button'
+    tutorials.className = 'crawlspace-tutorials'
+    tutorials.innerHTML = `<i class="fa-solid fa-graduation-cap" inert></i> `
+    tutorials.append(game.i18n.localize('CRAWLSPACE.Tutorial.Title'))
+    tutorials.addEventListener('click', () => void openTutorials())
+    section.append(tutorials)
     for (const { key, icon, label } of BUTTONS) {
       const link = document.createElement('a')
       link.className = `button crawlspace-link-${key}`

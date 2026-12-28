@@ -13,7 +13,8 @@ import { cleanParties, isCrawler, isPartyKey, partyFlag, partyKeyOf, partyNameOf
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api
 
 /** Every crawler in the world: crawler actors and mobs marked as crawlers. */
-const allCrawlers = (): any[] => game.actors.contents.filter((actor: any) => isCrawler(actor))
+// A tutorial's practice crawler (tutorials/practice.ts) never joins anyone's party.
+const allCrawlers = (): any[] => game.actors.contents.filter((actor: any) => isCrawler(actor) && !actor.flags?.crawlspace?.tutorial)
 
 const byName = (a: any, b: any) => a.name.localeCompare(b.name)
 

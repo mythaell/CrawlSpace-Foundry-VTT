@@ -12,6 +12,7 @@
  * "Boss battle when a boss encounter starts" setting is off; then the enemies are the combat's hostiles, never the
  * GM's selection.
  */
+import { practiceOwner } from '../tutorials/practice'
 import { isBossLike } from '../rules/mob-kinds'
 import { partyCrawlers, partyNameFor, playersPartyCrawlers } from '../actors/party'
 import { isCrawler } from '../rules/party'
@@ -134,7 +135,8 @@ export const bossBattleOpen = () => !!document.querySelector(`#${OVERLAY_ID}:not
 
 /** Whether this combat update starts an encounter that gets the splash by itself (on every client). */
 export function splashExpected(combat: any, changes: any) {
-  if (!game.settings.get('crawlspace', 'autoBossBattle')) return false
+  // Not for the tutorials' practice fight, which only its own user sees.
+  if (!game.settings.get('crawlspace', 'autoBossBattle') || practiceOwner(combat)) return false
   const combatants = combat.combatants.contents.map((combatant: any) => ({
     kind: combatant.actor?.type === 'mob' ? (isBossLike(combatant.actor.system?.kind) ? 'boss' : combatant.actor.system?.kind) : undefined,
     hidden: combatant.hidden || combatant.token?.hidden,

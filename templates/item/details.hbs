@@ -154,7 +154,26 @@
     </fieldset>
   {{/if}}
 
+  {{#if (eq type "deity")}}
+    <label>{{localize "CRAWLSPACE.Worship.Field.favoredStat"}}<select name="system.favoredStat">{{selectOptions statChoices selected=systemSource.favoredStat blank="—"}}</select></label>
+    <label>{{localize "CRAWLSPACE.Worship.Field.rival"}}<input type="text" name="system.rival" value="{{systemSource.rival}}"></label>
+    <label>{{localize "CRAWLSPACE.Worship.Field.favoredSkills"}}<input type="text" name="system.favoredSkills" value="{{systemSource.favoredSkills}}"></label>
+    <label>{{localize "CRAWLSPACE.Worship.Field.favoredSpells"}}<input type="text" name="system.favoredSpells" value="{{systemSource.favoredSpells}}"></label>
+    <label class="wide">{{localize "CRAWLSPACE.Worship.DailyOffering"}}<input type="text" name="system.offering" value="{{systemSource.offering}}"></label>
+    <label class="check"><input type="checkbox" name="system.noOffering" {{checked systemSource.noOffering}}> {{localize "CRAWLSPACE.Worship.NoOffering"}}</label>
+    <label>{{localize "CRAWLSPACE.Worship.Field.sponsor"}}<input type="text" name="system.sponsor" value="{{systemSource.sponsor}}"></label>
+    <label>{{localize "CRAWLSPACE.Worship.Field.temple"}}<input type="text" name="system.temple" value="{{systemSource.temple}}"></label>
+    <label>{{localize "CRAWLSPACE.Worship.Field.priest"}}<input type="text" name="system.priest" value="{{systemSource.priest}}"></label>
+    <label class="wide">{{localize "CRAWLSPACE.Worship.Field.symbol"}}<input type="text" name="system.symbol" value="{{systemSource.symbol}}"></label>
+    <label class="wide">{{localize "CRAWLSPACE.Worship.Tier.1"}}<textarea name="system.acolyte" rows="3">{{systemSource.acolyte}}</textarea></label>
+    <label class="wide">{{localize "CRAWLSPACE.Worship.Tier.2"}}<textarea name="system.devotee" rows="3">{{systemSource.devotee}}</textarea></label>
+    <label class="wide">{{localize "CRAWLSPACE.Worship.Tier.3"}}<textarea name="system.zealot" rows="3">{{systemSource.zealot}}</textarea></label>
+    <label class="wide">{{localize "CRAWLSPACE.Worship.Field.smite"}}<textarea name="system.smite" rows="2">{{systemSource.smite}}</textarea></label>
+  {{/if}}
   {{#if (eq type "achievement")}}
+    <label class="wide" data-tooltip="{{localize 'CRAWLSPACE.Achievement.AwardedForHint'}}">{{localize "CRAWLSPACE.Achievement.AwardedFor"}}<textarea name="system.awardedFor" rows="2">{{systemSource.awardedFor}}</textarea></label>
+    <label>{{localize "CRAWLSPACE.Achievement.EarnedBy"}}<input type="text" name="system.earnedBy" value="{{systemSource.earnedBy}}"></label>
+    <label>{{localize "CRAWLSPACE.Browser.Filter.Floor"}}<input type="number" name="system.floor" value="{{crawlNumberOrBlank systemSource.floor}}" min="0" step="1"></label>
     <label class="wide" data-reward-drop>{{localize "CRAWLSPACE.Item.Reward"}}<input type="text" name="system.reward" value="{{systemSource.reward}}"></label>
     <label class="wide" data-reward-drop>{{localize "CRAWLSPACE.Item.Contents"}}<textarea name="system.contents">{{systemSource.contents}}</textarea></label>
     <div class="wide achievement-rewards" data-reward-drop>

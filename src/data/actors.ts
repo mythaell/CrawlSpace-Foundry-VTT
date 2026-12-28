@@ -226,6 +226,29 @@ export class CrawlerData extends CrawlActorData {
         popularity: new fields.NumberField({ initial: 0, required: true, nullable: false }),
         gold: integer(0, { min: 0 }),
       }),
+      /** Fame (rules/celebrity.ts, apps/celebrity.ts): what each Sponsor above signed for, by index, and the patron. */
+      celebrity: new fields.SchemaField({
+        deals: new fields.ArrayField(
+          new fields.SchemaField({
+            type: text(),
+            reason: text(),
+            floor: optionalNumber({ integer: true }),
+            boxFloor: optionalNumber({ integer: true }),
+            blockedFloor: optionalNumber({ integer: true }),
+            downgrade: integer(0, { min: 0 }),
+          }),
+        ),
+        patron: new fields.SchemaField({
+          name: text(),
+          stage: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'audition', 'signed'] }),
+          attitude: new fields.StringField({ required: true, initial: 'reluctant', choices: ['opposed', 'reluctant', 'willing', 'enthusiastic'] }),
+          checks: integer(0, { min: 0 }),
+          skills: new fields.ArrayField(new fields.StringField({ blank: true })),
+          forgiving: new fields.BooleanField(),
+          quest: text(),
+          bannedFloor: optionalNumber({ integer: true }),
+        }),
+      }),
       background: new fields.SchemaField({
         childhood: text(),
         adolescence: text(),
@@ -315,8 +338,8 @@ export class CrawlerData extends CrawlActorData {
 
     this.checkPenalty = this.checkPenaltyFromStatuses(statuses, (id) => actor?.debuffStacks?.(id) ?? 1)
     this.hotlist.capacity = Math.max(0, 10 + Math.floor(this.hotlist.bonus))
-    // Two actions a round, plus Extra Actions effects (encounterActions.ts), at most 20 extra.
-    this.actions.total = 2 + Math.max(0, Math.min(20, Math.floor(Number(this.actions.extra) || 0)))
+    // Two actions a round, plus Extra Actions effects (encounterActions.ts), at most 20 extra. One can be lost, never both.
+    this.actions.total = 2 + Math.max(-1, Math.min(20, Math.floor(Number(this.actions.extra) || 0)))
     this.isDying = statuses.has('dying')
   }
 

@@ -24,6 +24,7 @@
       "class": "Class",
       "background": "Background",
       "achievement": "Achievement",
+      "deity": "Deity",
       "trap": "Trap",
       "condition": "Condition",
       "action": "Action",
@@ -47,6 +48,2582 @@
       "Wiki": "CrawlSpace Wiki",
       "Discord": "Discord Server",
       "Patreon": "Patreon"
+    },
+    "Tutorial": {
+      "Title": "Tutorials",
+      "Hint": "Short walkthroughs in the game itself. Left and right arrow keys move between steps, and Escape leaves. Anything made or added to show you something is removed at the end.",
+      "Search": "Search tutorials",
+      "All": "All",
+      "Group": {
+        "player": "Players",
+        "create": "Making Things",
+        "gm": "Game Master"
+      },
+      "NoMatch": "No tutorials match.",
+      "Start": "Start",
+      "Resume": "Resume",
+      "Again": "Play again",
+      "Done": "Finished",
+      "Minutes": "{minutes} min",
+      "Chapters": "{done} of {chapters} chapters finished · about {minutes} min in all",
+      "Count": "Chapter {chapter} of {chapters}",
+      "Back": "Back",
+      "Next": "Next",
+      "Finish": "Finish",
+      "Exit": "Leave the tutorial (Esc)",
+      "PressPrompt": "Press what's highlighted.",
+      "UsePrompt": "Try it. The highlighted area works.",
+      "Stopped": "Tutorial stopped. Resume it from Tutorials on the Settings tab.",
+      "Broken": "The tutorial couldn't show that step, so it was stopped.",
+      "TourRunning": "Finish or leave the Foundry tour first.",
+      "NeedCrawler": "You need a crawler of your own first. Use Build a Crawler on the Actors tab, or ask your GM.",
+      "NeedCrawlerGM": "This world needs a crawler first. Make one on the Actors tab.",
+      "CrawlerSheet": {
+        "Title": "Crawler Sheet",
+        "Summary": "Open your crawler, then learn the top bar, the sidebar and every tab.",
+        "open": {
+          "Title": "Open your crawler",
+          "Actors": {
+            "Title": "The Actors tab",
+            "Text": "Every character you can see is listed here, your crawler included."
+          },
+          "Entry": {
+            "Title": "{name}",
+            "Text": "This is the crawler we'll use. Press the name to open the sheet."
+          },
+          "Sheet": {
+            "Title": "The crawler sheet",
+            "Text": "Health runs along the top. The sidebar on the left is always there. Everything else is on tabs."
+          },
+          "Tabs": {
+            "Title": "The tabs",
+            "Text": "Hover over an icon to see its name, and press one to switch. The next chapters go through them in order."
+          }
+        },
+        "top": {
+          "Title": "Name, health and mana",
+          "Identity": {
+            "Title": "Name, floor and level",
+            "Text": "Type in any of these to change it. The sheet saves as you go, so there is no save button. Your floor sets how hard many checks are."
+          },
+          "Level": {
+            "Title": "Leveling up",
+            "Text": "<b>Level up</b> raises your level and lets you assign stat points. A player's level up goes to the GM as a request, if the GM allows it. The hourglass shows your grinding hours toward the next level."
+          },
+          "Health": {
+            "Title": "Health slots",
+            "Text": "You have 10 slots. The number on a slot is the damage it takes to lose it. Click a slot to set your health there. At 0 you are Dying."
+          },
+          "Shield": {
+            "Title": "Shield slots",
+            "Text": "Shield effects add these. Each one blocks a set amount of damage. Click one to spend it."
+          },
+          "Mana": {
+            "Title": "Mana bar",
+            "Text": "How much of your mana is left. The numbers are in the sidebar, which is next."
+          }
+        },
+        "sidebar": {
+          "Title": "The sidebar",
+          "Mana": {
+            "Title": "Mana",
+            "Text": "Current mana, then your maximum. Spells take their cost from it when you cast. Type here to correct it. Your maximum comes from enhanced Intelligence plus buffs."
+          },
+          "Buttons": {
+            "Title": "Shield and Conditions",
+            "Text": "<b>Shield</b> sets how many shield slots you have. <b>Conditions</b> jumps to the Effects tab."
+          },
+          "Defenses": {
+            "Title": "Defenses",
+            "Text": "Click <b>Evade</b> to roll it. <b>DR</b> takes that much off damage you're dealt. The third badge is your equipped shield's own DR. Hover over Evade or DR to see what adds up to it."
+          },
+          "Responses": {
+            "Title": "Immunities and resistances",
+            "Text": "Damage types you ignore, take more from or take less from. Your effects fill these in, and <b>Edit</b> adds your own."
+          },
+          "Followers": {
+            "Title": "Pets, mounts and minions",
+            "Text": "Your followers, with their health. Click one to open its sheet. Use the buttons to make a new one, or drop an actor on your sheet."
+          },
+          "Favor": {
+            "Title": "AI Favor, popularity and kills",
+            "Text": "Type your AI Favor and popularity here. <b>Kills</b> counts what you've killed, and adds to itself when you land a killing blow."
+          },
+          "Movement": {
+            "Title": "Move, Step and Actions",
+            "Text": "How far you can go, and how many actions you get each round. The sheet works these out, so you can't type in them."
+          },
+          "Upkeep": {
+            "Title": "Upkeep",
+            "Text": "Rests, advancement and stat points between fights. If your GM allows it, your choice goes to them to approve."
+          }
+        },
+        "character": {
+          "Title": "Character tab",
+          "Tab": {
+            "Title": "Character",
+            "Text": "Who your crawler is, and their stats."
+          },
+          "Portrait": {
+            "Title": "Portrait",
+            "Text": "Click it to choose another picture."
+          },
+          "Details": {
+            "Title": "Race, class and details",
+            "Text": "The magnifying glass opens the compendium, to pick a race, class or deity with its abilities. Typing a name only changes the text. The three dots open the one you have."
+          },
+          "Stats": {
+            "Title": "Stats",
+            "Text": "Click a stat's name to roll a check. Hold <b>Shift</b> to skip the roll window. <b>Unenhanced</b> is the score you type. <b>Enhanced</b> adds gear and effects, and sets the modifier below."
+          },
+          "Background": {
+            "Title": "Background",
+            "Text": "Your life before the dungeon. Each magnifying glass lists the choices for that part."
+          },
+          "Social": {
+            "Title": "Clubs and sponsors",
+            "Text": "Clubs and societies you've joined, and the sponsors backing you."
+          },
+          "Overrides": {
+            "Title": "Calculations and overrides",
+            "Text": "This opens extra boxes for DR, Evade, mana and stats. An override replaces the worked-out total, so gear and effects stop counting until you clear it."
+          }
+        },
+        "actions": {
+          "Title": "Actions tab",
+          "Tab": {
+            "Title": "Actions",
+            "Text": "The tab you'll use most in a fight."
+          },
+          "Hotlist": {
+            "Title": "Hotlist",
+            "Text": "Quick slots for potions, scrolls, spells and gear. Click one to use it, or right-click for more. Drag things here from your other tabs. <b>Shift+1</b> to <b>Shift+0</b> use the first ten."
+          },
+          "HotlistTools": {
+            "Title": "Pop out and Configure",
+            "Text": "<b>Pop out</b> puts the hotlist in its own small window, which works with the sheet closed. <b>Configure</b> lets you arrange the slots."
+          },
+          "Attacks": {
+            "Title": "Attacks",
+            "Text": "Built for you from your weapons, unarmed skills and attack spells. <b>Add attack</b> makes a custom row. To change the others, edit the weapon, skill or spell."
+          },
+          "Attack": {
+            "Title": "Making an attack",
+            "Text": "Target a token first: point at it and press <b>T</b>. Click the picture or <b>Attack</b> to roll, and the card shows whether it hit. <b>Damage</b> and <b>Critical</b> roll on their own. Click the name for details."
+          },
+          "Ammo": {
+            "Title": "Ammunition",
+            "Text": "What's loaded, and how many are left. Click it to load something else you carry. Each attack spends one."
+          },
+          "Actions": {
+            "Title": "Actions and Interrupt Actions",
+            "Text": "Things to do on your turn, and things to do when someone else acts. Click a picture to use one. <b>Configure</b> or the magnifying glass adds more."
+          }
+        },
+        "inventory": {
+          "Title": "Inventory tab",
+          "Tab": {
+            "Title": "Inventory",
+            "Text": "Everything your crawler carries."
+          },
+          "Equipment": {
+            "Title": "Equipment",
+            "Text": "Opens your equipment slots, laid out like a body. Drop gear on a slot to wear it. Weapons, equipment and tattoos only work while equipped."
+          },
+          "Crafting": {
+            "Title": "Crafting",
+            "Text": "Opens the crafting window, with your recipes and materials."
+          },
+          "Gold": {
+            "Title": "Gold",
+            "Text": "Type here when you gain or spend some."
+          },
+          "Potions": {
+            "Title": "Potion limit",
+            "Text": "You can drink two skill potions and two stat potions over the whole crawl. A count turns orange when it's full. After that, the GM has to allow it."
+          },
+          "Boxes": {
+            "Title": "Loot boxes",
+            "Text": "How many sealed loot boxes are waiting to be opened. Hover to see which."
+          },
+          "Filter": {
+            "Title": "Search and filter",
+            "Text": "Type part of a name, or pick a kind of item. The other tabs with tables have a search box too."
+          },
+          "Add": {
+            "Title": "Adding items",
+            "Text": "On each table, the magnifying glass finds items in the compendiums and the plus makes a new one. You can also drop an item anywhere on the sheet."
+          },
+          "Item": {
+            "Title": "An item",
+            "Text": "Click the picture to use it, or the name to read about it. Minus and plus change how many you have. Drag rows into the order you like."
+          },
+          "Controls": {
+            "Title": "Item buttons",
+            "Text": "The shirt, on gear you can wear, equips it or takes it off. The others post the item to chat, edit it and delete it."
+          }
+        },
+        "addItem": {
+          "Title": "Add an item from the compendium",
+          "Open": {
+            "Title": "Find a weapon",
+            "Text": "Let’s add a weapon for real. This magnifying glass opens the <b>Compendium Browser</b>, already set to weapons."
+          },
+          "Browser": {
+            "Title": "The Compendium Browser",
+            "Text": "Every skill, spell, item and creature you’re allowed to see, in one window. <b>Shift+Space</b> opens it from anywhere."
+          },
+          "Tabs": {
+            "Title": "Kinds of entries",
+            "Text": "Each tab lists one kind. The browser opened on Items because you came from your inventory."
+          },
+          "Search": {
+            "Title": "Search and filter",
+            "Text": "Type part of a name, or tick boxes to narrow the list. <b>Clear all</b> brings everything back."
+          },
+          "Rows": {
+            "Title": "An entry",
+            "Text": "Click a name to read the entry first. You can also drag a row onto any sheet."
+          },
+          "Add": {
+            "Title": "Add it",
+            "Text": "The plus adds the entry to the sheet you came from, named in the bar above. We’ll use this one."
+          },
+          "Added": {
+            "Title": "It’s yours",
+            "Text": "The weapon is in your inventory, and once you equip it, it’s on your Actions tab too. This one is only for practice, so it goes away when the tutorial ends."
+          }
+        },
+        "skills": {
+          "Title": "Skills tab",
+          "Tab": {
+            "Title": "Skills",
+            "Text": "What your crawler can do, and how well."
+          },
+          "Filter": {
+            "Title": "Search and filter",
+            "Text": "Find a skill by name, or show only one stat or kind of check."
+          },
+          "Columns": {
+            "Title": "The columns",
+            "Text": "<b>Base</b> is the Rank you've earned. <b>Enhanced</b> adds gear and effects, and is what you roll. Click a heading to sort by it. Click again to reverse, and once more for your own order."
+          },
+          "Row": {
+            "Title": "Rolling a skill",
+            "Text": "Click the picture to roll, and hold <b>Shift</b> to skip the roll window. A skill at Rank 0 rolls with Disadvantage. The hourglass that shows up by a name is its cooldown."
+          },
+          "Expand": {
+            "Title": "Reading a skill",
+            "Text": "Press the name to see what the skill does."
+          },
+          "Read": {
+            "Title": "Description",
+            "Text": "The full text, with what the skill gains at Ranks 5, 10 and 15. Press the name again to close it."
+          },
+          "Mark": {
+            "Title": "Marked for advancement",
+            "Text": "A successful use ticks this box. At upkeep, each marked skill rolls to go up a Rank."
+          },
+          "Add": {
+            "Title": "Adding skills",
+            "Text": "The lightning bolt sets up your hotlist, the plus makes a new skill, and the magnifying glass finds one in the compendiums."
+          }
+        },
+        "addSkill": {
+          "Title": "Add a skill from the compendium",
+          "Open": {
+            "Title": "Find a skill",
+            "Text": "Press the magnifying glass on the Skills tab."
+          },
+          "Filters": {
+            "Title": "Narrow it down",
+            "Text": "Skills can be filtered by stat, by kind of check, and by what they’re for. Try one."
+          },
+          "Rows": {
+            "Title": "A skill",
+            "Text": "The row shows its stat and check. Click the name to read what it does at each Rank."
+          },
+          "Add": {
+            "Title": "Add it",
+            "Text": "Press the plus to put this skill on your sheet."
+          },
+          "Added": {
+            "Title": "Your new skill",
+            "Text": "Here it is, ready to roll. If its Rank isn’t right, click the name and use the edit button to change it. This one goes away when the tutorial ends."
+          }
+        },
+        "spells": {
+          "Title": "Spells tab",
+          "Tab": {
+            "Title": "Spells",
+            "Text": "The spells you know."
+          },
+          "Table": {
+            "Title": "Your spells",
+            "Text": "This works like the Skills tab, with two more columns: what a spell costs in <b>Mana</b>, and its <b>Range</b> at your Rank."
+          },
+          "Cast": {
+            "Title": "Casting",
+            "Text": "Click the picture to cast. The mana is taken for you, and a spell you can't afford warns you instead. Target tokens first if the spell needs them."
+          },
+          "Inherent": {
+            "Title": "Inherent spells",
+            "Text": "Spells granted by your gear, race or effects. They cost no mana."
+          },
+          "Learn": {
+            "Title": "Learning spells",
+            "Text": "The plus and the magnifying glass add spells. Using a tome adds its spell here for good. A scroll casts its spell once and never shows here."
+          }
+        },
+        "addSpell": {
+          "Title": "Add a spell from the compendium",
+          "Open": {
+            "Title": "Find a spell",
+            "Text": "Same button, on the Spells tab."
+          },
+          "Filters": {
+            "Title": "Narrow it down",
+            "Text": "Spells can also be filtered by what they cost in mana."
+          },
+          "Add": {
+            "Title": "Add it",
+            "Text": "Press the plus to learn this spell."
+          },
+          "Added": {
+            "Title": "Your new spell",
+            "Text": "Click its picture to cast it. An attack spell also gets a row on your Actions tab. This one goes away when the tutorial ends."
+          }
+        },
+        "abilities": {
+          "Title": "Abilities tab",
+          "Tab": {
+            "Title": "Abilities",
+            "Text": "What your race, class and past give you."
+          },
+          "Forms": {
+            "Title": "Forms",
+            "Text": "You can take on another race or class. This shows the form you're in and the ones you've learned."
+          },
+          "Race": {
+            "Title": "Race",
+            "Text": "Your race, with its abilities under it. <b>Browse</b> picks another. Replacing a race removes the abilities that came with the old one."
+          },
+          "Class": {
+            "Title": "Class",
+            "Text": "The same for your class. Click a picture to use an ability, or a name to read it."
+          },
+          "Background": {
+            "Title": "Backgrounds",
+            "Text": "Childhood, adolescence, career and hobby. Adding one also adds the skills it teaches."
+          },
+          "Other": {
+            "Title": "Other abilities",
+            "Text": "Anything else you've picked up in the dungeon."
+          }
+        },
+        "effects": {
+          "Title": "Effects tab",
+          "Tab": {
+            "Title": "Effects",
+            "Text": "Everything helping or hurting you right now."
+          },
+          "Add": {
+            "Title": "Adding a debuff",
+            "Text": "Pick a debuff and add it. The game adds most of them for you, so this is for the rest. The magnifying glass finds other effects."
+          },
+          "Lists": {
+            "Title": "Debuffs, buffs and item effects",
+            "Text": "Debuffs come first, then buffs, then cooldowns, then effects from your items. An effect that is off says why, such as not being equipped."
+          },
+          "Row": {
+            "Title": "An effect",
+            "Text": "Its time left is shown here. Some effects have stacks, with minus and plus. The switch turns the effect off without removing it."
+          }
+        },
+        "biography": {
+          "Title": "Biography tab",
+          "Tab": {
+            "Title": "Biography",
+            "Text": "Your story, and what you've achieved."
+          },
+          "Achievements": {
+            "Title": "Achievements",
+            "Text": "Each achievement, with its reward beside the name."
+          },
+          "Story": {
+            "Title": "Your story",
+            "Text": "Biography, past trauma, loose ends, regrets and notes. Use the edit button on a box to write in it, then save."
+          }
+        },
+        "gameStats": {
+          "Title": "Stats tab",
+          "Tab": {
+            "Title": "Stats",
+            "Text": "The numbers from your crawl so far."
+          },
+          "Counters": {
+            "Title": "Counters",
+            "Text": "Kills, damage, healing, loot boxes and more, counted for you as you play. Hover over one to see what adds to it."
+          },
+          "Rolls": {
+            "Title": "Your rolls",
+            "Text": "How your checks, attacks and defenses have turned out. Below this are your answers to attacks and your most used skills and spells."
+          },
+          "End": {
+            "Title": "That's the whole sheet",
+            "Text": "You can come back to any chapter from <b>Tutorials</b> on the Settings tab."
+          }
+        }
+      },
+      "Screen": {
+        "Title": "Finding Your Way",
+        "Summary": "What is on your screen, and where every CrawlSpace window opens from.",
+        "screen": {
+          "Title": "Around the scene",
+          "Frames": {
+            "Title": "Crawler frames",
+            "Text": "Your party, always in view: health, mana, Evade, DR, level and effects. Pets and mounts sit under their crawler. Click a name to open a sheet you’re allowed to see."
+          },
+          "FrameHead": {
+            "Title": "Frame buttons",
+            "Text": "The first icon opens the Party Screen. The arrow folds the frames away. Drag this bar to move them, and double-click it to put them back."
+          },
+          "Clock": {
+            "Title": "Countdowns",
+            "Text": "Time left before the floor collapses, and any other countdown your GM lets you see."
+          },
+          "Minimap": {
+            "Title": "Minimap",
+            "Text": "Green is you, blue is another crawler, red is hostile, orange is a pet, and a black X is dead. Drag it anywhere."
+          }
+        },
+        "hud": {
+          "Title": "The Action HUD",
+          "Hud": {
+            "Title": "Action HUD",
+            "Text": "What your crawler can do, without opening your sheet. It shows up when you have a crawler, or select one. Drag it by any spot that isn’t a button."
+          },
+          "Hotlist": {
+            "Title": "Your hotlist",
+            "Text": "The things you use most. Click a slot to use it, or press <b>Shift</b> and its number."
+          },
+          "Buttons": {
+            "Title": "Open your attacks",
+            "Text": "Each of these buttons opens a list. Try this one."
+          },
+          "Attacks": {
+            "Title": "Your attacks",
+            "Text": "<b>Attack</b> rolls to hit, and the button beside it rolls damage. Press the same button again to close the list."
+          }
+        },
+        "tokens": {
+          "Title": "Tokens",
+          "Point": {
+            "Title": "Reading a token",
+            "Text": "This is a practice rat. In a game, point at any token and hold <b>Shift</b>."
+          },
+          "Card": {
+            "Title": "The token card",
+            "Text": "Here’s what you’d see. It goes away when you let go of Shift."
+          },
+          "Badge": {
+            "Title": "Effect badges",
+            "Text": "The small icons around a token are its effects. This rat is Burned. Point at a badge to read what it does."
+          }
+        },
+        "toolbar": {
+          "Title": "The CarlRPG toolbar",
+          "Group": {
+            "Title": "The d20 button",
+            "Text": "CrawlSpace’s own windows are all behind this button."
+          },
+          "Party": {
+            "Title": "Party Screen",
+            "Text": "The whole party in big frames, its best skills and its quests. The <b>P</b> key opens it too."
+          },
+          "Upkeep": {
+            "Title": "Party Upkeep",
+            "Text": "Rests, loot boxes, advancement and stat points between fights."
+          },
+          "Crafting": {
+            "Title": "Crafting",
+            "Text": "Recipes, crafting tables and experiments. Select your token first."
+          },
+          "ChatLog": {
+            "Title": "Chat Log",
+            "Text": "Private messages between characters. A number here means someone wrote to you."
+          }
+        },
+        "sidebar": {
+          "Title": "The sidebar",
+          "Chat": {
+            "Title": "Chat",
+            "Text": "Every roll lands here, with buttons to act on it."
+          },
+          "Combat": {
+            "Title": "Combat",
+            "Text": "Who is fighting, and which phase it is."
+          },
+          "Actors": {
+            "Title": "Actors",
+            "Text": "Your crawler, and your pets and mounts."
+          },
+          "Journal": {
+            "Title": "Journal",
+            "Text": "Handouts your GM shares, such as a map or a Borough Field Guide."
+          },
+          "Compendium": {
+            "Title": "Compendium",
+            "Text": "Every skill, spell and item you’re allowed to see."
+          },
+          "Settings": {
+            "Title": "Settings",
+            "Text": "<b>Game Settings</b> has CrawlSpace’s options, such as turning off the Action HUD. These tutorials live here too."
+          }
+        }
+      },
+      "Builder": {
+        "Title": "Build a Crawler",
+        "Summary": "The six steps of the character builder, or a whole crawler in one click.",
+        "start": {
+          "Title": "Background",
+          "Actors": {
+            "Title": "Open the Actors tab",
+            "Text": "The builder starts here."
+          },
+          "Button": {
+            "Title": "The builder’s button",
+            "Text": "Press this in a game. If it says <b>Create Actor</b>, the builder is a choice in the window that opens."
+          },
+          "Window": {
+            "Title": "The character builder",
+            "Text": "Six steps, in order. You can go back to any of them until you finish. This is a practice copy, so nothing here is kept."
+          },
+          "Steps": {
+            "Title": "The steps",
+            "Text": "Press one to jump to it."
+          },
+          "Name": {
+            "Title": "Name and number",
+            "Text": "Your crawler’s name, and human or animal. An animal needs your GM’s agreement."
+          },
+          "Stage": {
+            "Title": "A stage of life",
+            "Text": "Pick a background for each of the four stages, then two of its skills. No skill can be picked twice. The dice pick one for you."
+          }
+        },
+        "choices": {
+          "Title": "Combat, stats and story",
+          "Combat": {
+            "Title": "Combat",
+            "Text": "You start with one attack. Choose another: a weapon skill, a hand-to-hand skill or an attack spell. A spell needs Intelligence 4 or more, and comes with five mana potions."
+          },
+          "Method": {
+            "Title": "How to set your stats",
+            "Text": "Use the standard numbers, or roll a d6 for each. Ones are rolled again, and every roll shows in chat."
+          },
+          "Stats": {
+            "Title": "Your five stats",
+            "Text": "With the standard numbers, give 2, 3, 4, 5 and 6 to one stat each. Your GM can help you choose."
+          },
+          "Story": {
+            "Title": "Story",
+            "Text": "Past trauma, a loose end and a regret. Write your own, roll them, or leave them for later."
+          },
+          "Gear": {
+            "Title": "Starting gear",
+            "Text": "What you had on you when the world ended: clothes, something useful and something weird."
+          }
+        },
+        "finish": {
+          "Title": "Finishing up",
+          "Randomize": {
+            "Title": "Randomize everything",
+            "Text": "Makes a whole crawler at random and takes you to the last step. Press it again for another."
+          },
+          "Recap": {
+            "Title": "The recap",
+            "Text": "Here’s one we rolled. Check everything, and go back to change what you like."
+          },
+          "Create": {
+            "Title": "Create",
+            "Text": "This makes your crawler. If you can’t create actors yourself, it goes to your GM, who has to be online."
+          }
+        }
+      },
+      "Combat": {
+        "Title": "Your Turn in a Fight",
+        "Summary": "Fight a practice rat: target it, attack it, cast a spell, move and end your turn.",
+        "ready": {
+          "Title": "Getting ready",
+          "Tab": {
+            "Title": "The combat tracker",
+            "Text": "You’re in a practice room with two rats. Fights are tracked on this tab."
+          },
+          "Tracker": {
+            "Title": "Who’s fighting",
+            "Text": "There’s no initiative. All the crawlers act together, and so do all the mobs."
+          },
+          "Phases": {
+            "Title": "The five phases",
+            "Text": "Mobs say what they’ll do. Crawlers react. The mobs’ actions happen. Crawlers act. Then Clean Up. The lit one is now, and it’s your turn."
+          },
+          "Select": {
+            "Title": "Select your token",
+            "Text": "Click your crawler. The Action HUD shows whoever is selected."
+          },
+          "Target": {
+            "Title": "Target the rat",
+            "Text": "Targeting tells the game who you’re attacking."
+          },
+          "Targeted": {
+            "Title": "It’s targeted",
+            "Text": "The marks around the rat mean your attacks are aimed at it. Press the same key again to let it go."
+          }
+        },
+        "attack": {
+          "Title": "Attacking",
+          "Open": {
+            "Title": "Open your attacks",
+            "Text": "Press this button on the Action HUD."
+          },
+          "Attack": {
+            "Title": "Attack",
+            "Text": "Your equipped weapons, attack skills and hotlist spells are listed here. Press <b>Attack</b> on the sword."
+          },
+          "Dialog": {
+            "Title": "The roll window",
+            "Text": "Everything added to your roll is listed. You can add an extra bonus, or pick Advantage or Disadvantage."
+          },
+          "Roll": {
+            "Title": "Roll it",
+            "Text": "Press the button to roll the d20."
+          },
+          "Card": {
+            "Title": "Did it hit?",
+            "Text": "Your roll goes to chat. It’s compared with the rat’s Evade, and the result is next to its name."
+          },
+          "Damage": {
+            "Title": "Roll the damage",
+            "Text": "Press <b>Damage</b> when you hit. An Amazing or Critical hit has its own button, and hurts more."
+          },
+          "Apply": {
+            "Title": "Handing it over",
+            "Text": "That’s your damage. Your GM usually does the next part: they select the rat, then press the button to apply it."
+          },
+          "Hurt": {
+            "Title": "The rat’s hurt",
+            "Text": "The GM applied it. DR and resistances come off first, then what’s left empties its Health Bar slots."
+          }
+        },
+        "spell": {
+          "Title": "Casting a spell",
+          "Slot": {
+            "Title": "Cast from your hotlist",
+            "Text": "Practice Spark is in the first slot. The rat’s still targeted, so press the slot."
+          },
+          "Roll": {
+            "Title": "Roll to cast",
+            "Text": "It works like the sword. Press the button."
+          },
+          "Card": {
+            "Title": "The spell’s card",
+            "Text": "Whether it hit, with the same damage buttons. A spell that heals or helps has its own buttons here."
+          },
+          "Mana": {
+            "Title": "What it cost",
+            "Text": "Casting took 2 mana. Your mana is always here, at the side of your sheet."
+          },
+          "Fill": {
+            "Title": "Filling your hotlist",
+            "Text": "Drag a spell, skill or potion from your sheet onto a slot. Attack spells only join your attacks once they’re on it."
+          }
+        },
+        "move": {
+          "Title": "Moving and ending your turn",
+          "Pips": {
+            "Title": "Your Actions",
+            "Text": "You usually get two each round. Attacking, casting and moving far take one each. These marks show what’s left."
+          },
+          "Move": {
+            "Title": "Move",
+            "Text": "Drag your token a square or two, then let go. Press <b>Next</b> once you’ve tried it."
+          },
+          "Colors": {
+            "Title": "What the colors mean",
+            "Text": "While you drag: yellow is a Step, which is free with an Action. Green is a full Move, and uses one. Red is too far for this round."
+          },
+          "End": {
+            "Title": "End your turn",
+            "Text": "Press this when you’re finished. The fight moves on once every crawler has."
+          },
+          "Clean": {
+            "Title": "Clean Up",
+            "Text": "Things like Burned deal their damage now. Then the next round starts, and the mobs go first."
+          }
+        }
+      },
+      "Followers": {
+        "Title": "Pets, Mounts and Minions",
+        "Summary": "Make a pet, link one, look after it, ride a mount, then let the pet go.",
+        "link": {
+          "Title": "Getting a pet",
+          "Actors": {
+            "Title": "Open the Actors tab",
+            "Text": "Your characters are listed here."
+          },
+          "Entry": {
+            "Title": "Open your crawler",
+            "Text": "<b>{name}</b> is a copy made for this tutorial. Yours isn’t touched. Click it to open its sheet."
+          },
+          "Section": {
+            "Title": "Where followers live",
+            "Text": "Pets, mounts and minions are listed here. Your practice crawler already has a pony."
+          },
+          "Make": {
+            "Title": "Make a new pet",
+            "Text": "The paw makes a pet, the horse a mount, and the shield a minion. Press the paw."
+          },
+          "Made": {
+            "Title": "Your new pet",
+            "Text": "It’s already linked to your crawler. Give it a name and a picture at the top."
+          },
+          "Link": {
+            "Title": "Link one you already have",
+            "Text": "Your GM may give you a pet that’s already made. Drag <b>Practice Dog</b> from the list onto your crawler’s sheet."
+          },
+          "GmLinks": {
+            "Title": "Link one that’s already made",
+            "Text": "Your GM may give you a pet that’s already made. They drag it from their Actors tab to this spot for you. Press Next, and we’ll link <b>Practice Dog</b>."
+          },
+          "Linked": {
+            "Title": "It follows you now",
+            "Text": "The dog is on the list, with its health. Whoever plays the crawler can now play the dog."
+          },
+          "Open": {
+            "Title": "Open its sheet",
+            "Text": "Click its name."
+          }
+        },
+        "sheet": {
+          "Title": "Its sheet",
+          "Owner": {
+            "Title": "Who it follows",
+            "Text": "Your crawler’s name is at the top."
+          },
+          "Kind": {
+            "Title": "Kind and size",
+            "Text": "Pet, mount or vehicle, and its size."
+          },
+          "Health": {
+            "Title": "Health",
+            "Text": "Its Health Bar slots. Click one to set its health there."
+          },
+          "Skills": {
+            "Title": "Skills and spells",
+            "Text": "Their Rank is the floor you’re on, so they grow as you go down. Drag in new ones, or use the magnifying glass."
+          },
+          "Role": {
+            "Title": "Role and abilities",
+            "Text": "A pet picks a role: Tank, Aggressive or Utility. Its Evade is here as well."
+          }
+        },
+        "care": {
+          "Title": "Looking after it",
+          "Attitude": {
+            "Title": "Attitude",
+            "Text": "Hostile, Calm, Friendly, then Bonded. A pet has to like you before it’s much help."
+          },
+          "Tame": {
+            "Title": "Tame",
+            "Text": "Twenty careful minutes and an Animal Handling check move it up one step. Fail badly, and it won’t have you near it for a week."
+          },
+          "Guide": {
+            "Title": "Guide",
+            "Text": "In a fight your pet waits until you <b>Guide</b> it, which takes an Action. A minion has <b>Command</b> here instead."
+          },
+          "Levels": {
+            "Title": "Leveling up",
+            "Text": "When you level up, your pet does too: twice until it reaches level 15, then once. It also rests when you do."
+          }
+        },
+        "riding": {
+          "Title": "Riding a mount",
+          "Select": {
+            "Title": "Select yourself",
+            "Text": "Click your crawler’s token."
+          },
+          "Mount": {
+            "Title": "Get on",
+            "Text": "You can ride a mount, or a saddled pet, that’s at least one size bigger than you."
+          },
+          "Riding": {
+            "Title": "You’re riding",
+            "Text": "Move either token and both go. Point at the mount and press the same key to get off. In a fight, each takes a Move Action."
+          }
+        },
+        "unlink": {
+          "Title": "Letting a pet go",
+          "Unlink": {
+            "Title": "Unlink it",
+            "Text": "This button on your crawler’s sheet ends it. Press it for <b>Practice Dog</b>."
+          },
+          "Gone": {
+            "Title": "It’s on its own",
+            "Text": "The dog isn’t deleted. It’s just nobody’s pet, and your GM looks after it until someone links it again."
+          }
+        }
+      },
+      "PartyScreen": {
+        "Title": "Party Screen",
+        "Summary": "The whole party at a glance, a closer look at one crawler, and your quests.",
+        "overview": {
+          "Title": "The party",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open the Party Screen",
+            "Text": "This button, or the <b>P</b> key at any time."
+          },
+          "Window": {
+            "Title": "Party Screen",
+            "Text": "A bigger look at everyone in your party."
+          },
+          "Member": {
+            "Title": "A crawler",
+            "Text": "Race, class, health, mana, defenses and stats. Click the picture to open the sheet."
+          },
+          "Leader": {
+            "Title": "The party leader",
+            "Text": "The crawler with the most stat points before gear wears the crown. That can change as you level."
+          },
+          "Name": {
+            "Title": "The party’s name",
+            "Text": "The leader’s player can rename the party here."
+          },
+          "Skills": {
+            "Title": "What the party can do",
+            "Text": "Every skill and spell you have between you, at the best Rank. Hover over one to see who has it."
+          }
+        },
+        "member": {
+          "Title": "One crawler up close",
+          "Press": {
+            "Title": "Open the details",
+            "Text": "Click a crawler’s name."
+          },
+          "Details": {
+            "Title": "Everything about them",
+            "Text": "The card opens up. Press the name again to close it."
+          },
+          "Facts": {
+            "Title": "Favor and popularity",
+            "Text": "How much the AI likes them, and how the viewers feel."
+          },
+          "Traits": {
+            "Title": "Defenses",
+            "Text": "What can’t hurt them, what hurts them more, and what hurts them less."
+          },
+          "Doll": {
+            "Title": "What they’re wearing",
+            "Text": "Each slot holds their gear. Point at one to see what it is."
+          },
+          "Lists": {
+            "Title": "Skills and spells",
+            "Text": "All of theirs, with Ranks. Handy when you’re deciding who should try the lock."
+          }
+        },
+        "quests": {
+          "Title": "Quests",
+          "Tab": {
+            "Title": "The Quests tab",
+            "Text": "What you’ve agreed to do. Press it."
+          },
+          "List": {
+            "Title": "Your quests",
+            "Text": "Accepted quests and finished ones, with the reward for each. Press one to read it."
+          },
+          "Detail": {
+            "Title": "The details",
+            "Text": "What the quest is about shows here."
+          }
+        }
+      },
+      "CraftingTour": {
+        "Title": "Crafting",
+        "Summary": "Make something from a recipe, then try an experiment.",
+        "recipes": {
+          "Title": "Finding a recipe",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Your practice crawler is selected. Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open Crafting",
+            "Text": "It opens for the selected token. The Crafting button on your Inventory tab does the same."
+          },
+          "Window": {
+            "Title": "The crafting window",
+            "Text": "Kinds of recipe on the left, recipes in the middle, and the one you picked on the right."
+          },
+          "Tables": {
+            "Title": "Your tables",
+            "Text": "Most recipes need a crafting table: one you carry, or one close by. A higher tier helps your roll."
+          },
+          "Category": {
+            "Title": "Pick a kind",
+            "Text": "Press <b>Alchemy</b> to see only those recipes."
+          },
+          "Known": {
+            "Title": "Only what you know",
+            "Text": "Press this to hide the locked ones."
+          },
+          "Recipe": {
+            "Title": "Pick the recipe",
+            "Text": "Press <b>Practice Salve</b>."
+          }
+        },
+        "making": {
+          "Title": "Making it",
+          "Output": {
+            "Title": "What you’ll make",
+            "Text": "The recipe, its difficulty, how long it takes and how many you get."
+          },
+          "Needs": {
+            "Title": "What you need",
+            "Text": "The skill and table it asks for. A green check means you have it."
+          },
+          "Ingredients": {
+            "Title": "Ingredients",
+            "Text": "What you have, out of what it takes. Red means you’re short."
+          },
+          "Craft": {
+            "Title": "Craft it",
+            "Text": "You have everything, so press <b>Craft</b>."
+          },
+          "Roll": {
+            "Title": "Roll for it",
+            "Text": "It’s a check with the recipe’s skill. Press the button."
+          },
+          "Result": {
+            "Title": "How it went",
+            "Text": "The result goes to chat. If you fail, you can lose some or all of the ingredients."
+          },
+          "Have": {
+            "Title": "It’s yours",
+            "Text": "What you made goes straight into your inventory, and the ingredients are used up."
+          }
+        },
+        "experiment": {
+          "Title": "Experimenting",
+          "Tab": {
+            "Title": "No recipe? Experiment",
+            "Text": "Press this tab in the crafting window."
+          },
+          "Bench": {
+            "Title": "Put something on the bench",
+            "Text": "Drag the <b>Practice Herb</b> from your inventory onto the workbench."
+          },
+          "Quantity": {
+            "Title": "How much",
+            "Text": "Set how many you’re using. We added some water, too. Skills and spells can go on the bench as well."
+          },
+          "Wish": {
+            "Title": "What you hope to make",
+            "Text": "Name it and say what it should do, or drag in an item that already exists."
+          }
+        },
+        "sending": {
+          "Title": "Asking your GM",
+          "Where": {
+            "Title": "Where you’re working",
+            "Text": "Pick the table you’ll use."
+          },
+          "Note": {
+            "Title": "A note",
+            "Text": "Tell your GM how you’re going about it. A good idea helps."
+          },
+          "Send": {
+            "Title": "Send it",
+            "Text": "This goes to your GM, who has to be online. We won’t send this one. While you wait it’s listed below, where you can take it back."
+          },
+          "Answer": {
+            "Title": "Your GM’s answer",
+            "Text": "It comes back in chat. They might have you roll first. If it works you get the item, and they can turn it into a recipe you know from then on."
+          }
+        }
+      },
+      "ChatLog": {
+        "Title": "Bump Fists and the Chat Log",
+        "Summary": "Add the Bump Fists action, use it on someone, then send them a message.",
+        "add": {
+          "Title": "Adding Bump Fists",
+          "Actors": {
+            "Title": "Open the Actors tab",
+            "Text": "Your characters are listed here."
+          },
+          "Entry": {
+            "Title": "Open your crawler",
+            "Text": "<b>{name}</b> is a copy made for this tutorial. Yours isn’t touched. Click it to open its sheet."
+          },
+          "Tab": {
+            "Title": "The Actions tab",
+            "Text": "Press it."
+          },
+          "Browse": {
+            "Title": "Find an action",
+            "Text": "You can only message people you’ve bumped fists with, so you need that action. Press the magnifying glass."
+          },
+          "Add": {
+            "Title": "Add Bump Fists",
+            "Text": "We searched for it. Press the plus to add it to your sheet."
+          },
+          "Added": {
+            "Title": "It’s on your list",
+            "Text": "Bump Fists is now one of your actions. You only do this part once."
+          }
+        },
+        "bump": {
+          "Title": "Bumping fists",
+          "Select": {
+            "Title": "Select yourself",
+            "Text": "Click your crawler’s token."
+          },
+          "Target": {
+            "Title": "Target the other person",
+            "Text": "This is the Practice Shopkeeper. Crawlers, friendly NPCs, mercenaries and tourists all count."
+          },
+          "Use": {
+            "Title": "Use Bump Fists",
+            "Text": "Press its picture on your sheet."
+          },
+          "Card": {
+            "Title": "You’ve met",
+            "Text": "Now each of you can message the other. Your own party never needs this."
+          }
+        },
+        "chats": {
+          "Title": "Sending a message",
+          "Open": {
+            "Title": "Open the Chat Log",
+            "Text": "This button. It also counts your unread messages."
+          },
+          "Window": {
+            "Title": "The Chat Log",
+            "Text": "Chats on the left, and what’s been said on the right. Your GM can read all of it."
+          },
+          "As": {
+            "Title": "Who’s talking",
+            "Text": "If you play more than one character, pick who’s writing."
+          },
+          "New": {
+            "Title": "Start a chat",
+            "Text": "Press <b>New chat</b>."
+          },
+          "Pick": {
+            "Title": "Pick who",
+            "Text": "Everyone you’ve met is here, the shopkeeper included. Tick one person, or several for a group, then press the button at the bottom."
+          },
+          "Write": {
+            "Title": "Write",
+            "Text": "Here’s that chat. Type and press Enter. Point at one of your own messages to change or delete it."
+          },
+          "Threads": {
+            "Title": "Your chats",
+            "Text": "Every chat you’re in stays on this list, including your party’s and any quest your GM opens."
+          }
+        }
+      },
+      "Gear": {
+        "Title": "Gear, Loot and Rest",
+        "Summary": "Put gear on, loot a body and rest up.",
+        "wear": {
+          "Title": "Wearing gear",
+          "Actors": {
+            "Title": "Open the Actors tab",
+            "Text": "Your characters are listed here."
+          },
+          "Entry": {
+            "Title": "Open your crawler",
+            "Text": "<b>{name}</b> is a copy made for this tutorial. Yours isn’t touched. Click it to open its sheet."
+          },
+          "Tab": {
+            "Title": "The Inventory tab",
+            "Text": "Everything you carry. Press it."
+          },
+          "Open": {
+            "Title": "Open your equipment",
+            "Text": "Press this to see what you’re wearing."
+          },
+          "Doll": {
+            "Title": "Equipment slots",
+            "Text": "Drag gear from your inventory onto the slot it fits. Click something you’re wearing to read about it. If it’s part of a set, its sheet says so."
+          },
+          "Rings": {
+            "Title": "Accessories",
+            "Text": "Rings, necklaces and the like go down here."
+          }
+        },
+        "loot": {
+          "Title": "Looting a body",
+          "Body": {
+            "Title": "Double-click the body",
+            "Text": "This rat’s dead. In a game, a small gold bag shows on a body you can loot now. Double-click it."
+          },
+          "Window": {
+            "Title": "What it had",
+            "Text": "Its gold and everything it carried. Whoever killed it may get the first look. Chests open the same way."
+          },
+          "Take": {
+            "Title": "Take it all",
+            "Text": "<b>Take</b> gets you one thing. Press <b>Take all</b> for everything."
+          },
+          "Took": {
+            "Title": "It’s in your inventory",
+            "Text": "Items land here, and gold goes into your purse."
+          },
+          "Give": {
+            "Title": "Giving things away",
+            "Text": "Drag an item from here onto another crawler’s token or sheet to give it to them."
+          },
+          "Boxes": {
+            "Title": "Loot boxes",
+            "Text": "Boxes you’ve won wait here, sealed. You open them in a safe room, during upkeep."
+          }
+        },
+        "rest": {
+          "Title": "Resting and upkeep",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open Party Upkeep",
+            "Text": "This button, or the one at the bottom of your sheet’s sidebar."
+          },
+          "Who": {
+            "Title": "Who’s taking part",
+            "Text": "Tick your crawler."
+          },
+          "Rest": {
+            "Title": "Rests",
+            "Text": "Short, long or full. Hover over one to see how long it takes. Longer rests bring back more, and clear more debuffs."
+          },
+          "Grow": {
+            "Title": "Getting better",
+            "Text": "Open loot boxes, roll for skills you’ve used, and grind for hours toward your next level."
+          },
+          "Ask": {
+            "Title": "Asking the GM",
+            "Text": "Unless your GM has turned it off, what you pick goes to them to approve."
+          }
+        }
+      },
+      "Looks": {
+        "Title": "Tokens and Headshots",
+        "Summary": "Turn your portrait into a token, and pick your face for boss battles.",
+        "token": {
+          "Title": "Making a token",
+          "Actors": {
+            "Title": "Open the Actors tab",
+            "Text": "Your characters are listed here."
+          },
+          "Entry": {
+            "Title": "Open your crawler",
+            "Text": "<b>{name}</b> is a copy made for this tutorial. Yours isn’t touched. Click it to open its sheet."
+          },
+          "Menu": {
+            "Title": "Open the sheet’s menu",
+            "Text": "Press the three dots at the top of the sheet."
+          },
+          "Make": {
+            "Title": "Choose Make token",
+            "Text": "Press this line in the menu."
+          },
+          "Window": {
+            "Title": "The token maker",
+            "Text": "It starts from your portrait. Nothing is saved until you say so."
+          },
+          "Image": {
+            "Title": "Another picture",
+            "Text": "Press this to use something other than your portrait."
+          },
+          "Preview": {
+            "Title": "Place your picture",
+            "Text": "Drag it until your face is where you want it. The ring is the edge of your token."
+          },
+          "Zoom": {
+            "Title": "Zoom",
+            "Text": "Slide this, or scroll over the picture."
+          }
+        },
+        "finish": {
+          "Title": "Finishing it",
+          "Look": {
+            "Title": "Ring and border",
+            "Text": "Choose the ring, its colors and what shows behind you."
+          },
+          "Pop": {
+            "Title": "Popping out",
+            "Text": "Open this to let your head, hands or weapon reach past the ring. <b>Auto-select</b> does most of it, and the brush fixes the rest."
+          },
+          "Use": {
+            "Title": "Save it",
+            "Text": "<b>Use token</b> saves it, and changes your tokens already on the map. If you only see <b>Download</b>, send that file to your GM."
+          }
+        },
+        "headshot": {
+          "Title": "Making a headshot",
+          "Menu": {
+            "Title": "Back to the menu",
+            "Text": "A headshot is your face on the screen that starts a boss battle. Press the three dots again."
+          },
+          "Make": {
+            "Title": "Choose Make headshot",
+            "Text": "Press this line."
+          },
+          "Window": {
+            "Title": "The headshot maker",
+            "Text": "It starts from your portrait, too."
+          },
+          "Crop": {
+            "Title": "Frame your face",
+            "Text": "Drag the picture until your face fills the square."
+          },
+          "Zoom": {
+            "Title": "Zoom",
+            "Text": "Slide this to get closer."
+          },
+          "Save": {
+            "Title": "Save it",
+            "Text": "<b>Use as headshot</b> keeps it. Without one, your portrait is used."
+          }
+        }
+      },
+      "CompendiumTour": {
+        "Title": "Compendium Browser",
+        "Summary": "Find any skill, spell, item or creature, and put it where you want it.",
+        "find": {
+          "Title": "Finding things",
+          "Tab": {
+            "Title": "The Compendium tab",
+            "Text": "Everything that comes with the game and its modules is stored here."
+          },
+          "Open": {
+            "Title": "Open the browser",
+            "Text": "This searches all of it at once. <b>Shift+Space</b> does the same from anywhere."
+          },
+          "Tabs": {
+            "Title": "What are you after?",
+            "Text": "One tab for each kind of thing. Try a few."
+          },
+          "Search": {
+            "Title": "Search",
+            "Text": "Any part of a name, or a tag. Sort the list underneath."
+          },
+          "Filters": {
+            "Title": "Filters",
+            "Text": "Tick as many as you like. The number beside each is how many entries it has."
+          },
+          "Sources": {
+            "Title": "Where it comes from",
+            "Text": "Pick which compendiums to search. <b>World</b> is what your GM made for this game."
+          }
+        },
+        "use": {
+          "Title": "Using what you find",
+          "Row": {
+            "Title": "Read it",
+            "Text": "Click a row to open its entry."
+          },
+          "Drag": {
+            "Title": "Drag it",
+            "Text": "Drag a row onto a sheet to add it there. A GM can drag a creature onto the map."
+          },
+          "Add": {
+            "Title": "Or add it",
+            "Text": "Opened from a magnifying glass on a sheet, each row also gets a plus that adds it to that sheet. The Crawler Sheet tutorial shows you how."
+          }
+        }
+      },
+      "Practice": {
+        "Bite": "Bite",
+        "Mob": "Practice Rat",
+        "Flavor": "A rat with nothing better to do.",
+        "Crawler": "Practice Crawler",
+        "Room": "Practice Room",
+        "Pet": "Practice Dog",
+        "Sword": "Sword Strike",
+        "Boss": "Practice Boss",
+        "Npc": "Practice Shopkeeper",
+        "Chest": "Practice Chest",
+        "Space": "Practice Space",
+        "Weapon": "Practice Sword",
+        "Effect": "Practice Effect",
+        "Set": "Practice Set",
+        "Box": "Practice Box",
+        "Preparing": "Getting your practice room ready…",
+        "CopyOf": "{name} (practice)",
+        "SwordSkill": "Practice Swordsmanship",
+        "Shield": "Practice Shield",
+        "Spell": "Practice Spark",
+        "SpellText": "A small bolt of lightning.",
+        "Potion": "Practice Healing Potion",
+        "Table": "Practice Alchemy Table",
+        "Herb": "Practice Herb",
+        "Water": "Practice Water",
+        "Salve": "Practice Salve",
+        "SalveText": "Smells awful. Works fine.",
+        "Mount": "Practice Pony",
+        "Loot": "Shiny Button",
+        "Tonic": "Herbal Tonic",
+        "TonicCard": "It works. Bitter, but it works.",
+        "Journal": "Practice Journal",
+        "Page1": "What we know",
+        "Page2": "Rumors",
+        "PageText": "The rats are up to something."
+      },
+      "NeedScene": "Open a scene first, then start this again.",
+      "GmParty": {
+        "Title": "Set Up Your Party",
+        "Summary": "Who is in the party, who is watching, and the frames everyone sees.",
+        "members": {
+          "Title": "Who’s in",
+          "Tab": {
+            "Title": "Open the Actors tab",
+            "Text": "Press it."
+          },
+          "Entry": {
+            "Title": "Right-click a crawler",
+            "Text": "This is a practice crawler. Right-click it."
+          },
+          "Add": {
+            "Title": "Add to Party",
+            "Text": "In your game, choose this. Until you do, the party is every crawler a player owns."
+          },
+          "Build": {
+            "Title": "A new crawler",
+            "Text": "<b>Create Actor</b> has the character builder in it, for you or for a player who can’t create actors."
+          },
+          "Frames": {
+            "Title": "Crawler frames",
+            "Text": "The whole party, on everyone’s screen. As GM you can drag a health bar to set it, and click an effect’s icon to add a stack."
+          },
+          "Shown": {
+            "Title": "Which party you see",
+            "Text": "With more than one party, this switches yours. No one else’s view changes."
+          }
+        },
+        "parties": {
+          "Title": "More than one party",
+          "Open": {
+            "Title": "Open the Parties window",
+            "Text": "Press the group icon on the crawler frames."
+          },
+          "Window": {
+            "Title": "The Parties window",
+            "Text": "Everyone in your game, sorted into parties."
+          },
+          "Name": {
+            "Title": "The players’ party",
+            "Text": "Give it a name, and see who’s in it."
+          },
+          "Others": {
+            "Title": "Other parties",
+            "Text": "Rival crawlers, or a second group of players. Each gets its own frames, Party Screen and chat."
+          },
+          "Solo": {
+            "Title": "Solo crawlers",
+            "Text": "Anyone in no party at all."
+          },
+          "Viewers": {
+            "Title": "Viewers",
+            "Text": "For people who only watch, such as a stream’s audience. Pick the party each of them follows. They see its frames, its chats and what its crawlers see."
+          }
+        }
+      },
+      "GmUpkeep": {
+        "Title": "Upkeep and Time",
+        "Summary": "Rests, leveling, grinding, and the clock that is counting down.",
+        "upkeep": {
+          "Title": "Party Upkeep",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open Party Upkeep",
+            "Text": "Press this button."
+          },
+          "Who": {
+            "Title": "Who’s taking part",
+            "Text": "Tick the crawlers, or drag more in from the Actors tab. A party’s heading ticks all of it."
+          },
+          "Rest": {
+            "Title": "Rest",
+            "Text": "Heals them, clears what a rest clears and moves the clock once for everyone."
+          },
+          "Manage": {
+            "Title": "Character Management",
+            "Text": "Loot boxes, advancement, grinding, stat points, levels and awards."
+          },
+          "Loot": {
+            "Title": "Loot Management",
+            "Text": "<b>Auto-loot</b> gives out random boxes. The <b>Item Generator</b> makes one item. Players don’t see this box."
+          }
+        },
+        "advance": {
+          "Title": "Getting better",
+          "Mid": {
+            "Title": "Skill Advancement",
+            "Text": "Mid-floor. Every skill a crawler has marked rolls to go up a Rank, up to Rank 5."
+          },
+          "Floor": {
+            "Title": "End Floor",
+            "Text": "Advancement for the end of a floor, then on to the next one."
+          },
+          "Grind": {
+            "Title": "Grinding",
+            "Text": "Five productive hours a day, then Endurance checks. Each player picks where their crawler’s hours go, on their own screen."
+          },
+          "Asking": {
+            "Title": "Players asking",
+            "Text": "Players can only ask for upkeep if you allow it here, in <b>Game Settings</b>. Their requests come to you in chat, to approve or decline."
+          }
+        },
+        "time": {
+          "Title": "Time and Timers",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "The clock",
+            "Text": "Time and Timers has its own button. Press it."
+          },
+          "Skip": {
+            "Title": "Skip time",
+            "Text": "Moves everything on at once: cooldowns, effects, countdowns and the floor."
+          },
+          "Clock": {
+            "Title": "Running the clock",
+            "Text": "Starts it in real time. Pausing the game or starting a fight stops it."
+          },
+          "Floor": {
+            "Title": "Floor collapse",
+            "Text": "How long this floor has left. Set it when the party arrives."
+          },
+          "Add": {
+            "Title": "More countdowns",
+            "Text": "A bomb, a deadline, a boss that’s waking up. You choose whether players can see each one."
+          }
+        }
+      },
+      "GmAwards": {
+        "Title": "Awards and Loot Boxes",
+        "Summary": "Give achievements and boxes, and decide what the boxes hold.",
+        "awards": {
+          "Title": "Crawler Awards",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Upkeep": {
+            "Title": "Open Party Upkeep",
+            "Text": "Press this button."
+          },
+          "Open": {
+            "Title": "Awards",
+            "Text": "Tick who’s getting something, then press this. It also offers itself when a boss dies."
+          },
+          "Window": {
+            "Title": "Crawler Awards",
+            "Text": "Here it is, for one crawler."
+          },
+          "Who": {
+            "Title": "Who gets it",
+            "Text": "Tick one crawler or several. All of them get everything below."
+          },
+          "Numbers": {
+            "Title": "AI Favor and Popularity",
+            "Text": "Type a total, or +5 or -2 to change what they have."
+          },
+          "Achievement": {
+            "Title": "An achievement",
+            "Text": "Drop one in from a compendium, or write your own. The System AI announces it in chat."
+          },
+          "Box": {
+            "Title": "A loot box",
+            "Text": "Generate one now, prepare one yourself, or leave it to roll when it’s opened."
+          },
+          "Give": {
+            "Title": "Award",
+            "Text": "Each crawler gets a card with <b>Undo award</b>, which works until the box is opened."
+          }
+        },
+        "box": {
+          "Title": "A box by hand",
+          "Tab": {
+            "Title": "Open the Items tab",
+            "Text": "Press it."
+          },
+          "Create": {
+            "Title": "Make a box",
+            "Text": "<b>Create Item</b>, with the type <b>Loot Box</b>."
+          },
+          "Row": {
+            "Title": "Open it",
+            "Text": "We made one for practice. Click it."
+          },
+          "Sheet": {
+            "Title": "A loot box",
+            "Text": "An item like any other."
+          },
+          "Tier": {
+            "Title": "Tier and type",
+            "Text": "These decide what it rolls when nothing is sealed inside."
+          },
+          "Fill": {
+            "Title": "Fill it",
+            "Text": "Drop items here to seal them in, or let <b>Prepare contents</b> do it. Players see none of it until they open the box."
+          },
+          "Held": {
+            "Title": "Boxes they already have",
+            "Text": "This count on a crawler’s Inventory tab is a button for you. It lists their boxes, and you can still change what’s inside."
+          }
+        },
+        "manager": {
+          "Title": "Loot Box Manager",
+          "Settings": {
+            "Title": "Open the Settings tab",
+            "Text": "Press it."
+          },
+          "Configure": {
+            "Title": "Open Game Settings",
+            "Text": "Press this button."
+          },
+          "Category": {
+            "Title": "Open the CrawlSpace tab",
+            "Text": "Press it."
+          },
+          "Open": {
+            "Title": "Loot Box Manager",
+            "Text": "Press it."
+          },
+          "Window": {
+            "Title": "What random boxes hold",
+            "Text": "Everything about boxes that fill themselves."
+          },
+          "Systems": {
+            "Title": "Loot systems",
+            "Text": "The active one fills every random box. <b>Default</b> and <b>Homebrew</b> never change. Editing one makes you a copy."
+          },
+          "Quick": {
+            "Title": "Quick Settings",
+            "Text": "More loot or less, more gold or none."
+          },
+          "Tools": {
+            "Title": "The other tools",
+            "Text": "Edit one box or many, and open a thousand in the simulator to see what comes out."
+          }
+        }
+      },
+      "GmLooting": {
+        "Title": "Bodies, Chests and Shops",
+        "Summary": "Put loot on the map, and let an NPC sell things.",
+        "bodies": {
+          "Title": "Looting the dead",
+          "How": {
+            "Title": "Players do the work",
+            "Text": "This practice rat’s dead. Players double-click a dead mob’s token and take what they want."
+          },
+          "Items": {
+            "Title": "What it carries",
+            "Text": "You can double-click it too, and get its sheet. Everything in this list can be looted. Drop things here before the fight."
+          },
+          "Gold": {
+            "Title": "Gold",
+            "Text": "Type an amount, or leave it blank to have it rolled for the mob’s floor when it dies. <b>Reward ×</b> makes that roll richer."
+          },
+          "First": {
+            "Title": "Killer loots first",
+            "Text": "Whoever landed the last hit gets a head start. Change how long, or turn it off, here in <b>Game Settings</b>."
+          }
+        },
+        "chests": {
+          "Title": "Loot chests",
+          "Tab": {
+            "Title": "Open the Actors tab",
+            "Text": "Press it."
+          },
+          "Make": {
+            "Title": "Make a chest",
+            "Text": "<b>Create Actor</b>, with the type <b>Loot Chest</b>. A chest is only an inventory."
+          },
+          "Row": {
+            "Title": "Open it",
+            "Text": "We made one for practice. Click it. To put a chest on the map, drag it there from here."
+          },
+          "Fill": {
+            "Title": "Fill it",
+            "Text": "Drop items anywhere on this window, and set its gold."
+          },
+          "Lock": {
+            "Title": "Lock it",
+            "Text": "While it’s locked, players can’t see or take what’s inside."
+          },
+          "Switches": {
+            "Title": "Item switches",
+            "Text": "<b>∞</b> gives everyone a copy. The lock keeps one item back. The eye picks who can see it."
+          }
+        },
+        "shops": {
+          "Title": "Merchants",
+          "Rule": {
+            "Title": "Turn on the rule",
+            "Text": "Shops are part of the <b>Item Economy</b> house rule. In <b>Game Settings</b>, press <b>Homebrew</b> and turn this on."
+          },
+          "Tick": {
+            "Title": "Make an NPC a merchant",
+            "Text": "With the rule on, open an NPC’s sheet and tick <b>Merchant</b>."
+          },
+          "Sheet": {
+            "Title": "A merchant",
+            "Text": "It now has a Shop tab."
+          },
+          "Head": {
+            "Title": "Set it up",
+            "Text": "The gear picks what it trades in, its purse and its services. It can also be a Bopca, who keeps a safe room."
+          },
+          "Stock": {
+            "Title": "Its stock",
+            "Text": "Drop items here to sell them. You can change any price on its row."
+          }
+        }
+      },
+      "GmMobs": {
+        "Title": "Bestiary and Encounters",
+        "Summary": "Find a creature, build a fair fight, and meet the NPCs. Make an Actor covers a mob’s own sheet.",
+        "bestiary": {
+          "Title": "The Bestiary",
+          "Tab": {
+            "Title": "Open the Actors tab",
+            "Text": "Press it."
+          },
+          "Open": {
+            "Title": "Open the Bestiary",
+            "Text": "Every creature you have. Press this button."
+          },
+          "Search": {
+            "Title": "Find one",
+            "Text": "By name, kind or book."
+          },
+          "Card": {
+            "Title": "A card",
+            "Text": "Drag the picture onto the map to place the creature. The buttons show its stats, open its sheet, and change its portrait or token."
+          }
+        },
+        "fight": {
+          "Title": "A fair fight",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open the Encounter Tuner",
+            "Text": "Press this button."
+          },
+          "Tuner": {
+            "Title": "Encounter Tuner",
+            "Text": "How many mobs should there be?"
+          },
+          "Pick": {
+            "Title": "Pick a threat",
+            "Text": "From weak to overwhelming, for your party’s size."
+          },
+          "Result": {
+            "Title": "The answer",
+            "Text": "The number of mobs. The table has it for other party sizes too."
+          },
+          "Npc": {
+            "Title": "NPCs",
+            "Text": "<b>Create Actor</b> makes these too. People have a simpler sheet. Drop a mob on it to use that mob’s stats if a fight breaks out."
+          }
+        }
+      },
+      "GmCombat": {
+        "Title": "Running a Fight",
+        "Summary": "Play one round of a practice fight that only you can see.",
+        "start": {
+          "Title": "Starting",
+          "Room": {
+            "Title": "A practice fight",
+            "Text": "A small room, a crawler and two rats. Only you’re here, and all of it goes away at the end."
+          },
+          "Create": {
+            "Title": "Who’s fighting",
+            "Text": "In your own game, select the tokens, right-click one and press the crossed swords. We’ve done that here."
+          },
+          "Begin": {
+            "Title": "Begin",
+            "Text": "This starts round 1. It first asks if anyone is surprised, and that side loses its turn. We’ll begin for you."
+          },
+          "Phases": {
+            "Title": "The phases",
+            "Text": "Mobs declare, crawlers react, mob actions happen, crawlers act, then Clean Up. Click one to jump to it."
+          }
+        },
+        "declare": {
+          "Title": "Mobs declare",
+          "Aim": {
+            "Title": "Target and select",
+            "Text": "Point at the crawler and press <b>T</b>. Then select the mobs that are attacking them. We’ve done both."
+          },
+          "Button": {
+            "Title": "Declare selected mobs",
+            "Text": "Press it to choose their attacks."
+          },
+          "Targets": {
+            "Title": "Who they’re attacking",
+            "Text": "The crawlers you’ve targeted."
+          },
+          "Mobs": {
+            "Title": "Which attacks",
+            "Text": "One row for each mob you’ve selected. Bosses get several."
+          },
+          "Go": {
+            "Title": "Declare",
+            "Text": "Sends it to chat. The window stays open, so you can aim at the next crawler."
+          }
+        },
+        "react": {
+          "Title": "Crawlers react",
+          "Card": {
+            "Title": "The card",
+            "Text": "Players answer from here, or from a window that pops up for them. The number is what they have to beat."
+          },
+          "Answers": {
+            "Title": "Their answers",
+            "Text": "Evade, Block or Tank. You can press these for a player who’s away."
+          },
+          "Tank": {
+            "Title": "Take it",
+            "Text": "Press <b>Tank all</b> for our crawler."
+          }
+        },
+        "resolve": {
+          "Title": "Mob actions happen",
+          "Roll": {
+            "Title": "Roll the damage",
+            "Text": "One press rolls it for every attack that hit."
+          },
+          "Apply": {
+            "Title": "Apply it",
+            "Text": "The total, with buttons to apply it. DR and resistances are taken off for you, and the next card has <b>Undo</b>."
+          }
+        },
+        "crawlers": {
+          "Title": "Crawlers act",
+          "Turn": {
+            "Title": "Whose turn",
+            "Text": "Everyone who still has to go. Players press <b>End Turn</b>, or you tick them here."
+          },
+          "Economy": {
+            "Title": "Actions and movement",
+            "Text": "What each fighter has left. The small buttons fix a mistake."
+          },
+          "CleanUp": {
+            "Title": "Clean Up",
+            "Text": "Burned, Poisoned and the like deal their damage, and anyone still Dying is dead. Then it’s the next round."
+          },
+          "End": {
+            "Title": "Ending the fight",
+            "Text": "From the same buttons that began it. Ending it also works out injuries."
+          }
+        }
+      },
+      "GmBoss": {
+        "Title": "Boss Battles",
+        "Summary": "The big entrance, the health bar, and what bosses do differently.",
+        "make": {
+          "Title": "Make a boss",
+          "Tab": {
+            "Title": "Open the Actors tab",
+            "Text": "Press it."
+          },
+          "Row": {
+            "Title": "Open a mob",
+            "Text": "This one’s for practice. Click it."
+          },
+          "Kind": {
+            "Title": "Kind",
+            "Text": "Set its kind to <b>Boss</b> and pick a tier. That’s all it takes."
+          },
+          "Points": {
+            "Title": "Stronger stats",
+            "Text": "Bosses start with 5 in every stat, and get far more points to spend."
+          },
+          "Actions": {
+            "Title": "More Actions",
+            "Text": "A boss acts as many times a round as there are crawlers in the fight."
+          },
+          "Menu": {
+            "Title": "Its headshot",
+            "Text": "A face for the entrance. Press the three dots."
+          },
+          "Face": {
+            "Title": "Make headshot",
+            "Text": "In your game, choose this, then crop its face."
+          }
+        },
+        "entrance": {
+          "Title": "The entrance",
+          "Auto": {
+            "Title": "It starts by itself",
+            "Text": "Press <b>Begin</b> on a fight with a boss in it, and everyone’s screen shows both sides facing off, with sound. We’ll skip that, since your players would see it."
+          },
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Hand": {
+            "Title": "Or by hand",
+            "Text": "This button does it whenever you like. Select enemy tokens first to choose who’s on the other side."
+          },
+          "Bar": {
+            "Title": "The health bar",
+            "Text": "Each boss’s health runs across the top of the screen. It has no numbers. Drag it where you like."
+          },
+          "Settings": {
+            "Title": "Your own sound",
+            "Text": "In <b>Game Settings</b>, pick the sound, or turn off the entrance or the bar."
+          }
+        },
+        "after": {
+          "Title": "When it dies",
+          "Stars": {
+            "Title": "Stars",
+            "Text": "Every crawler in the killer’s party gets a star for it, next to their name here."
+          },
+          "Levels": {
+            "Title": "Levels and awards",
+            "Text": "You get a card here with the levels the kill is worth, and an offer to open Crawler Awards."
+          }
+        }
+      },
+      "GmTools": {
+        "Title": "Table Tools",
+        "Summary": "Group checks, falls, travel, chases and the leaderboard.",
+        "tools": {
+          "Title": "Table Tools",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open Table Tools",
+            "Text": "Three rolls that involve the whole table. Press this button."
+          },
+          "Check": {
+            "Title": "Call for a check",
+            "Text": "Pick a skill and a Difficulty, and every player gets a card to roll from. It can count as one roll for the whole party."
+          },
+          "Fall": {
+            "Title": "Falling",
+            "Text": "Select whoever fell and say how far."
+          },
+          "Travel": {
+            "Title": "Travel",
+            "Text": "A pace and some hours. It moves the clock, and tires people out after ten hours."
+          }
+        },
+        "race": {
+          "Title": "Race and Chase",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open it",
+            "Text": "Press this button."
+          },
+          "Window": {
+            "Title": "Race and Chase",
+            "Text": "For anything that’s about being faster."
+          },
+          "Mode": {
+            "Title": "Race or chase",
+            "Text": "A race ranks everyone on each leg. In a chase, the others gain or lose ground on the quarry."
+          },
+          "Add": {
+            "Title": "Who’s in it",
+            "Text": "Select their tokens on the map, then press this."
+          },
+          "Legs": {
+            "Title": "Legs",
+            "Text": "Give each leg a skill, such as Driving or Athletics. Players roll theirs, and NPCs take a set number."
+          },
+          "Post": {
+            "Title": "Share it",
+            "Text": "Posts the standings to chat. It’s all still here if you reload."
+          }
+        },
+        "board": {
+          "Title": "Leaderboard",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open the leaderboard",
+            "Text": "Press this button."
+          },
+          "Window": {
+            "Title": "Leaderboard and Population",
+            "Text": "The Top Ten, and how many crawlers are left on each floor."
+          },
+          "Rows": {
+            "Title": "The Top Ten",
+            "Text": "Type your own names, or start from one of the books’ lists."
+          },
+          "Show": {
+            "Title": "Show the players",
+            "Text": "They can’t see it until you tick this."
+          },
+          "Post": {
+            "Title": "Announce it",
+            "Text": "Or post it to chat."
+          }
+        }
+      },
+      "GmItems": {
+        "Title": "Recipes and New Skills",
+        "Summary": "Let crawlers craft an item, invent a skill, and import homebrew. Make an Item covers the rest.",
+        "recipe": {
+          "Title": "A recipe",
+          "Tab": {
+            "Title": "Open the Items tab",
+            "Text": "Press it."
+          },
+          "Row": {
+            "Title": "Open an item",
+            "Text": "This one’s for practice. Click it."
+          },
+          "Crafting": {
+            "Title": "The Crafting tab",
+            "Text": "Press it."
+          },
+          "Craft": {
+            "Title": "Add a recipe",
+            "Text": "Say what it’s made from and how hard it is, and crawlers can make this item. You also choose who knows the recipe."
+          }
+        },
+        "skill": {
+          "Title": "Skills and spells",
+          "Tab": {
+            "Title": "Back to the Items tab",
+            "Text": "Press it."
+          },
+          "Open": {
+            "Title": "Open the Skill Creator",
+            "Text": "Press this button at the bottom."
+          },
+          "Window": {
+            "Title": "Skill Creator",
+            "Text": "It asks questions and builds the skill from your answers."
+          },
+          "Questions": {
+            "Title": "Answer from the top",
+            "Text": "What it’s for, how it attacks, and what it gets at Ranks 5, 10 and 15."
+          },
+          "Balance": {
+            "Title": "The balance check",
+            "Text": "Tells you when something looks too strong or too weak."
+          },
+          "Import": {
+            "Title": "From a file",
+            "Text": "<b>Import homebrew</b> reads races, classes, skills and spells from a file."
+          }
+        }
+      },
+      "GmStory": {
+        "Title": "Quests and Journals",
+        "Summary": "Offer quests, and write up the places crawlers explore.",
+        "quests": {
+          "Title": "Quests",
+          "Group": {
+            "Title": "The CarlRPG toolbar",
+            "Text": "Press the d20 button."
+          },
+          "Open": {
+            "Title": "Open the Party Screen",
+            "Text": "Quests live here. Press this button."
+          },
+          "Tab": {
+            "Title": "The Quests tab",
+            "Text": "Press it."
+          },
+          "Add": {
+            "Title": "Write one",
+            "Text": "A name, a reward, stages to tick off, and links to people and places."
+          },
+          "Status": {
+            "Title": "Offering it",
+            "Text": "Players only see a quest once you set it to accepted. Until then it’s your notes."
+          },
+          "Log": {
+            "Title": "Open the Chat Log",
+            "Text": "Press this button."
+          },
+          "Chat": {
+            "Title": "Quest chats",
+            "Text": "A quest can have its own chat. The scroll button opens one."
+          },
+          "Npc": {
+            "Title": "Talking as an NPC",
+            "Text": "You can write as anyone. Pick them here."
+          }
+        },
+        "places": {
+          "Title": "Places",
+          "Tab": {
+            "Title": "Open the Journal tab",
+            "Text": "Press it."
+          },
+          "Open": {
+            "Title": "Atlas Journals",
+            "Text": "Write-ups for anything from a neighborhood to a whole floor. Press this button."
+          },
+          "Menu": {
+            "Title": "Pick a size",
+            "Text": "A borough holds neighborhoods, a city holds boroughs, and so on up. A borough’s page can make a <b>Field Guide</b>, which is safe to hand to players."
+          },
+          "Builder": {
+            "Title": "The neighborhood builder",
+            "Text": "Three steps: a name, its quarters, and its boss. You can leave gaps and come back."
+          },
+          "Body": {
+            "Title": "Fill it in",
+            "Text": "Mobs, traps and loot are links, so you can drag them straight from the journal onto the map."
+          }
+        }
+      },
+      "GmHomebrew": {
+        "Title": "Spaces, Sets and House Rules",
+        "Summary": "Optional extras from the community, and where to turn them on.",
+        "rules": {
+          "Title": "The Homebrew settings",
+          "Settings": {
+            "Title": "Open the Settings tab",
+            "Text": "Press it."
+          },
+          "Configure": {
+            "Title": "Open Game Settings",
+            "Text": "Press this button."
+          },
+          "Category": {
+            "Title": "Open the CrawlSpace tab",
+            "Text": "Press it."
+          },
+          "Open": {
+            "Title": "Open Homebrew",
+            "Text": "Press it."
+          },
+          "Window": {
+            "Title": "Everything optional",
+            "Text": "House rules and extras, all in one place."
+          },
+          "List": {
+            "Title": "Turn on what you like",
+            "Text": "Each says what it changes. Most of them are off to begin with."
+          },
+          "Mana": {
+            "Title": "Mana Recovery",
+            "Text": "Quiet hours give back more mana, and crawlers can meditate."
+          },
+          "Economy": {
+            "Title": "Item Economy",
+            "Text": "Prices for everything, and merchants to spend gold at."
+          }
+        },
+        "space": {
+          "Title": "Personal Spaces",
+          "Tab": {
+            "Title": "Open the Actors tab",
+            "Text": "Press it."
+          },
+          "Make": {
+            "Title": "Make a space",
+            "Text": "<b>Create Actor</b>, with the type <b>Personal Space</b>."
+          },
+          "Row": {
+            "Title": "Open it",
+            "Text": "We made one for practice. Click it."
+          },
+          "Members": {
+            "Title": "Who lives here",
+            "Text": "Drop crawlers in. The first one owns it. <b>Here now</b> says who is inside, and only they get its benefits."
+          },
+          "Upgrades": {
+            "Title": "Upgrades",
+            "Text": "Training rooms, better sleep, meals and showers. The magnifying glass finds them."
+          },
+          "Tables": {
+            "Title": "Crafting tables",
+            "Text": "They count for crafting while a member is inside."
+          }
+        },
+        "sets": {
+          "Title": "Gear sets",
+          "Tab": {
+            "Title": "Open the Items tab",
+            "Text": "Press it."
+          },
+          "Make": {
+            "Title": "Make a set",
+            "Text": "<b>Create Item</b>, with the type <b>Gear Set</b>."
+          },
+          "Row": {
+            "Title": "Open it",
+            "Text": "We made one for practice. Click it."
+          },
+          "Pieces": {
+            "Title": "The pieces",
+            "Text": "Drop each piece here. They’re matched by name."
+          },
+          "Bonus": {
+            "Title": "The bonuses",
+            "Text": "Each effect says how many pieces it takes. Wear that many, and it turns on by itself."
+          }
+        }
+      },
+      "GmScene": {
+        "Title": "Scenes and Notes",
+        "Summary": "Line up a map’s grid, use the minimap, and keep a list of things to do.",
+        "map": {
+          "Title": "Your map",
+          "Group": {
+            "Title": "Token controls",
+            "Text": "Press this button."
+          },
+          "Grid": {
+            "Title": "Line up the grid",
+            "Text": "<b>Map grid calibration</b>: draw a box over a few of the map’s own squares, and the grid is set to match."
+          },
+          "Config": {
+            "Title": "Also in the scene’s settings",
+            "Text": "Right-click a scene on the Scenes tab and choose <b>Configure</b>. The same button is on its Grid tab."
+          },
+          "Hide": {
+            "Title": "Hiding the minimap",
+            "Text": "Tick this to have no minimap on this scene, for anyone."
+          },
+          "Minimap": {
+            "Title": "The minimap",
+            "Text": "You see everyone on it, and players only see what their tokens can. Red is hostile, purple is an outsider, and stars are gods or important NPCs."
+          },
+          "Hud": {
+            "Title": "Right-clicking a token",
+            "Text": "You get these buttons around it. CrawlSpace adds its own when they fit: reveal an Elite, lock a chest, or raise a body."
+          }
+        },
+        "todo": {
+          "Title": "To Do",
+          "Group": {
+            "Title": "Journal Notes",
+            "Text": "Press this button."
+          },
+          "Button": {
+            "Title": "Your list",
+            "Text": "The number is what’s left to do. Press it."
+          },
+          "Window": {
+            "Title": "To Do",
+            "Text": "Type something and press Enter. CrawlSpace adds things here too, such as a mob with no race that someone copied."
+          }
+        },
+        "tidy": {
+          "Title": "A tidy sidebar",
+          "Sort": {
+            "Title": "Sorting actors",
+            "Text": "This goes round three orders: by name, by hand and by level. Pets stay under their crawlers."
+          },
+          "Move": {
+            "Title": "Move to folder",
+            "Text": "Lists everything that isn’t in a folder. Tick what you want and move it all at once."
+          }
+        }
+      },
+      "GmSettings": {
+        "Title": "Settings and Players",
+        "Summary": "The options worth knowing, and what your players can do.",
+        "settings": {
+          "Title": "CrawlSpace’s settings",
+          "Settings": {
+            "Title": "Open the Settings tab",
+            "Text": "Press it."
+          },
+          "Configure": {
+            "Title": "Open Game Settings",
+            "Text": "Press this button."
+          },
+          "Category": {
+            "Title": "Open the CrawlSpace tab",
+            "Text": "Press it."
+          },
+          "Combat": {
+            "Title": "Combat",
+            "Text": "Whether phases move on by themselves, and how Actions are counted."
+          },
+          "Upkeep": {
+            "Title": "Upkeep",
+            "Text": "Whether players can ask for upkeep, and whether it applies itself."
+          },
+          "Craft": {
+            "Title": "Crafting",
+            "Text": "What needs your approval, and how long things take."
+          },
+          "Loot": {
+            "Title": "Loot",
+            "Text": "The Loot Box Manager, and who gets to loot a body first."
+          }
+        },
+        "players": {
+          "Title": "What players can do",
+          "Tab": {
+            "Title": "Open the Actors tab",
+            "Text": "Press it."
+          },
+          "Entry": {
+            "Title": "Right-click a crawler",
+            "Text": "This is a practice crawler. Right-click it."
+          },
+          "Own": {
+            "Title": "Configure Ownership",
+            "Text": "Choose this and make the player its <b>Owner</b>. <b>Limited</b> or <b>Observer</b> lets others open the sheet without changing it."
+          },
+          "Pick": {
+            "Title": "Give them their crawler",
+            "Text": "Right-click the player’s name here, choose <b>User Configuration</b> and pick the crawler."
+          },
+          "Make": {
+            "Title": "Making things",
+            "Text": "Under <b>User Permissions</b> in Game Settings, you decide who can create items, actors and journals. That also decides who sees the tutorials about it."
+          },
+          "Teach": {
+            "Title": "These tutorials",
+            "Text": "Players have their own list, from this same tab."
+          }
+        }
+      },
+      "KeyPrompt": "Point at the highlighted token and press {key}.",
+      "DragPrompt": "Drag it onto the other highlighted spot.",
+      "NeedGM": "A GM has to be online for this one. Their Foundry makes your practice room.",
+      "NoRoom": "The practice room couldn’t be made. Try again in a moment.",
+      "Defend": {
+        "Title": "When You’re Attacked",
+        "Summary": "A practice rat bites you: Evade it, take a hit, then heal up.",
+        "evade": {
+          "Title": "Evading",
+          "Card": {
+            "Title": "The rat attacks",
+            "Text": "Its attack shows in chat. In a game it also opens in a window of its own, so you can’t miss it."
+          },
+          "Number": {
+            "Title": "What you’re up against",
+            "Text": "The number to beat, then the damage if it hits."
+          },
+          "Evade": {
+            "Title": "Try to Evade",
+            "Text": "Press <b>Evade</b>. It uses one Action, which then covers every attack on you this round."
+          },
+          "Roll": {
+            "Title": "Roll it",
+            "Text": "Your Evade bonus is already added. Press the button."
+          },
+          "Result": {
+            "Title": "How it went",
+            "Text": "The card now says whether the bite missed. A hit does its damage once everyone has answered. Fail badly, and it hurts more."
+          }
+        },
+        "other": {
+          "Title": "Other answers",
+          "Again": {
+            "Title": "The other rat bites",
+            "Text": "Same card, new attack. You don’t have to Evade."
+          },
+          "Block": {
+            "Title": "Block",
+            "Text": "With a shield equipped and the Shield Block skill, you can roll to Block. The hit still lands, for half the damage."
+          },
+          "Tank": {
+            "Title": "Tank",
+            "Text": "Take the hit and keep your Action for your own turn. Press it."
+          },
+          "Tanked": {
+            "Title": "You took it",
+            "Text": "The card shows your answer. Your GM applies the damage."
+          },
+          "Friends": {
+            "Title": "Helping a friend",
+            "Text": "When a friend is attacked, their card has <b>Catch</b>, to take the hit for them, and <b>Taunt</b>, to make the mob attack you instead."
+          }
+        },
+        "heal": {
+          "Title": "Getting better",
+          "Health": {
+            "Title": "Your Health Bar",
+            "Text": "Ten slots. Damage empties them from the right, and a big hit can empty several."
+          },
+          "Drink": {
+            "Title": "Drink a potion",
+            "Text": "A healing potion is in the second hotlist slot. Press it."
+          },
+          "Apply": {
+            "Title": "Heal yourself",
+            "Text": "Your own token is selected, so this button heals you. To heal a friend, your GM selects their token."
+          },
+          "Healed": {
+            "Title": "Better",
+            "Text": "Those slots are full again. After a fight, resting brings back the remainder."
+          }
+        },
+        "trouble": {
+          "Title": "Debuffs and dying",
+          "Tab": {
+            "Title": "Debuffs",
+            "Text": "This tab lists what’s hurting you."
+          },
+          "Burned": {
+            "Title": "You’re on fire",
+            "Text": "Click its name to read what it does and what ends it. Some debuffs take a rest to clear."
+          },
+          "Dying": {
+            "Title": "At 0 health",
+            "Text": "You’re Dying. Someone has to heal you before your countdown runs out, or you’re dead."
+          }
+        }
+      },
+      "CreateItem": {
+        "Title": "Make an Item",
+        "Summary": "Create a weapon, set its damage, and give it an effect that works by itself.",
+        "create": {
+          "Title": "Creating it",
+          "Tab": {
+            "Title": "Open the Items tab",
+            "Text": "Items made for this game are kept here."
+          },
+          "Create": {
+            "Title": "Press Create Item",
+            "Text": "It’s at the top. If you don’t see it, your GM hasn’t given you permission."
+          },
+          "Name": {
+            "Title": "Give it a name",
+            "Text": "We filled in <b>Practice Sword</b>. In your game, type anything you like."
+          },
+          "Type": {
+            "Title": "Pick its type",
+            "Text": "A weapon, a potion, a skill, a loot box and so on. The type decides what you can fill in, and you can’t change it later."
+          },
+          "Go": {
+            "Title": "Create it",
+            "Text": "Press the button."
+          },
+          "Sheet": {
+            "Title": "Your new item",
+            "Text": "Its sheet opens by itself. Click its picture to change it."
+          }
+        },
+        "details": {
+          "Title": "Filling it in",
+          "Text": {
+            "Title": "Description",
+            "Text": "What people read when they open it. Click the pencil to write."
+          },
+          "Tab": {
+            "Title": "The Details tab",
+            "Text": "Press it."
+          },
+          "Kind": {
+            "Title": "What sort of weapon",
+            "Text": "Its type, its rarity, and the skill it’s used with."
+          },
+          "Damage": {
+            "Title": "Damage bonus",
+            "Text": "This is added to the skill’s own damage. You can use dice, stats and Rank."
+          },
+          "Side": {
+            "Title": "Quantity and value",
+            "Text": "How many there are, and what one is worth."
+          }
+        },
+        "effect": {
+          "Title": "Giving it an effect",
+          "Tab": {
+            "Title": "The Rules tab",
+            "Text": "Press it."
+          },
+          "Add": {
+            "Title": "Create an effect",
+            "Text": "Effects on an item work on whoever has it equipped. Press this button."
+          },
+          "Window": {
+            "Title": "The effect",
+            "Text": "What it does while it’s on. The same window makes buffs, debuffs and conditions."
+          },
+          "Kind": {
+            "Title": "Kind and stacks",
+            "Text": "Whether it’s a buff or a debuff, and how many times it can stack."
+          },
+          "Rule": {
+            "Title": "Rule elements",
+            "Text": "Pick what changes, such as a stat, a skill or a resistance, then by how much. No code needed."
+          }
+        },
+        "use": {
+          "Title": "Using it",
+          "Row": {
+            "Title": "Where it’s kept",
+            "Text": "Everything you make stays on this tab until you delete it. Click it to open it again."
+          },
+          "Give": {
+            "Title": "Giving it to a crawler",
+            "Text": "Drag it from here onto a crawler’s sheet. They get a copy, so you can hand it out as often as you like."
+          }
+        }
+      },
+      "CreateActor": {
+        "Title": "Make an Actor",
+        "Summary": "Create a mob, learn its sheet, put it on the map, or import a character.",
+        "create": {
+          "Title": "Creating it",
+          "Tab": {
+            "Title": "Open the Actors tab",
+            "Text": "Crawlers, mobs, NPCs and pets are all actors."
+          },
+          "Create": {
+            "Title": "Press Create Actor",
+            "Text": "It’s at the top. If you don’t see it, your GM hasn’t given you permission."
+          },
+          "Name": {
+            "Title": "Give it a name",
+            "Text": "We filled in <b>Practice Rat</b>. In your game, type anything you like."
+          },
+          "Type": {
+            "Title": "Pick its type",
+            "Text": "We picked <b>Mob</b>. For a crawler, the <b>Build a crawler</b> button in this window walks you through it."
+          },
+          "Go": {
+            "Title": "Create it",
+            "Text": "Press the button."
+          },
+          "Sheet": {
+            "Title": "Your new actor",
+            "Text": "Its sheet opens by itself. Click its picture to change it."
+          }
+        },
+        "sheet": {
+          "Title": "A mob’s sheet",
+          "Kind": {
+            "Title": "What it is",
+            "Text": "Its kind and boss tier. <b>Elite</b> makes it act as often as a boss does."
+          },
+          "Level": {
+            "Title": "Level and stats",
+            "Text": "A mob has points to spend for its level, and the sheet counts them."
+          },
+          "Side": {
+            "Title": "Defenses",
+            "Text": "Evade, DR and health slots. Click a slot to set its health. Pencils edit what it resists."
+          },
+          "Attacks": {
+            "Title": "Attacks",
+            "Text": "We gave it a bite. Add more with the button on this heading."
+          },
+          "Notes": {
+            "Title": "Flavor text",
+            "Text": "What players read when they hold Shift over its token."
+          }
+        },
+        "use": {
+          "Title": "Using it",
+          "Map": {
+            "Title": "Put it on the map",
+            "Text": "Drag it from here onto the map, and it becomes a token. Each drag makes another one."
+          },
+          "Own": {
+            "Title": "Who can use it",
+            "Text": "Right-click it here and choose <b>Configure Ownership</b> to decide who can see it and who controls it."
+          }
+        },
+        "import": {
+          "Title": "Importing a character",
+          "Button": {
+            "Title": "Import",
+            "Text": "Press this in your game to bring in a character, a party or your whole account from the CrawlSpace app."
+          },
+          "Which": {
+            "Title": "Which file?",
+            "Text": "The <b>.zip</b> has the pictures and maps. The <b>.json</b> doesn’t. Import the same one again to update it, instead of making a copy."
+          }
+        }
+      },
+      "CreateJournal": {
+        "Title": "Make a Journal",
+        "Summary": "Write a handout or your own notes, and choose who can read them.",
+        "create": {
+          "Title": "Creating it",
+          "Tab": {
+            "Title": "Open the Journal tab",
+            "Text": "Notes, handouts and maps are kept here."
+          },
+          "Create": {
+            "Title": "Press Create Journal Entry",
+            "Text": "It’s at the top. If you don’t see it, your GM hasn’t given you permission."
+          },
+          "Name": {
+            "Title": "Give it a name",
+            "Text": "We filled in <b>Practice Journal</b>. In your game, type anything you like."
+          },
+          "Go": {
+            "Title": "Create it",
+            "Text": "Press the button."
+          },
+          "Sheet": {
+            "Title": "Your new journal",
+            "Text": "Pages are listed on the left, and the one you’re reading is on the right."
+          }
+        },
+        "pages": {
+          "Title": "Writing in it",
+          "Edit": {
+            "Title": "Write",
+            "Text": "Point at a page and press its pencil. Save when you’re finished."
+          },
+          "Add": {
+            "Title": "Add a page",
+            "Text": "Press this. You can add writing, a picture, a PDF or a video."
+          },
+          "Added": {
+            "Title": "Another page",
+            "Text": "We made one for you. Click its name to turn to it."
+          }
+        },
+        "share": {
+          "Title": "Sharing it",
+          "Private": {
+            "Title": "It’s yours for now",
+            "Text": "Nobody else can open it, except your GM."
+          },
+          "Share": {
+            "Title": "Let others read it",
+            "Text": "Right-click it here and choose <b>Configure Ownership</b>. <b>Observer</b> lets someone read it, and <b>Owner</b> lets them change it."
+          }
+        }
+      },
+      "RightPrompt": "Right-click what’s highlighted."
     },
     "BuildPicker": {
       "TitleRace": "Race for {name}",
@@ -551,6 +3128,7 @@
       "FromSkills": "From skills",
       "FromBuild": "From race, class & background",
       "FromAchievements": "From achievements",
+      "FromDeity": "From their god",
       "Suppressed": {
         "benefit": "On its ability",
         "expired": "Expired",
@@ -558,6 +3136,7 @@
         "unequipped": "Not equipped",
         "rank": "Rank too low",
         "rankPast": "Rank too high",
+        "worship": "Not granted now",
         "off": "Off",
         "cast": "When cast"
       },
@@ -675,6 +3254,9 @@
       "RankRolled": "{name}: the tome's Rank is {rank}."
     },
     "Achievement": {
+      "AwardedFor": "Awarded for",
+      "AwardedForHint": "What a crawler did to earn it. Shown and searched in the Compendium Browser.",
+      "EarnedBy": "Earned by",
       "Reward": "Reward",
       "Rewards": "Linked rewards",
       "RewardsHint": "Drop items or loot boxes here (or on Reward or Contains) to link them. A crawler who receives this achievement receives them too.",
@@ -1613,6 +4195,263 @@
       "RollOn": "Roll the {cell}",
       "CellTitle": "{tier} {type} Box",
       "Missing": "{name} wasn’t found"
+    },
+    "Worship": {
+      "Setting": "Daily offering reminders",
+      "SettingHint": "When the game day turns over, the GM gets a card naming every crawler who worships a god and made no offering that day, with buttons for whether they did.",
+      "Ranking": "Ranking in the church",
+      "Tier": {
+        "0": "Not a worshiper",
+        "1": "Acolyte",
+        "2": "Devotee",
+        "3": "Zealot"
+      },
+      "TierHint": "The lowest ranking this works from. A god's benefits stop while their worshiper is shunned, fallen or behind on offerings.",
+      "Field": {
+        "favoredStat": "Signature stat",
+        "rival": "Rival",
+        "favoredSkills": "Signature Skills",
+        "favoredSpells": "Signature Spells",
+        "sponsor": "Likely Sponsor",
+        "temple": "Temple",
+        "priest": "High priest",
+        "symbol": "Symbol",
+        "smite": "Signature smite"
+      },
+      "DailyOffering": "Daily offering",
+      "NoOffering": "None required",
+      "Offer": "Make offering",
+      "OfferedToday": "Offered today",
+      "PayTithe": "Pay tithe",
+      "Join": "Worship {deity}",
+      "Leave": "Leave the faith",
+      "LeaveAsk": "{name} leaves {deity} by choice. The gods smite those who do. Go on?",
+      "Left": "{name} turns away from {deity}.",
+      "Streak": "{days} days in a row (Boon in {left})",
+      "Owed": "{gold} gold owed ({percent}% of loot)",
+      "Standing": {
+        "none": "Not worshiping",
+        "good": "In good standing",
+        "behind": "Benefits lost: {days} missed",
+        "shunned": "Shunned until penance is paid",
+        "fallen": "Fallen from grace"
+      },
+      "Ranked": "{name} is now {rank} of {deity}. {tithe}% of looted gold belongs to the god.",
+      "CannotWorship": "{name} has fallen from grace and can't worship any god.",
+      "OneGod": "{name} already has a god: {deity}. Remove that one from their sheet first.",
+      "NoDeity": "{name} no longer has a god.",
+      "ZealotSkill": "Signature Skill that can reach Rank 16",
+      "Zealot": "Zealot",
+      "ZealotGift": "Zealot of {deity}",
+      "AlreadyOffered": "Today's offering is already made.",
+      "Offered": "{name} makes the day's offering to {deity} ({streak} in a row).",
+      "BoonEarned": "{name} has kept faith for {days} days in a row and earns a Boon.",
+      "NothingOwed": "No tithe is owed.",
+      "NoGold": "There is no gold to pay with.",
+      "Paid": "{name} gives {gold} gold to {deity}.",
+      "StillOwed": "{gold} gold is still owed.",
+      "OffenseHint": "They strayed: Shunned with a Divine Debuff; a third offense is a smite",
+      "PenanceHint": "Penance is paid: the benefits return",
+      "ThirdOffense": "{name} has offended {deity} a third time.",
+      "Shunned": "{deity} shuns {name}. The tithe is {tithe}% until penance is paid.",
+      "Atoned": "{name} has paid their penance. {deity} takes them back.",
+      "DivineDebuff": "Divine Debuff",
+      "DebuffName": "Divine Debuff: {kind}",
+      "UntilAmends": "Until amends are made",
+      "Suffers": "{name}: {text}",
+      "DebuffKind": {
+        "stat": "Weakened",
+        "skill": "Unskilled",
+        "movement": "Slowed",
+        "actions": "Hesitant",
+        "resistance": "Exposed",
+        "cooldown": "Sluggish",
+        "debuffs": "Lingering",
+        "muted": "Muted"
+      },
+      "Debuff": {
+        "stat": "Their highest stat is halved.",
+        "skill": "Their highest-ranked Skill is halved.",
+        "movement": "Their movement is halved.",
+        "actions": "One Action, every other round. The sheet takes one Action away; the GM skips the off rounds.",
+        "resistance": "One Immunity or Resistance stops working. The GM picks which.",
+        "cooldown": "Every cooldown takes twice as long. The GM keeps track.",
+        "debuffs": "Every debuff lasts twice as long. The GM keeps track.",
+        "muted": "They are Muted."
+      },
+      "Boon": "Grant a Boon",
+      "BoonWhich": "Boon",
+      "RollD8": "Roll 1d8",
+      "BoonName": "{deity}'s Boon: {kind}",
+      "Blessed": "{name} is blessed.",
+      "BoonKind": {
+        "rankUp": "Skill Rank-Up",
+        "statAdvantage": "Favored Stat",
+        "signatureBuff": "Signature Power",
+        "attackAdvantage": "Sure Strike",
+        "damage": "Mighty Strike",
+        "signatureSkill": "Borrowed Skill",
+        "evade": "Guarded Step",
+        "forgiven": "Forgiven"
+      },
+      "BoonText": {
+        "rankUp": "A Rank-Up Check now for one of the god's signature Skills (once per Skill each floor).",
+        "statAdvantage": "Advantage on Checks with one stat for 30 hours.",
+        "signatureBuff": "The god's own buff on them, or its debuff on every enemy they meet, for 30 hours. The GM sets what it does.",
+        "attackAdvantage": "Advantage with one attack Skill or Spell for 30 hours.",
+        "damage": "The stat modifier counts twice in one attack's damage for 30 hours.",
+        "signatureSkill": "One of the god's signature Skills at Rank 5 for 30 hours.",
+        "evade": "Advantage on Evade Checks for 30 hours.",
+        "forgiven": "Every offense is forgiven, and penance is waived."
+      },
+      "PickSignature": "Signature Skill",
+      "PickAttack": "Skill or Spell",
+      "NoRankUp": "{name} has no signature Skill left to rank up this floor.",
+      "NoAttacks": "{name} has no attack Skill or Spell.",
+      "NoSignature": "{deity} has no signature Skills.",
+      "Smite": "Smite",
+      "SmiteTitle": "{deity} smites {name}",
+      "AGod": "A god",
+      "Watched": "Omniscient Gaze",
+      "UntilNextFloorEnds": "Until the end of the next Floor",
+      "SmiteText": {
+        "signature": "The god's signature smite. The GM plays it out.",
+        "servant": "A mighty servant of the god (a City Boss or stronger) arrives to fight them to the death.",
+        "watched": "The god appears, passes judgment and leaves. Until the end of the next Floor the god sees all they do and can come at any time.",
+        "others": "The god punishes their friends and allies instead. Few crawlers will trust them after this."
+      },
+      "Fallen": "Fallen from Grace",
+      "FallenText": "Three days without an offering. They can't worship any god.",
+      "Fell": "{name} has missed three days and falls from {deity}'s grace.",
+      "FellSmite": "The god wants more than that.",
+      "FellSpared": "This time the god lets {name} be.",
+      "RivalKillHint": "Killed a worshiper of the rival god: a level, once a floor",
+      "RivalGrindHint": "Ground where the Mobs worship the rival god: a level, once a floor",
+      "RivalKill": "{name} killed a worshiper of {rival} and gains a level.",
+      "RivalGrind": "{name} ground among the worshipers of {rival} and gains a level.",
+      "RivalUsed": "{name} already had that level on this floor.",
+      "ARival": "a rival",
+      "NoBenefits": "{name}'s god grants no benefits right now.",
+      "DayTitle": "The day is over",
+      "DayHint": "These worshipers made no offering. Did they?",
+      "Days": "{n} days",
+      "DayOffered": "Offered",
+      "DayMissed": "Missed",
+      "DayResult": {
+        "offered": "Offered",
+        "boon": "Offered, Boon earned",
+        "late": "Missed, made up since",
+        "benefits": "Missed: benefits lost",
+        "debuff": "Missed: Divine Debuff",
+        "fallen": "Fallen from grace"
+      },
+      "GMOnly": "Only the GM can do that."
+    },
+    "Celebrity": {
+      "Title": "Celebrity",
+      "Tab": {
+        "sponsors": "Sponsors",
+        "patron": "Patron",
+        "shows": "Interview Shows"
+      },
+      "GMOnly": "Only the GM can open the Celebrity window.",
+      "NoCrawlers": "There are no crawlers in this world.",
+      "Crawler": "Crawler",
+      "Name": "Name",
+      "Type": "Business",
+      "Reason": "Why they signed",
+      "Sponsor": "Sponsor",
+      "NoSponsor": "No Sponsor yet",
+      "Result": "Check result",
+      "Apply": "Apply",
+      "Send": "Send",
+      "Sign": "New Sponsor",
+      "SignHint": "Up to three, one a floor. Sponsors bid as the fourth, fifth and sixth floors begin.",
+      "SignButton": "Sign",
+      "Replacing": "Replaces a Sponsor who dropped them",
+      "NeedsName": "Give a name first.",
+      "Block": {
+        "full": "They have three Sponsors already.",
+        "floor": "They signed a Sponsor on this floor."
+      },
+      "Signed": "Sponsored by {sponsor}",
+      "SignedText": "{name} has a new Sponsor: {sponsor}.",
+      "SignedOn": "Signed on floor {floor}",
+      "BoxSent": "Sent a box this floor",
+      "Blocked": "No box this floor",
+      "Downgraded": "Next box {n} tier lower",
+      "Drop": "Drops them",
+      "DroppedTitle": "{sponsor} is out",
+      "Play": "Playing to the Sponsors",
+      "PlayHint": "Once a session, from the fourth floor. A Sponsor sends at most one box a floor for it. Pick the result of the crawler's Check.",
+      "Better": "The better box",
+      "PlayTitle": "{name} plays to the Sponsors",
+      "Played": {
+        "box": "{sponsor} sends {name} a {tier} Benefactor Box.",
+        "interest": "A new Sponsor takes notice of {name} and may bid.",
+        "none": "No Sponsor reacts.",
+        "spent": "{sponsor} is pleased, but has sent its box for this floor.",
+        "blocked": "{sponsor} sends {name} no box for playing to it this floor.",
+        "downgrade": "{sponsor} is not impressed. Its next box is a tier lower.",
+        "dropped": "{sponsor} drops {name}. Another Sponsor may take over in about two days."
+      },
+      "SendBox": "Send a Benefactor Box",
+      "SendBoxHint": "For a quest, a thank-you or an emergency. It doesn't count as this floor's box.",
+      "BoxName": "{tier} Benefactor Box",
+      "BoxFrom": "From {sponsor}",
+      "Patron": "Patron",
+      "Attitude": "Attitude",
+      "Attitudes": {
+        "opposed": "Opposed",
+        "reluctant": "Reluctant",
+        "willing": "Willing",
+        "enthusiastic": "Enthusiastic"
+      },
+      "Audition": "Audition for a patron",
+      "AuditionHint": "Three Checks with different Skills. The patron agrees unless they are Opposed at the end.",
+      "StartAudition": "Start audition",
+      "SkipAudition": "Sign now",
+      "SkipHint": "No audition: a patron picked with the Class, or one who took over",
+      "Banned": "They murdered a patron: no other will have them this floor.",
+      "AuditionFor": "Audition for {patron}",
+      "AuditionStatus": "Check {n} of {of} · {attitude}",
+      "AuditionCheckHint": "Have the crawler roll, then pick the Skill and the result.",
+      "AuditionResult": "{skill}: {result}. The patron is {attitude}.",
+      "Forgiving": "failures count for less",
+      "CallOff": "Call it off",
+      "StormsOff": "{patron} storms off.",
+      "PatronAgrees": "{patron} is now {name}'s patron.",
+      "PatronRefuses": "{patron} turns {name} down.",
+      "PatronOf": "Patron: {patron}",
+      "EndPatron": "End the patronage",
+      "Murdered": "Murdered by the crawler",
+      "MurderedText": "{name} murdered their patron, {patron}. No one else will take them on this floor.",
+      "PatronQuest": "Patron quest",
+      "QuestHint": "One at a time.",
+      "RollQuest": "Roll a quest",
+      "RollFavor": "Roll a favor",
+      "QuestDone": "Done",
+      "QuestDoneText": "{name} has done what {patron} asked:",
+      "Gig": "Performance",
+      "GigHint": "One hour at a venue the patron booked. Pays the Skill's Rank × (10 + floor + modifier): double for an Amazing Success, triple for a Critical, half for a failure. The patron takes 20%.",
+      "Modifier": "Modifier",
+      "Pay": "Pay out",
+      "GigText": "{name} performs with {skill} ({result}) for {total} gold. {patron} takes {cut}, {name} keeps {gold}.",
+      "Show": "Interview show",
+      "ShowWith": "{show} with {host}",
+      "Host": "Host",
+      "Guests": "Guests",
+      "GuestsHint": "Pick each guest's result. The Popularity beside it can be changed: a great guest can share the fame (+1 for the whole party), and an awful one can lose the host instead of a second point.",
+      "WrapShow": "That's a wrap",
+      "GuestLine": "{name}: {result}, {change} Popularity",
+      "NoGuests": "Tick at least one guest.",
+      "Table": {
+        "quirk": "Show quirk",
+        "greenRoom": "Green room",
+        "cruel": "Cruel host",
+        "gift": "Gift",
+        "late": "Return trip"
+      }
     },
     "Leaderboard": {
       "Title": "Leaderboard & Population",
@@ -2673,7 +5512,7 @@
         "items": "Items",
         "lootBoxes": "Loot Boxes",
         "abilities": "Abilities & Actions",
-        "build": "Races & Classes",
+        "build": "Races, Classes & Gods",
         "achievements": "Achievements",
         "bestiary": "Bestiary",
         "companions": "Pets & Mounts",
@@ -2708,6 +5547,7 @@
         "Stage": "Background Stage",
         "Species": "Species",
         "Rewards": "Rewards",
+        "EarnedBy": "Earned By",
         "MobKind": "Kind",
         "Creature": "Creature Type",
         "Size": "Size",

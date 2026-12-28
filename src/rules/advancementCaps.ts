@@ -14,14 +14,19 @@ export function advancementCap(
   // Ranks past 15 can be earned on any floor where an ability allows them (their benefits wait for the Sixth
   // Floor: rankBenefitCap in rules/crb-rules.ts). `floor` is kept for callers.
   void floor
-  return abilities.some((ability) => {
+  if (abilities.some(allowsTwenty)) return 20
+  // A cap between the two: a Zealot's signature Skill can reach Rank 16.
+  const caps = abilities.flatMap((ability) => ability.properties?.effects ?? []).filter((effect) => effect.type === 'rankCap' && names(effect.target))
+  return Math.max(15, ...caps.map((effect) => Math.min(20, Math.floor(Number(effect.value)) || 0)))
+
+  function names(target?: string) {
+    return target?.trim() === '*' || (target ?? '').split(/[,;\n]/).some((entry) => entry.trim().toLowerCase() === normalized)
+  }
+  function allowsTwenty(ability: (typeof abilities)[number]) {
     if (
       ability.properties?.effects?.some(
         (effect) =>
-          effect.type === 'rankCap' &&
-          Number(effect.value) === 20 &&
-          (effect.target?.trim() === '*' ||
-            (effect.target ?? '').split(/[,;\n]/).some((target) => target.trim().toLowerCase() === normalized)),
+          effect.type === 'rankCap' && Number(effect.value) === 20 && names(effect.target),
       )
     )
       return true
@@ -31,7 +36,5 @@ export function advancementCap(
       !/(?:cannot|can't|may not)\s+(?:reach|advance to)\s+rank\s*20/.test(text) &&
       (/all\s+(?:skills|spells)/.test(text) || (normalized.length > 0 && text.includes(normalized)))
     )
-  })
-    ? 20
-    : 15
+  }
 }

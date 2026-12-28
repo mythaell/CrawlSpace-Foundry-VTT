@@ -138,9 +138,12 @@ export class CompendiumBrowser extends HandlebarsApplicationMixin(ApplicationV2)
 
   static PARTS = { main: { template: 'systems/crawlspace/templates/apps/compendium-browser.hbs' } }
 
+  static #opening: CompendiumBrowser | null = null
+
   /** Open (or bring forward) the browser on a tab, with a preset. */
   static open(tabId = 'skills', options: { filter?: string; opener?: HTMLElement | null } = {}) {
-    const app = (foundry.applications.instances.get(ID) as CompendiumBrowser | undefined) ?? new CompendiumBrowser()
+    // Foundry lists a window only once it has drawn; opened again before that, it must not become a second one.
+    const app = (foundry.applications.instances.get(ID) as CompendiumBrowser | undefined) ?? (this.#opening ??= new CompendiumBrowser())
     app.show(tabId, options)
     return app
   }
@@ -341,11 +344,11 @@ export class CompendiumBrowser extends HandlebarsApplicationMixin(ApplicationV2)
   #row(entry: BrowserEntry) {
     const price = entry.numbers.price
     const badge = entry.badge ? `<span class="browser-badge badge-${esc(entry.badge.toLowerCase().replace(/[^a-z]+/g, '-'))}">${esc(entry.badge)}</span>` : '<span></span>'
-    const cols = [0, 1, 2].map((index) => `<span class="browser-col">${esc(entry.cols[index] ?? '')}</span>`).join('')
+    const cols = [0, 1, 2].map((index) => `<span class="browser-col" data-tooltip="${esc(entry.cols[index] ?? '')}">${esc(entry.cols[index] ?? '')}</span>`).join('')
     const add = this.opener ? `<a class="browser-add" data-add data-tooltip="${esc(t('AddHint', { name: this.opener.title }))}"><i class="fa-solid fa-plus"></i></a>` : ''
     return `<li class="browser-row" draggable="true" data-uuid="${esc(entry.uuid)}" data-document="${entry.documentName}">
       <img src="${esc(entry.img || 'icons/svg/item-bag.svg')}" alt="" loading="lazy">
-      <span class="browser-name"><span class="name">${esc(entry.name)}</span><small${entry.pack === WORLD ? ' class="browser-world"' : ''}>${entry.pack === WORLD ? '<i class="fa-solid fa-earth-americas"></i> ' : ''}${esc(entry.packLabel)}</small></span>
+      <span class="browser-name"><span class="name">${esc(entry.name)}</span><small${entry.pack === WORLD ? ' class="browser-world"' : ''}>${entry.pack === WORLD ? '<i class="fa-solid fa-earth-americas"></i> ' : ''}${esc(entry.packLabel)}</small>${entry.note ? `<span class="browser-note" data-tooltip="${esc(entry.note)}">${esc(entry.note)}</span>` : ''}</span>
       ${badge}${cols}
       <span class="browser-price">${price !== null && price !== undefined ? `${price} <i class="fa-solid fa-coins"></i>` : ''}</span>
       ${add}
@@ -410,6 +413,11 @@ export class CompendiumBrowser extends HandlebarsApplicationMixin(ApplicationV2)
   static #onDropTarget(this: CompendiumBrowser) {
     this.opener = null
     return this.render()
+  }
+
+  _onFirstRender(context: any, options: any) {
+    super._onFirstRender(context, options)
+    CompendiumBrowser.#opening = null
   }
 
   _onClose(options: any) {

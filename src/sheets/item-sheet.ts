@@ -406,6 +406,8 @@ export class CrawlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
           untilRank: effect.system?.untilRank,
           // A gear set's bonus needs this many pieces equipped.
           setPieces: item.type === 'gearSet' ? piecesFor(effect.getFlag('crawlspace', PIECES_FLAG)) : null,
+          // A god's benefit works from this ranking.
+          worshipTiers: item.type === 'deity' ? [1, 2, 3].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Worship.Tier.${value}`), selected: value === (Math.floor(Number(effect.flags?.crawlspace?.worshipTier)) || 1) })) : null,
           rules: rulesContext(effect),
         }))
         break
@@ -443,6 +445,12 @@ export class CrawlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         })
     }
     if (this.isEditable && this.item.type === 'lootBox' && game.user.isGM) this.#bindLootContents(this.element as HTMLElement)
+    if (this.isEditable && this.item.type === 'deity')
+      for (const select of (this.element as HTMLElement).querySelectorAll<HTMLSelectElement>('[data-worship-tier]'))
+        select.addEventListener('change', (event) => {
+          event.stopPropagation()
+          void this.item.effects.get((select.closest('[data-effect-id]') as HTMLElement | null)?.dataset.effectId)?.setFlag('crawlspace', 'worshipTier', Number(select.value))
+        })
     if (this.isEditable && this.item.type === 'achievement') this.#bindRewards(this.element as HTMLElement)
     // A spell dropped on a scroll's Spell field, or a skill on a Skill field (or added from the browser), fills it in.
     for (const input of this.isEditable ? (this.element as HTMLElement).querySelectorAll<HTMLInputElement>('input[data-item-drop]') : []) {

@@ -105,9 +105,12 @@ import { migrateShieldLoss } from './rules/repair'
 import { cleanLootDescriptions } from './loot/clean-descriptions'
 import { PersonalSpaceData, SpaceUpgradeData } from './data/personal-space'
 import { registerItemValues, registerItemValueSettings } from './actors/item-value'
+import { registerWorship, worshipApi } from './actors/worship'
+import { celebrityApi, registerCelebrity } from './apps/celebrity'
 import { registerGearSets, registerGearSetSetting } from './actors/gear-sets'
 import { registerTooltipDelay } from './settings/tooltips'
 import { registerSettingsLinks } from './settings/links'
+import { registerTutorials, tutorialsApi } from './apps/tutorial-browser'
 import { registerAnimationHooks } from './tokens/animations'
 import { registerLittleDetailsCompat } from './tokens/mld-compat'
 import { registerPotionLimitSetting } from './effects/potion-limit'
@@ -255,6 +258,7 @@ Hooks.once('init', () => {
     class: items.ClassData,
     background: items.BackgroundData,
     achievement: items.AchievementData,
+    deity: items.DeityData,
     trap: items.TrapData,
     condition: items.ConditionData,
     material: items.MaterialData,
@@ -443,8 +447,11 @@ Hooks.once('init', () => {
   registerItemEconomy()
   registerShop()
   registerGearSets()
+  registerWorship()
+  registerCelebrity()
+  registerTutorials()
 
-  game.crawlspace = { config, startBossBattle, openParties, openHeadshotMaker: (actor: any) => HeadshotMakerApp.open(actor), openGrinding, openAwards, openBuilder, performUpkeep, openTime, advanceTime, settleTime, rest, importCharacter, importFile, openUpkeep, fillActorDamage, calibrateGrid, useAttack: useAttackRow, useAction: useActionRow, swapLajabless, declareAttack: () => DeclareSelectedApp.open(), declareSelected: () => DeclareSelectedApp.open(), declareAll: () => DeclareSelectedApp.open(), reviveSelected, openTokenMaker: (actor: any, options?: { source?: string; foreground?: string; pixelArt?: boolean }) => TokenMakerApp.open(actor, options), openNeighborhoodBuilder: () => new NeighborhoodBuilder().render({ force: true }), createBlankJournal: createBlank, compileFieldGuide, bestiary: bestiaryApi, bestiaryArt: bestiaryArtApi, openBestiary: bestiaryApi.open, openCrafting: (actor?: any) => openCraftingFor(actor), encounter: encounterApi, skillCreator: skillCreatorApi, importHomebrew, leaderboard: leaderboardApi, minimapMarker: minimapMarkerApi, priceItems: itemEconomyApi.priceItems, economy: itemEconomyApi, shop: shopApi, openCompendiumBrowser: (tab?: string, filter?: string) => CompendiumBrowser.open(tab, { filter }), openLootTables: openLootBoxManager, exploreCheck, stats: { get: statsOf, reset: resetStats } }
+  game.crawlspace = { config, startBossBattle, openParties, openHeadshotMaker: (actor: any) => HeadshotMakerApp.open(actor), openGrinding, openAwards, openBuilder, performUpkeep, openTime, advanceTime, settleTime, rest, importCharacter, importFile, openUpkeep, fillActorDamage, calibrateGrid, useAttack: useAttackRow, useAction: useActionRow, swapLajabless, declareAttack: () => DeclareSelectedApp.open(), declareSelected: () => DeclareSelectedApp.open(), declareAll: () => DeclareSelectedApp.open(), reviveSelected, openTokenMaker: (actor: any, options?: { source?: string; foreground?: string; pixelArt?: boolean }) => TokenMakerApp.open(actor, options), openNeighborhoodBuilder: () => new NeighborhoodBuilder().render({ force: true }), createBlankJournal: createBlank, compileFieldGuide, bestiary: bestiaryApi, bestiaryArt: bestiaryArtApi, openBestiary: bestiaryApi.open, openCrafting: (actor?: any) => openCraftingFor(actor), encounter: encounterApi, skillCreator: skillCreatorApi, importHomebrew, leaderboard: leaderboardApi, worship: worshipApi, celebrity: celebrityApi, minimapMarker: minimapMarkerApi, priceItems: itemEconomyApi.priceItems, economy: itemEconomyApi, shop: shopApi, openCompendiumBrowser: (tab?: string, filter?: string) => CompendiumBrowser.open(tab, { filter }), openLootTables: openLootBoxManager, exploreCheck, stats: { get: statsOf, reset: resetStats }, tutorials: tutorialsApi }
 })
 
 /** A new crawler's tokens are linked to it, and a new NPC's are neutral, unless the creator said otherwise. */

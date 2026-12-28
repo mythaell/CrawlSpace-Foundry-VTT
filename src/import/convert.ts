@@ -845,7 +845,7 @@ export function convertRow(row: ContentRow, database: 'game' | 'homebrew'): Conv
       return {
         documentName: 'Item',
         pack,
-        data: { _id, name, type: 'achievement', img: ICONS.achievement, system: { description: toHtml(data.description), notes: '', source, reward: str(data.reward), contents: str(data.contents) }, flags },
+        data: { _id, name, type: 'achievement', img: ICONS.achievement, system: { description: toHtml(data.description), notes: '', source, awardedFor: str(data.awardedFor), earnedBy: str(data.earnedBy), floor: nullableInt(data.floor), reward: str(data.reward), contents: str(data.contents) }, flags },
       }
     case 'loot_box':
       return {
