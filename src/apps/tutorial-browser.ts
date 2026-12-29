@@ -3,6 +3,7 @@
  * every tutorial the user can play, by group (players, GM, then each module), with its chapters and what is finished.
  */
 import { chapterSeconds, isFinished, matchesSearch, minutesOf, visibleTutorials, type Tutorial } from '../rules/tutorials'
+import { ROLL_COMMANDS_CARD } from './roll-commands'
 import { CREATE_TUTORIALS } from '../tutorials/create'
 import { CRAWLER_SHEET } from '../tutorials/crawler-sheet'
 import { appWith, menuWith, rightClick, settingsWindow, showControls } from '../tutorials/kit'
@@ -62,11 +63,11 @@ export class TutorialBrowser extends ApplicationV2 {
 
   #card(tutorial: Tutorial) {
     const progress = progressOf(tutorial)
-    const finished = isFinished(progress, tutorial)
+    const finished = !tutorial.open && isFinished(progress, tutorial)
     const seconds = tutorial.chapters.map((chapter) => chapterSeconds(tutorial, chapter, local))
     const missing = tutorial.missing?.(tutorial.context?.() ?? {})
     const off = missing ? 'disabled' : ''
-    const play = progress.at && !finished ? 'Resume' : finished ? 'Again' : 'Start'
+    const play = tutorial.open ? 'Open' : progress.at && !finished ? 'Resume' : finished ? 'Again' : 'Start'
     const chapters = tutorial.chapters
       .map((chapter, index) => {
         const done = progress.done.includes(chapter.id)
@@ -85,12 +86,12 @@ export class TutorialBrowser extends ApplicationV2 {
             <p>${esc(local(`${tutorial.key}.Summary`))}</p>
             ${missing ? `<p class="tutorial-missing"><i class="fa-solid fa-circle-info"></i> ${esc(local(missing))}</p>` : ''}
           </div>
-          <button type="button" class="tutorial-play" data-action="play" data-tutorial="${esc(tutorial.id)}" data-chapter="${esc((play === 'Resume' && progress.at) || '')}" ${off}><i class="fa-solid fa-play"></i> ${esc(t(play))}</button>
+          <button type="button" class="tutorial-play" data-action="play" data-tutorial="${esc(tutorial.id)}" data-chapter="${esc((play === 'Resume' && progress.at) || '')}" ${off}><i class="fa-solid ${tutorial.open ? 'fa-up-right-from-square' : 'fa-play'}"></i> ${esc(t(play))}</button>
         </header>
-        <details ${this.expanded.has(tutorial.id) ? 'open' : ''}>
+        ${tutorial.open ? '' : `<details ${this.expanded.has(tutorial.id) ? 'open' : ''}>
           <summary>${esc(t('Chapters', { done: progress.done.length, chapters: tutorial.chapters.length, minutes: minutesOf(seconds.reduce((sum, value) => sum + value, 0)) }))}</summary>
           <ol>${chapters}</ol>
-        </details>
+        </details>`}
       </article>`
   }
 
@@ -133,6 +134,7 @@ export class TutorialBrowser extends ApplicationV2 {
   /** The window makes way for the tutorial, and comes back with the new checkmarks when it is played to the end. */
   static async onPlay(this: TutorialBrowser, _event: PointerEvent, target: HTMLElement) {
     const { tutorial, chapter } = target.dataset
+    if (allTutorials().find(({ id }) => id === tutorial)?.open) return startTutorial(tutorial!)
     this.expanded.add(tutorial!)
     await this.close()
     return startTutorial(tutorial!, chapter || null, (finished) => finished && void this.render({ force: true }))
@@ -151,5 +153,5 @@ export function registerTutorials() {
   registerTutorialProgress()
   registerPractice()
   registerStage()
-  registerAll([CRAWLER_SHEET, ...PLAYER_TUTORIALS, ...CREATE_TUTORIALS, ...GM_TUTORIALS])
+  registerAll([CRAWLER_SHEET, ...PLAYER_TUTORIALS, ROLL_COMMANDS_CARD, ...CREATE_TUTORIALS, ...GM_TUTORIALS])
 }

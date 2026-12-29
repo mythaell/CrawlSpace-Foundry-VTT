@@ -383,7 +383,7 @@ export class CrawlItem extends Item {
       let points = manaRestorePoints(mana, max)
       if (points === null) {
         // Dice ("2d6"), or text that isn't an amount: say so rather than restore nothing in silence.
-        if (Roll.validate(mana)) points = Math.floor((await new Roll(mana).evaluate()).total ?? 0)
+        if (Roll.defaultImplementation.validate(mana)) points = Math.floor((await Roll.create(mana).evaluate()).total ?? 0)
         else ui.notifications.warn(game.i18n.format('CRAWLSPACE.Item.ManaUnreadable', { name: this.name, amount: mana }))
       }
       if (points) await actor.update({ 'system.mana.value': restoredMana(Number(actor.system.mana.value) || 0, max, points) })

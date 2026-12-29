@@ -1,3 +1,4 @@
+import { flattenBrackets, mapDice, outsidePrompts } from './dice-formula.ts'
 import { isBossLike, mobBaseStat } from './mob-kinds.ts'
 /** Pure rules ported from CrawlSpace `src/shared`. No Foundry globals here, so tests can import it directly. */
 
@@ -50,13 +51,14 @@ export function rankDie(rank: number) {
 
 /** Replace F (floor), RANK and RANK_DIE tokens in published formulas such as `1d8+F` or `18+F`. */
 export function resolveFormulaTokens(formula: string, values: { floor?: number; rank?: number } = {}) {
-  return String(formula ?? '')
+  // Inline rolls inside a formula ([[1d6]]d6) become parentheses here, so the code that doubles or splits it sees them.
+  return outsidePrompts(flattenBrackets(String(formula ?? '')), (text) => text
     // Stat tokens mean the stat's modifier (creatureMath.ts); Foundry fills @xMod from roll data.
     .replace(/(?<!@)\b(STR|INT|CON|DEX|CHA)(?:\s*MOD)?\b/gi, (_match, stat: string) => `@${stat.toLowerCase()}Mod`)
     .replace(/\bRANK_DIE\b/gi, `(${rankDie(values.rank ?? 0)})`)
     .replace(/\bRANK\b/gi, String(values.rank ?? 0))
     .replace(/(?<![a-z])F(?![a-z])/g, String(values.floor ?? 0))
-    .replace(/\s+/g, '')
+    .replace(/\s+/g, ''))
 }
 
 /** Critical hits double the dice of a damage formula, never its flat modifiers. */
@@ -66,16 +68,19 @@ export function resolveFormulaTokens(formula: string, values: { floor?: number; 
  */
 export function splitRankDice(formula: string, rank: number) {
   let count = 0
-  const base = String(formula ?? '').replace(/([+-]?)\s*(?:(\d+)\s*\*\s*)?\bRANK_DIE\b/gi, (_match, sign: string, coefficient?: string) => {
+  const take = (text: string) => text.replace(/([+-]?)\s*(?:(\d+)\s*\*\s*)?\bRANK_DIE\b/gi, (_match, sign: string, coefficient?: string) => {
     count += (sign === '-' ? -1 : 1) * Number(coefficient ?? 1)
     return sign ? '' : '0'
   })
+  // Rank dice an answer can give (?{Bonus|RANK_DIE}) stay in the prompt.
+  const base = outsidePrompts(String(formula ?? ''), take, true)
   const dice = count ? `${count < 0 ? '-' : ''}${Array.from({ length: Math.abs(count) }, () => `(${rankDie(rank)})`).join('+')}` : ''
   return { base, dice }
 }
 
 export function doubleDice(formula: string) {
-  return String(formula).replace(/(\d*)d(\d+)/gi, (_match, count, sides) => `${(Number(count) || 1) * 2}d${sides}`)
+  // A rolled number of dice ("(1d4)d6") is rolled once, then doubled.
+  return mapDice(String(formula), ({ count, faces, modifiers }) => `${count.startsWith('(') ? `(${count}*2)` : (Number(count) || 1) * 2}d${faces}${modifiers}`, { nested: false })
 }
 
 export type DamageResponse = { damageType: string; response: 'Resistance' | 'Vulnerability' | 'Immunity' }

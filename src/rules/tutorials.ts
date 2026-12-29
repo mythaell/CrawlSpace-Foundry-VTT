@@ -55,6 +55,8 @@ export type Tutorial = {
   /** Language key prefix. */
   key: string
   chapters: TutorialChapter[]
+  /** Nothing to play: its card opens a window to look things up in. It has no chapters. */
+  open?: () => unknown
   /** What the steps work on, gathered when the tutorial starts. */
   context?: () => TutorialContext
   /** A language key saying what must exist first, or null when it can start. */

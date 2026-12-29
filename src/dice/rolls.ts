@@ -2,6 +2,8 @@ import { endConditionsOn } from '../effects/end-triggers'
 import { floorCheckDc } from '../rules/floor-checks'
 import { coverApplies } from '../rules/proximity'
 import { changesDice, dieChangeFor, itemRollName, resizeFormula } from '../rules/die-size'
+import { fillPrompts, hasPrompts } from '../rules/dice-formula'
+import { askPrompts } from './prompts'
 import { attackOutcome, doubleDice, outcomeLabel, resolveFormulaTokens, SUCCESS_OUTCOMES, type AttackOutcome } from '../rules/core'
 import { debuffById } from '../rules/debuffs'
 import { isRepairSkill, shieldBlockSkill } from '../rules/shield-block'
@@ -586,6 +588,14 @@ export async function rollDamage(
   } = {},
 ) {
   const floor = damage.floor ?? (Number(actor?.system?.details?.floor ?? actor?.system?.floor) || 0)
+  // Prompts first (`?{Sneak Attack?|0}*3d6`), each asked once for the whole card, so what they give is doubled and
+  // resized like the rest. A debuff's damage comes up by itself: nobody is asked, and the defaults stand.
+  const parts = [damage.formula, damage.rankDice, damage.undoubled, damage.baseFormula].map((part) => part ?? '')
+  if (parts.some(hasPrompts)) {
+    const answers = (damage.fromDebuff ? null : await askPrompts(parts)) ?? {}
+    const [formula, rankDice, undoubled, baseFormula] = parts.map((part) => (part ? fillPrompts(part, answers) : part))
+    damage = { ...damage, formula, rankDice, undoubled, baseFormula }
+  }
   // Die Size effects (rules/die-size.ts) on Damage or Healing, the item's name, or the attack's skills and weapon.
   // A debuff's Clean Up damage is the effect's, not the actor's roll.
   if (options.dieSize !== false && !(damage as any).fromDebuff) {
@@ -599,7 +609,7 @@ export async function rollDamage(
   const formula = damageRollFormula(damage, { floor, tier: options.tier })
   if (!formula) return null
   // A formula Foundry can't parse says which formula, rather than the parser's message alone.
-  if (!Roll.validate(formula)) {
+  if (!Roll.defaultImplementation.validate(formula)) {
     ui.notifications.error(game.i18n.format('CRAWLSPACE.Damage.BadFormula', { formula }))
     return null
   }

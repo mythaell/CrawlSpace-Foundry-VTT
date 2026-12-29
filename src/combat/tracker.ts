@@ -49,7 +49,9 @@ export function createCombatTracker() {
         .sort((a: any, b: any) => (acting.length ? comparePvpInitiative(a.initiative, b.initiative) : 0))
         .map((combatant: any) => ({
           pvpTurn: side === 'crawler' && acting.includes(combatant.id),
-          initiative: acting.length && combatant.initiative != null ? combatant.initiative : null,
+          // Outside PvP mode only a roll sent with &{tracker} sets one (dice/roll-text.ts).
+          initiative: combatant.initiative ?? null,
+          trackerRoll: !acting.length,
           id: combatant.id,
           name: combatant.name,
           img: combatant.img,
@@ -115,9 +117,9 @@ export function createCombatTracker() {
       }
     }
 
-    /** Initiative isn't rolled, so its menu entries go. */
+    /** Initiative isn't rolled, so its Reroll entry goes; Clear takes off a number sent with &{tracker}. */
     _getEntryContextOptions() {
-      const initiative = ['COMBATANT.ACTIONS.Clear', 'COMBATANT.ACTIONS.Reroll']
+      const initiative = ['COMBATANT.ACTIONS.Reroll']
       return super._getEntryContextOptions().filter((entry: any) => !initiative.includes(entry.label))
     }
 

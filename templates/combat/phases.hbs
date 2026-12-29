@@ -25,7 +25,7 @@
       <img src="{{img}}" alt="">
       <span>{{name}}</span>
       {{#if pvpTurn}}<small class="pvp-turn-label" data-tooltip="{{localize 'CRAWLSPACE.Aid.Pvp.TurnHint'}}"><i class="fa-solid fa-play"></i></small>{{/if}}
-      {{#if initiative includeZero=true}}<small class="crawl-initiative" data-tooltip="{{localize 'CRAWLSPACE.Aid.Pvp.InitiativeLabel'}}">{{initiative}}</small>{{/if}}
+      {{#if initiative includeZero=true}}<small class="crawl-initiative" data-tooltip="{{#if trackerRoll}}{{localize 'CRAWLSPACE.Dice.TrackerLabel'}}{{else}}{{localize 'CRAWLSPACE.Aid.Pvp.InitiativeLabel'}}{{/if}}">{{initiative}}</small>{{/if}}
       {{#if actions}}<small class="crawl-actions {{#if actions.spent}}spent{{/if}}" data-tooltip="{{localize 'CRAWLSPACE.Mob.ActionsHint'}}">{{actions.declared}}/{{actions.total}}</small>{{/if}}
       {{#if canToggle}}<a data-action="crawlDone" data-combatant-id="{{id}}" data-tooltip="{{localize 'CRAWLSPACE.Combat.MarkDone'}}"><i class="fa-solid {{#if done}}fa-square-check{{else}}fa-square{{/if}}"></i></a>{{/if}}
     </li>

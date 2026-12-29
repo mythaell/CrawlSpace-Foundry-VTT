@@ -62,6 +62,7 @@
       "NoMatch": "No tutorials match.",
       "Start": "Start",
       "Resume": "Resume",
+      "Open": "Open",
       "Again": "Play again",
       "Done": "Finished",
       "Minutes": "{minutes} min",
@@ -78,6 +79,95 @@
       "TourRunning": "Finish or leave the Foundry tour first.",
       "NeedCrawler": "You need a crawler of your own first. Use Build a Crawler on the Actors tab, or ask your GM.",
       "NeedCrawlerGM": "This world needs a crawler first. Make one on the Actors tab.",
+      "Rolls": {
+        "Title": "Roll Commands",
+        "Summary": "Look up everything you can type to roll dice, and what it does. Opens a list, not a walkthrough.",
+        "Hint": "Type these in the chat box, or use the dice parts in most boxes that take a formula. Click one to copy it.",
+        "Search": "Search roll commands",
+        "NoMatch": "No commands match.",
+        "Copy": "Copy",
+        "Copied": "Copied. Paste it into the chat box or a formula.",
+        "chat": {
+          "Title": "Rolling in chat",
+          "Hint": "Start a message with one of these. Results are rounded down.",
+          "roll": "Rolls the dice and posts the result. /roll does the same.",
+          "several": "Adds different dice and numbers together in one roll.",
+          "label": "Whatever follows # is shown with the roll as its label.",
+          "data": "Uses a number from your crawler, or the selected token's. Every stat works: @strMod, @intMod, @conMod, @dexMod and @chaMod. @level and @floor do too.",
+          "gm": "Only you and the GM see the roll. /gmr is the short way.",
+          "blind": "Only the GM sees the result, not even you. /br is the short way.",
+          "self": "Only you see the roll. /sr is the short way.",
+          "public": "Everyone sees the roll, even if your chat is set to something more private. /pr is the short way."
+        },
+        "text": {
+          "Title": "Rolls inside text",
+          "Hint": "Double square brackets put a roll in the middle of a message. They work in descriptions and journals too.",
+          "inline": "Rolls as the message is sent and shows the result in the sentence. Hover over the number to see the formula.",
+          "button": "Makes a button that rolls when someone clicks it. The words in the curly brackets go on the button.",
+          "nested": "Rolls the inside first and uses it in the outside: here, a d6 decides how many d6 to roll."
+        },
+        "keep": {
+          "Title": "Keeping and dropping dice",
+          "Hint": "Roll several dice and use only some of them.",
+          "high": "Keeps the highest. Two d20s keeping the highest is Advantage. The number says how many to keep.",
+          "low": "Keeps the lowest. Two d20s keeping the lowest is Disadvantage.",
+          "drop": "Drops dice and adds the rest: dl drops the lowest, dh drops the highest.",
+          "pool": "Compares whole rolls and keeps the best total. Here the result is never less than 15."
+        },
+        "again": {
+          "Title": "Exploding dice and rerolls",
+          "Hint": "Roll some of the dice again. With ! and ro, > and < include the number itself.",
+          "explode": "Rolls another die for each one that lands on its highest number, and adds it. Those can explode too.",
+          "explodeOn": "Explodes on 4 or more instead of only the highest number.",
+          "compound": "Explodes, but adds the extra rolls onto the same die instead of showing more dice.",
+          "penetrate": "Explodes, with 1 taken off each extra die.",
+          "once": "Rerolls a 1 or a 2 once, and keeps whatever comes next.",
+          "keepOn": "Rerolls every 1, again and again, until there are none."
+        },
+        "count": {
+          "Title": "Counting successes",
+          "Hint": "These count dice instead of adding them up.",
+          "targets": "Counts the dice that landed on 4 or less, or on 5 or more.",
+          "failures": "Counts each 5 or more as a success, and takes one away for each 1.",
+          "matches": "Counts how many different numbers came up at least twice.",
+          "crits": "Counts the dice in the range, and the total becomes that count. Here > and < leave out the number itself, so cs>18 is 19 or 20. The GM can make these only color the dice instead, with the Roll20 crit ranges setting.",
+          "critsOn": "Colors the result without changing the total: green for a die in the cs range, red for one in the cf range. > and < include the number itself, so cs>18 is 18 or more."
+        },
+        "dice": {
+          "Title": "Other dice",
+          "Hint": "Dice with something other than plain numbers on them, and putting dice in order.",
+          "fate": "Fate dice. Each one is worth -1, 0 or +1.",
+          "percent": "A d100.",
+          "sort": "Shows the dice from highest to lowest. Use sa for lowest to highest. The total stays the same."
+        },
+        "ask": {
+          "Title": "Asking before the roll",
+          "Hint": "A question mark and curly brackets ask you for a number in a small window. Closing it cancels a chat roll.",
+          "prompt": "Asks for a bonus. The number after the line is what it starts with.",
+          "repeat": "Use 1 for yes and 0 for no to add dice only when you want them. A question with the same words is asked once, however often it is used.",
+          "menu": "Lets you pick from a list. Each choice is what you see, a comma, then what gets rolled."
+        },
+        "tracker": {
+          "Title": "Sending a roll to the encounter tracker",
+          "Hint": "Select your token first. It joins the current encounter if it isn't in it.",
+          "set": "Makes the result the token's initiative.",
+          "change": "Adds the result to the token's initiative, or takes it off."
+        },
+        "links": {
+          "Title": "Links in descriptions",
+          "Hint": "Write these in an item, a journal or a chat message to make something to click.",
+          "check": "Rolls a check. Use a stat, or the name of a skill or spell the crawler has. The Difficulty can be a number or floor, and you can add advantage or disadvantage.",
+          "damage": "Rolls damage, or healing, with a card to apply it. Put the damage type in square brackets. You can add ap for Armor Piercing, magic and area. The words in curly brackets are its name.",
+          "template": "Places an area on the scene. The shapes are cone, circle, line and rectangle, and the number is feet."
+        },
+        "boxes": {
+          "Title": "Words for damage formulas",
+          "Hint": "Damage and healing boxes on skills, spells and items take everything about dice above, and these words. They don't work in a plain /r roll.",
+          "stat": "Adds a stat's modifier: STR, INT, CON, DEX or CHA.",
+          "rank": "RANK is the skill's or spell's Rank. RANK_DIE is the die for that Rank.",
+          "floor": "The floor you are on. It has to be a capital F."
+        }
+      },
       "CrawlerSheet": {
         "Title": "Crawler Sheet",
         "Summary": "Open your crawler, then learn the top bar, the sidebar and every tab.",
@@ -3414,6 +3504,26 @@
       "ChatStaff": "Dungeon staff",
       "ChatStaffHint": "The AI, a game admin or other dungeon staff: in the Chat Log they can message any crawler without a fist bump, but crawlers can't start a chat with them."
     },
+    "Dice": {
+      "PromptTitle": "Before the roll",
+      "PromptValue": "Value",
+      "PromptCancel": "Close this window to cancel.",
+      "PromptDefaults": "Close this window to roll with the values it opened with.",
+      "TrackerNoToken": "Select a token to send a roll to the encounter tracker.",
+      "TrackerFailed": "The roll couldn't go to the encounter tracker. A GM has to start an encounter, and the token has to be yours.",
+      "TrackerLabel": "Sent from a roll with &{tracker}",
+      "CheckLink": "{check} check",
+      "CheckLinkDc": "{check} check (Difficulty {dc})",
+      "FloorDc": "Floor",
+      "NoActor": "Select a token to make this check.",
+      "NoSkill": "{name} doesn't have {skill}.",
+      "Template": {
+        "circle": "{n} ft radius",
+        "cone": "{n} ft cone",
+        "rectangle": "{n} ft rectangle",
+        "ray": "{n} ft line"
+      }
+    },
     "Roll": {
       "ModLost": "lost",
       "Roll": "Roll",
@@ -4706,6 +4816,10 @@
         "other": "Other Settings",
         "crafting": "Crafting",
         "loot": "Loot"
+      },
+      "CritHighlight": {
+        "Name": "Roll20 crit ranges (cs and cf)",
+        "Hint": "In a dice formula, cs and cf only color dice as critical successes and failures, as on Roll20: 1d20cf<3 still totals the die, and > and < include the number. Off: they count dice, as Foundry has them, so 5d10cs>7 totals how many dice beat 7. Counting without cs works either way: 5d10>7."
       },
       "SizeRule": {
         "Name": "Size rule: classes apart",

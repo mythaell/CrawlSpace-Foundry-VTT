@@ -31,6 +31,7 @@ export const stopTutorial = () => running?.stop()
 export async function startTutorial(id: string, chapterId?: string | null, onEnd?: (finished: boolean) => void) {
   const tutorial = tutorialById(id)
   if (!tutorial || !maySee(tutorial, game.user.isGM, (permission) => game.user.can(permission))) return
+  if (tutorial.open) return void tutorial.open()
   if (foundry.nue.Tour.tourInProgress) return void ui.notifications.warn(t('TourRunning'))
   const context = tutorial.context?.() ?? {}
   const missing = tutorial.missing?.(context)

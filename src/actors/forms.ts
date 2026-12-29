@@ -175,7 +175,7 @@ export async function forgetForm(actor: any, key: string, name: string) {
 /** Roll a part's die ("1d2"); null when the part doesn't roll. */
 async function rollPart(setting: FormPart, formula: string) {
   if (setting !== 'roll') return null
-  const roll = await new Roll(formula).evaluate()
+  const roll = await Roll.create(formula).evaluate()
   return Math.floor(Number(roll.total) || 0)
 }
 

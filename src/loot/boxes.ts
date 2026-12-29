@@ -67,8 +67,12 @@ async function fallbackGold(tier: LootTier): Promise<BoxContents> {
   return { gold: Math.max(1, Math.floor((await new Roll(formula).evaluate()).total)), items: [], goldFormula: formula }
 }
 
-/** A sealed count's formula, rolled with Foundry's dice. */
-const rollQuantity = async (formula: string) => (await new Roll(formula).evaluate()).total
+/** A sealed count's formula, rolled with Foundry's dice. Whoever opens the box isn't asked its prompts: defaults stand. */
+const rollQuantity = async (formula: string) => {
+  const roll = Roll.create(formula)
+  roll.ask = false
+  return (await roll.evaluate()).total
+}
 
 /**
  * A unit's items with their counts settled: formulas ("2d6") rolled now, each unit its own roll, at least 1. What the

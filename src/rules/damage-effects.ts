@@ -192,8 +192,8 @@ export function multiplyDice(formula: string, multiplier: number) {
   let current = ''
   let sign = '+'
   for (const char of source) {
-    if (char === '(') depth++
-    if (char === ')') depth--
+    if ('([{'.includes(char)) depth++
+    if (')]}'.includes(char)) depth--
     if (depth === 0 && (char === '+' || char === '-')) {
       if (current.trim()) {
         terms.push({ sign, text: current.trim() })
@@ -205,7 +205,7 @@ export function multiplyDice(formula: string, multiplier: number) {
     current += char
   }
   if (current.trim()) terms.push({ sign, text: current.trim() })
-  const isDice = (text: string) => /\d*d\d+/i.test(text)
+  const isDice = (text: string) => /\d*d[\d%(]|\d*dF\b/i.test(text)
   const dice = terms.filter((term) => isDice(term.text))
   if (!dice.length) return source
   const rest = terms.filter((term) => !isDice(term.text))

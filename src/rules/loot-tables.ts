@@ -15,6 +15,7 @@
  * system is active; the GM does that.
  */
 import { lootTiers, lootTypes, tierRules, type LootTier, type LootType } from '../crawlspace-shared/shared/lootData.ts'
+import { readable, rollPlain } from './dice-results.ts'
 import { rewardTable, rollCount, type RewardRow } from './reward-tables.ts'
 
 export const BUILTIN = ['default', 'homebrew'] as const
@@ -179,12 +180,25 @@ export function pickEntry<T extends { weight: number }>(entries: T[], rng = Math
 }
 
 const MULTIPLIER = /^(.*?)[*x×]([\d.]+)$/
+/** Dice and numbers added up, then multiplied: what these tables have always read. */
+const SIMPLE = /^\s*(\d*d\d+|\d+)(\s*[+-]\s*(\d*d\d+|\d+))*\s*([*x×]\s*[\d,.]+)?\s*$/i
+
+/** Any other dice formula ("4d6dl1", "3d6!", "{1d6,1d8}kh"). A multiplier at the end still multiplies all of it. */
+function rollOther(formula: string, rng = Math.random): number {
+  const multiplied = /^(.*?)\s*[*×]\s*(\d[\d,.]*)\s*$/.exec(formula)
+  const whole = multiplied && readable(multiplied[1])
+  const body = whole ? multiplied[1] : formula
+  const factor = whole ? Number(multiplied[2].replace(/,/g, '')) : 1
+  if (!Number.isFinite(factor) || !readable(body)) return 0
+  return Math.max(0, Math.floor(rollPlain(body, rng) * factor))
+}
 
 /**
  * A dice formula rolled, rounded down, never below 0: "3", "2d6", "1d4+1", "2d6-1", "1d10*100", "1d6 x 1,000",
  * "d20", "2d6*1.5". Anything it can't read is 0.
  */
 export function rollDice(formula: string, rng = Math.random): number {
+  if (!SIMPLE.test(String(formula ?? ''))) return rollOther(String(formula ?? ''), rng)
   const text = String(formula ?? '').toLowerCase().replace(/,/g, '').replace(/\s+/g, '')
   const multiplied = MULTIPLIER.exec(text)
   const body = multiplied ? multiplied[1] : text
@@ -210,7 +224,7 @@ export function rollDice(formula: string, rng = Math.random): number {
 const TIER_GOLD = /^\s*tier\s*(?:[*x×]\s*([\d.]+))?\s*$/i
 /** True for a formula rollDice reads ("tier", or "tier*2", counts for gold). */
 export const validFormula = (formula: string, gold = false) =>
-  (gold && TIER_GOLD.test(String(formula))) || /^\s*(\d*d\d+|\d+)(\s*[+-]\s*(\d*d\d+|\d+))*\s*([*x×]\s*[\d,.]+)?\s*$/i.test(String(formula ?? ''))
+  (gold && TIER_GOLD.test(String(formula))) || SIMPLE.test(String(formula ?? '')) || readable(String(formula ?? ''))
 
 /** A gold quantity rolled: "tier" (times a multiplier) is the tier's gold, anything else is dice. */
 export function goldAmount(quantity: string, tierGold: () => number, rng = Math.random) {

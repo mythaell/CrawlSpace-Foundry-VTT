@@ -580,7 +580,7 @@ export class CrawlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         const loot = this.#lootSource()
         if (!loot.items[index]) return
         // A number or a roll formula ("1d4", "2d6+1"), rolled when the box is opened. Anything else is refused.
-        const quantity = enteredQuantity(input.value, (formula) => Roll.validate(formula))
+        const quantity = enteredQuantity(input.value, (formula) => Roll.defaultImplementation.validate(formula))
         if (quantity === null) {
           ui.notifications.warn(game.i18n.format('CRAWLSPACE.Loot.BadQuantity', { value: input.value }))
           return this.render()

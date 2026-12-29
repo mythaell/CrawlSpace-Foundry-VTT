@@ -5,6 +5,7 @@
  */
 import { splitRankDice } from './core.ts'
 import { joinFormula } from './damage-effects.ts'
+import { outsidePrompts } from './dice-formula.ts'
 
 export type CastOption = {
   /** What the option is called on its button ("Weak missile"); blank: its Mana cost. */
@@ -90,7 +91,7 @@ export function applyCastChange(base: { formula: string; rankDice?: string }, ch
   const text = normalize(change)
   if (!text) return { formula: base.formula, rankDice: base.rankDice ?? '' }
   const split = splitRankDice(text, rank)
-  const withRank = (formula: string) => formula.replace(/\bRANK\b/gi, String(rank))
+  const withRank = (formula: string) => outsidePrompts(formula, (part) => part.replace(/\bRANK\b/gi, String(rank)))
   if (!isAdjustment(text)) return { formula: withRank(split.base), rankDice: split.dice }
   // "+RANK_DIE" leaves "" behind; "-4" stays "-4".
   const rest = split.base === '0' ? '' : withRank(split.base)

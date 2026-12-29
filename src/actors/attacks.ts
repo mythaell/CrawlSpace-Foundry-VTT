@@ -16,6 +16,7 @@ import { handlingSkillNames, isExplosive } from '../rules/explosives'
 import { cooldownFor, cooldownLabel, itemCooldown, startCooldowns, withCooldowns } from '../effects/cooldowns'
 import { penaltyModifiers, rollAttack, rollDamage, type AttackSource, type Modifier } from '../dice/rolls'
 import { resolveFormulaTokens } from '../rules/core'
+import { showPrompts } from '../rules/dice-formula'
 import { attackBonus, damageBonuses, piercesArmor, type DamageKind } from '../effects/specials'
 import { scrollSpell, scrollSpellItem } from './scrolls'
 import { handItem, heldItems, planEquip } from '../rules/hands'
@@ -290,7 +291,7 @@ export function displayFormula(actor: any, formula: string) {
   const floor = Number(actor.system.details?.floor ?? actor.system.floor) || 0
   const resolved = resolveFormulaTokens(formula, { floor })
   try {
-    return Roll.replaceFormulaData(spaceDataMinus(resolved), actor.getRollData(), { missing: '0' }).replace(/\+\s*-/g, '-')
+    return Roll.replaceFormulaData(showPrompts(spaceDataMinus(resolved)), actor.getRollData(), { missing: '0' }).replace(/\+\s*-/g, '-')
   } catch {
     return resolved
   }

@@ -261,3 +261,18 @@ test('saved systems, the active system and the old settings', () => {
   assert.ok(L.homebrewExtras(custom('homebrew')))
   assert.ok(!L.homebrewExtras(custom('default')))
 })
+
+/** A die roller that gives these faces in turn. */
+const faces = (sides, ...values) => {
+  let index = 0
+  return () => (values[index++ % values.length] - 0.5) / sides
+}
+
+test('loot tables read the new formulas and roll the old ones as before', () => {
+  for (const formula of ['2d6', '1d4+1', '1d10*100', '1d6 x 1,000', 'd20', '2d6*1.5', '3', '4d6dl1', '3d6!>4', '(1d4)d6', '{1d6,1d8}kh', '4d6kh3*10', '?{How many|2}']) assert.ok(L.validFormula(formula), formula)
+  for (const formula of ['', 'lots', '2d', '1d6+', 'STR', '3d6zz', '1d6)']) assert.ok(!L.validFormula(formula), formula)
+  assert.equal(L.rollDice('1d4+1*2', faces(4, 3)), 8, 'the multiplier takes the whole formula')
+  assert.equal(L.rollDice('2d6kh1+1*2', faces(6, 3, 5)), 12)
+  assert.equal(L.rollDice('3d6!', faces(6, 6, 1, 2, 3)), 12)
+  assert.equal(L.rollDice('nonsense'), 0)
+})

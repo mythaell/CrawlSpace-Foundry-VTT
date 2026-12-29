@@ -628,7 +628,7 @@ function applyPreview(preview: Preview, data: any) {
     if ('checked' in fields || !preview.manual) entry.checked = !!fields.checked
     // The GM's count stands: a whole number from 1 up, or a roll formula ("1d4", "2d6+1") rolled when the box is opened.
     if (fields.quantity !== undefined && String(fields.quantity).trim() !== String(entry.item.quantity ?? '').trim()) {
-      const quantity = enteredQuantity(fields.quantity, (formula) => Roll.validate(formula))
+      const quantity = enteredQuantity(fields.quantity, (formula) => Roll.defaultImplementation.validate(formula))
       if (quantity === null) ui.notifications.warn(game.i18n.format('CRAWLSPACE.Loot.BadQuantity', { value: fields.quantity }))
       else entry.item.quantity = quantity
     }

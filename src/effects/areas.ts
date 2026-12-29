@@ -183,6 +183,22 @@ function casterToken(item: any, speakerToken = '') {
   )
 }
 
+/** Place a plain area by hand, from an @Template link in a description (rules/inline-links.ts). */
+export async function placeTemplate(area: { type: AbilityTemplateArea['type']; distance: number; width: number; angle: number }, name: string) {
+  if (!canvas.ready) return
+  ui.notifications.info(game.i18n.localize('CRAWLSPACE.Area.PlaceHint'))
+  await canvas.regions.placeRegions([
+    {
+      name,
+      color: COLORS.area,
+      shapes: [shapeFor(area as AbilityTemplateArea)],
+      displayMeasurements: true,
+      visibility: CONST.REGION_VISIBILITY.ALWAYS,
+      ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE, [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
+    },
+  ])
+}
+
 /** Place the item's area from its card: auras go on the caster's token; the rest are placed by hand. */
 export async function placeArea(item: any, speakerToken = '') {
   const area = itemArea(item)

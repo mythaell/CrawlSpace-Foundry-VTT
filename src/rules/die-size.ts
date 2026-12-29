@@ -5,6 +5,7 @@
  * or sets them to one size (`d8`). Every dice term in the roll changes, so `2d6kh` → `2d8kh`.
  * Several effects on one roll: the largest set size wins, then the steps add up.
  */
+import { mapDice } from './dice-formula.ts'
 
 export const DIE_LADDER = [2, 4, 6, 8, 10, 12, 20]
 
@@ -92,7 +93,10 @@ export function resizeDie(sides: number, change: Pick<DieChange, 'set' | 'step'>
 /** Every dice term in a formula after the change (`2d6kh+STR` → `2d8kh+STR`); words and tokens are left alone. */
 export function resizeFormula(formula: string, change: Pick<DieChange, 'set' | 'step'>): string {
   if (!formula || (change.set === null && !change.step)) return formula
-  return String(formula).replace(/(?<![A-Za-z0-9_.@])(\d*)([dD])(\d+)(?!\d)/g, (_, count: string, d: string, sides: string) => `${count}${d}${resizeDie(Number(sides), change)}`)
+  return mapDice(String(formula), ({ count, d, faces, modifiers }) => {
+    const sides = Number(faces === '%' ? 100 : faces)
+    return `${count}${d}${sides ? resizeDie(sides, change) : faces}${modifiers}`
+  })
 }
 
 /** A formula an actor rolls, resized by its Die Size effects that apply to these roll names. */

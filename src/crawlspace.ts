@@ -4,6 +4,8 @@ import { registerVehicleExplosions } from './actors/vehicles'
 import { registerLootTools } from './apps/loot-tools'
 import { createAuraBehavior, registerAreas } from './effects/areas'
 import { CrawlRoll } from './dice/crawl-roll'
+import { registerDiceModifiers } from './dice/modifiers'
+import { registerRollText } from './dice/roll-text'
 import { openGrinding } from './apps/grinding'
 import { openAwards, registerBossAwardsPrompt } from './apps/awards'
 import { registerExamine } from './actors/examine'
@@ -377,6 +379,8 @@ Hooks.once('init', () => {
   registerDatabaseRows()
   registerChatHandlers()
   CONFIG.Dice.rolls.unshift(CrawlRoll)
+  registerDiceModifiers()
+  registerRollText()
   registerClock()
   registerTimePickers()
   registerFrames()

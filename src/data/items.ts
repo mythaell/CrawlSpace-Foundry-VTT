@@ -3,6 +3,7 @@ import { rankBenefitCap } from '../rules/crb-rules'
 import { followerRank, ranksFollowFloor } from '../rules/pets'
 import { GEAR_SLOTS } from '../config'
 import { rankDie, splitRankDice } from '../rules/core'
+import { outsidePrompts } from '../rules/dice-formula'
 import { damageTypesAtRank, rangeAt, stepsToTiers, tierValue } from '../rules/rank-values.ts'
 import { healingFormulaAtRank, migrateHealingBlock } from '../rules/healing-block.ts'
 import { normalizeCheckType } from '../rules/opposed.ts'
@@ -54,9 +55,7 @@ const healingSchema = () =>
 
 /** RANK and RANK_DIE filled in for one Rank; floor and stat tokens wait for the roll. */
 export const withRank = (formula: string, rank: number) =>
-  String(formula ?? '')
-    .replace(/\bRANK_DIE\b/gi, `(${rankDie(rank)})`)
-    .replace(/\bRANK\b/gi, String(rank))
+  outsidePrompts(String(formula ?? ''), (text) => text.replace(/\bRANK_DIE\b/gi, `(${rankDie(rank)})`).replace(/\bRANK\b/gi, String(rank)))
 
 /** Shared by skills and spells: ranks, rank upgrades and their damage formulas. */
 const rankedSchema = () => {
