@@ -35,7 +35,7 @@ export async function chooseViewers(item: any) {
     .map((actor: any) => `<label class="checkbox"><input type="checkbox" name="viewer" value="${esc(actor.uuid)}" ${chosen.has(actor.uuid) ? 'checked' : ''}> <img src="${esc(actor.img)}" alt="" width="24" height="24"> ${esc(actor.name)}</label>`)
     .join('')
   const picked = await foundry.applications.api.DialogV2.prompt({
-    window: { title: t('ViewersTitle', { name: item.name }), icon: 'fa-solid fa-eye' },
+    window: { title: t('ViewersTitle', { item: item.name }), icon: 'fa-solid fa-eye' },
     content: `<p class="hint">${esc(t('ViewersHint'))}</p><div class="crawl-chest-viewers">${rows}</div>`,
     ok: {
       label: t('Save'),

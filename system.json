@@ -27,7 +27,7 @@
     { "type": "screenshot", "url": "https://raw.githubusercontent.com/mythaell/CrawlSpace-Foundry-VTT/main/media/09-effect-rules.png", "caption": "Effects edited through rule elements" }
   ],
   "esmodules": ["dist/crawlspace.mjs"],
-  "styles": ["styles/crawlspace.css"],
+  "styles": ["styles/crawlspace.css", "styles/themes.css"],
   "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
   "documentTypes": {
     "Actor": {

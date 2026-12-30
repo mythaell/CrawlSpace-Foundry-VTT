@@ -8,6 +8,7 @@ import { LootWindow } from '../apps/looting'
 import { MessengerApp } from '../apps/messenger'
 import { PaperDollApp } from '../apps/paper-doll-app'
 import { openPartyScreen } from '../apps/party-screen'
+import { ColorThemeWindow } from '../apps/theme-editor'
 import { TokenMakerApp } from '../apps/token-maker'
 import { openUpkeep } from '../apps/upkeep'
 import { showTokenCard } from '../canvas/flavor-tooltip'
@@ -15,7 +16,7 @@ import { directThreadId } from '../rules/messenger'
 import type { Tutorial, TutorialContext } from '../rules/tutorials'
 import { browserFor, browseTarget } from './add-from-browser'
 import { tutorialCrawler } from './crawler-sheet'
-import { appWith, cardAt, closeRolls, hudPanel, lastCard, menuWith, rollWindow, rolledCard, showChat, showControls, until } from './kit'
+import { appWith, cardAt, closeRolls, hudPanel, lastCard, menuWith, rollWindow, rolledCard, settingsWindow, showChat, showControls, until } from './kit'
 import { DEFEND_SETUPS, DEFEND_TARGETS, dropTargets, evadeRoll, attackOn, FIGHT_SPOTS, selected, targetToken, TURN_SETUPS, TURN_TARGETS, turnRoll } from './player-fight'
 import { PLAYER_STEPS } from './player-steps'
 import { isPractice, makePractice } from './practice'
@@ -415,8 +416,50 @@ const looks: Runtime = {
   },
 }
 
+// ---------- Color themes ----------
+
+const themeOpen = () => foundry.applications.instances.get('crawl-theme-editor') as any
+/** The Color Theme window, however it was opened, in practice: a theme made in it is never kept. */
+async function themeWindow() {
+  const app = await appWith('.crawl-theme-editor', () => new (ColorThemeWindow as any)().render({ force: true }))
+  if (app) app.practice = true
+  return app
+}
+/** The window with a theme of the tutorial's own to change. */
+async function madeTheme(context: TutorialContext) {
+  const app = await themeWindow()
+  if (context.pressed) await until(() => app.draft, 1500)
+  if (!app.draft) app.element.querySelector('[data-action="copy"]').click()
+  await until(() => app.draft && app.element.querySelector('.theme-head'))
+  return app
+}
+const colors: Runtime = {
+  missing: () => (themeOpen()?.dirty ? 'CRAWLSPACE.Tutorial.NeedThemeSaved' : null),
+  // One of the user's own, left open: the tutorial opens its own from the settings.
+  start: () => themeOpen()?.close({ animate: false }),
+  windows: { settingsAny: () => settingsWindow(''), settings: () => settingsWindow('system'), theme: themeWindow },
+  setups: {
+    preset: async () => {
+      const app = await themeWindow()
+      if (!app.draft && app.selected !== 'default') return
+      Object.assign(app, { draft: null, selected: 'foundry-dark' })
+      await app.render()
+    },
+    made: madeTheme,
+    /** Small text the color of the window behind it, for the warning to show. */
+    faint: async (context) => {
+      const app = await madeTheme(context)
+      // On the whole screen, the tutorial's own small text would fade too.
+      const trying = app.element.querySelector('.theme-try input')
+      if (trying?.checked) trying.click()
+      app.draft.colors.muted = app.draft.colors.background
+      await app.render()
+    },
+  },
+}
+
 const compendium: Runtime = { windows: { browser: () => appWith('#crawl-compendium-browser', () => CompendiumBrowser.open()) } }
 
-const RUNTIME: Record<string, Runtime> = { screen, builder, combat, defend, followers, 'party-screen': party, crafting, 'chat-log': messenger, gear, looks, compendium }
+const RUNTIME: Record<string, Runtime> = { screen, builder, combat, defend, followers, 'party-screen': party, crafting, 'chat-log': messenger, gear, looks, colors, compendium }
 
 export const PLAYER_TUTORIALS: Tutorial[] = PLAYER_STEPS.map((steps) => ({ ...steps, ...RUNTIME[steps.id] }))

@@ -1,0 +1,94 @@
+{{!-- Color Theme (theme-editor.ts): the themes, the colors of the one picked, and a sample of it. --}}
+{{#*inline "row"}}
+<li><button type="button" class="theme-row{{#if selected}} selected{{/if}}" data-action="pick" data-id="{{id}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}">
+  <span class="theme-name">{{name}}{{#if note}}<small>{{note}}</small>{{/if}}</span>
+  {{#if forAll}}<i class="fa-solid fa-users" data-tooltip aria-label="{{localize "CRAWLSPACE.Theme.ForAll"}}"></i>{{/if}}
+  {{#if using}}<i class="fa-solid fa-check" data-tooltip aria-label="{{localize "CRAWLSPACE.Theme.InUse"}}"></i>{{/if}}
+</button></li>
+{{/inline}}
+{{#*inline "color"}}
+<div class="theme-color" data-color="{{name}}">
+  <span class="theme-label" data-tooltip="{{hint}}">{{label}}</span>
+  {{#if auto}}<em class="auto-mark">{{localize "CRAWLSPACE.Theme.Auto"}}</em>{{/if}}
+  <color-picker aria-label="{{label}}"></color-picker>
+  <button type="button" class="icon-button" data-action="resetColor" data-tooltip aria-label="{{#if auto}}{{localize "CRAWLSPACE.Theme.BackToAuto"}}{{else}}{{localize "CRAWLSPACE.Theme.ResetColor"}}{{/if}}"><i class="fa-solid {{#if auto}}fa-wand-magic-sparkles{{else}}fa-rotate-left{{/if}}"></i></button>
+  <p class="theme-bad-code">{{localize "CRAWLSPACE.Theme.BadCode"}}</p>
+  <div class="theme-warning" hidden><i class="fa-solid fa-triangle-exclamation"></i><span></span><button type="button" data-action="fix">{{localize "CRAWLSPACE.Theme.Fix"}}</button></div>
+</div>
+{{/inline}}
+<section class="theme-editor-body">
+  <nav class="theme-list">
+    <ul>{{> row gmRow}}</ul>
+    <h4>{{localize "CRAWLSPACE.Theme.Presets"}}</h4>
+    <ul>{{#each presets}}{{> row}}{{/each}}</ul>
+    <h4>{{localize "CRAWLSPACE.Theme.Own"}}</h4>
+    {{#if own.length}}<ul>{{#each own}}{{> row}}{{/each}}</ul>{{else}}<p class="hint">{{localize "CRAWLSPACE.Theme.NoOwn"}}</p>{{/if}}
+    <button type="button" data-action="copy" {{#if full}}disabled{{/if}}><i class="fa-solid fa-copy"></i> {{localize "CRAWLSPACE.Theme.Copy"}}</button>
+    <button type="button" data-action="importFile" {{#if full}}disabled{{/if}}><i class="fa-solid fa-file-import"></i> {{localize "CRAWLSPACE.Theme.Import"}}</button>
+    {{#if full}}<p class="hint">{{localize "CRAWLSPACE.Theme.Full" limit=limit}}</p>{{/if}}
+    {{#unless matched}}
+    <div class="theme-match">
+      <button type="button" data-action="match"><i class="fa-solid fa-circle-half-stroke"></i> {{localize "CRAWLSPACE.Theme.Match"}}</button>
+      <p class="hint">{{matchHint}}</p>
+    </div>
+    {{/unless}}
+  </nav>
+
+  <div class="theme-colors">
+    {{#if draft}}
+    <div class="theme-head">
+      <label>{{localize "CRAWLSPACE.Theme.NameLabel"}} <input type="text" name="name" value="{{draft.name}}" maxlength="{{nameLimit}}"></label>
+      <button type="button" class="icon-button" data-action="exportFile" data-tooltip aria-label="{{localize "CRAWLSPACE.Theme.Export"}}"><i class="fa-solid fa-file-export"></i></button>
+      <button type="button" class="icon-button" data-action="resetTheme" data-tooltip aria-label="{{localize "CRAWLSPACE.Theme.ResetTheme"}}"><i class="fa-solid fa-rotate-left"></i></button>
+      <button type="button" class="icon-button" data-action="remove" data-tooltip aria-label="{{localize "CRAWLSPACE.Theme.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+    </div>
+    {{#each main}}{{> color}}{{/each}}
+    <label class="theme-glow"><input type="checkbox" name="glow" {{checked draft.glow}}> {{localize "CRAWLSPACE.Theme.Glow"}}</label>
+    <button type="button" data-action="fixAll" hidden><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "CRAWLSPACE.Theme.FixAll"}}</button>
+    <details {{#if advancedOpen}}open{{/if}}>
+      <summary>{{localize "CRAWLSPACE.Theme.Advanced"}} <span class="advanced-issues" data-tooltip="CRAWLSPACE.Theme.AdvancedIssues" hidden></span></summary>
+      <p class="hint">{{localize "CRAWLSPACE.Theme.AdvancedHint"}}</p>
+      {{#each advanced}}{{> color}}{{/each}}
+    </details>
+    {{else}}
+    <h3>{{name}}</h3>
+    <p>{{localize "CRAWLSPACE.Theme.CopyHint"}}</p>
+    {{/if}}
+  </div>
+
+  <div class="theme-preview">
+    <div class="crawl-theme-sample crawl-theme-scope" aria-label="{{localize "CRAWLSPACE.Theme.Sample.Title"}}">
+      <header><strong>{{localize "CRAWLSPACE.Theme.Sample.Title"}}</strong><i class="fa-solid fa-xmark"></i></header>
+      <div class="sample-body">
+        <h3>{{localize "CRAWLSPACE.Theme.Sample.Heading"}}</h3>
+        <p>{{localize "CRAWLSPACE.Theme.Sample.Text"}} <b class="sample-link">{{localize "CRAWLSPACE.Theme.Sample.Link"}}</b></p>
+        <p class="sample-muted">{{localize "CRAWLSPACE.Theme.Sample.Muted"}}</p>
+        <div class="sample-line">
+          <button type="button">{{localize "CRAWLSPACE.Theme.Sample.Button"}}</button>
+          <button type="button" class="sample-hover">{{localize "CRAWLSPACE.Theme.Sample.Hover"}}</button>
+          <button type="button" class="sample-selected">{{localize "CRAWLSPACE.Theme.Sample.Selected"}}</button>
+        </div>
+        <div class="sample-line">
+          <input type="text" value="{{localize "CRAWLSPACE.Theme.Sample.Field"}}" aria-label="{{localize "CRAWLSPACE.Theme.Sample.Field"}}">
+          <input type="text" placeholder="{{localize "CRAWLSPACE.Theme.Sample.Empty"}}" aria-label="{{localize "CRAWLSPACE.Theme.Sample.Empty"}}">
+          <input type="checkbox" checked aria-label="{{localize "CRAWLSPACE.Theme.Sample.Selected"}}">
+          <input type="checkbox" aria-label="{{localize "CRAWLSPACE.Theme.Sample.Empty"}}">
+        </div>
+        <div class="sample-table">
+          <div class="sample-title">{{localize "CRAWLSPACE.Theme.Sample.Table"}}</div>
+          <div class="sample-row">{{localize "CRAWLSPACE.Theme.Sample.Row"}} <span class="pf-tag">{{localize "CRAWLSPACE.Theme.Sample.Tag"}}</span></div>
+          <div class="sample-row sample-row-hover">{{localize "CRAWLSPACE.Theme.Sample.RowHover"}}</div>
+        </div>
+        <p class="sample-status"><b class="sample-good">{{localize "CRAWLSPACE.Theme.Color.good"}}</b> <b class="sample-bad">{{localize "CRAWLSPACE.Theme.Color.bad"}}</b> <b class="sample-warning">{{localize "CRAWLSPACE.Theme.Color.warning"}}</b> <b class="sample-gold">{{localize "CRAWLSPACE.Theme.Color.gold"}}</b> <b class="sample-rare">{{localize "CRAWLSPACE.Theme.Color.rare"}}</b></p>
+        <div class="sample-card"><strong>{{localize "CRAWLSPACE.Theme.Sample.Card"}}</strong><p>{{localize "CRAWLSPACE.Theme.Sample.CardText"}}</p></div>
+      </div>
+    </div>
+    <label class="theme-try"><input type="checkbox" {{checked trying}}> {{localize "CRAWLSPACE.Theme.Try"}}</label>
+  </div>
+
+  <footer>
+    {{#if draft}}<button type="button" data-action="save"><i class="fa-solid fa-floppy-disk"></i> {{localize "CRAWLSPACE.Theme.Save"}}</button>{{/if}}
+    <button type="button" data-action="use" {{#if using}}disabled{{/if}}><i class="fa-solid fa-check"></i> {{#if using}}{{localize "CRAWLSPACE.Theme.InUse"}}{{else}}{{localize "CRAWLSPACE.Theme.Use"}}{{/if}}</button>
+    {{#if canUseForAll}}<button type="button" data-action="useForAll"><i class="fa-solid fa-users"></i> {{localize "CRAWLSPACE.Theme.UseForAll"}}</button>{{/if}}
+  </footer>
+</section>

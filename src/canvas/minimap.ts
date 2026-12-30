@@ -1,13 +1,14 @@
 /**
  * The minimap: the app's round blue radar in the corner, showing the whole viewed scene (its background image) with a
- * dot for each token that has an actor. The image is redrawn in blues, like a blueprint: dark lines deep blue, light
- * floors near white. Players see the tokens they can see on the canvas; the GM sees all of them.
+ * dot for each token that has an actor. The image is redrawn in the theme's two map colors (blues in the built-in one),
+ * like a blueprint: dark lines deep blue, light floors near white. Players see the tokens they can see on the canvas; the GM sees all of them.
  * A toggle in the token controls hides it for this user. It can be dragged; each user's spot is remembered.
  *
  * The CrawlSpace Atlas module replaces it: with Atlas active, this minimap and its toggle aren't set up at all.
  */
 import { MARKER_ANIMATED, drawMarker, minimapMarker, type MarkerShape } from '../rules/mob-kinds'
 import { eliteRevealed } from '../actors/elite'
+import { colorOn } from '../settings/theme'
 
 const t = (key: string) => game.i18n.localize(`CRAWLSPACE.Minimap.${key}`)
 
@@ -44,17 +45,23 @@ export const minimapMarkerApi = {
 
 /** The radar's inside diameter in CSS pixels (the app's 190 px circle less its border). */
 const SIZE = 180
-const BACKGROUND = '#102d50'
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-/** The blueprint's darkest and lightest blues, as RGB. */
-const DARK = [26, 79, 160]
-const LIGHT = [240, 245, 252]
+/** The blueprint's darkest and lightest colors, as RGB: blues, or the theme's (styles/themes.css). */
+const BLUES = [[26, 79, 160], [240, 245, 252]] as const
+function mapColors() {
+  if (!document.body.dataset.crawlTheme) return BLUES
+  const probe = document.createElement('div')
+  document.body.append(probe)
+  const colors = [colorOn(probe, 'var(--crawl-map-dark)'), colorOn(probe, 'var(--crawl-map-light)')] as const
+  probe.remove()
+  return colors
+}
 /** The bluescale copy is at most this many pixels on its long side; the radar is far smaller. */
 const BLUE_SIZE = 512
 
-/** Scene background images in blues, made once each. */
+/** Scene background images in those colors, made once each until the theme changes. */
 const images = new Map<string, { image: HTMLImageElement; blue: HTMLCanvasElement | HTMLImageElement | null }>()
 function imageFor(src: string | null | undefined, loaded: () => void) {
   if (!src) return null
@@ -74,7 +81,7 @@ function imageFor(src: string | null | undefined, loaded: () => void) {
   return entry.blue
 }
 
-/** The image shrunk and recolored by brightness between the two blues. If it can't be read, the image as it is. */
+/** The image shrunk and recolored by brightness between the two map colors. If it can't be read, the image as it is. */
 function bluescale(image: HTMLImageElement) {
   const shrink = Math.min(1, BLUE_SIZE / Math.max(image.naturalWidth, image.naturalHeight))
   const result = document.createElement('canvas')
@@ -82,12 +89,13 @@ function bluescale(image: HTMLImageElement) {
   result.height = Math.max(1, Math.round(image.naturalHeight * shrink))
   const context = result.getContext('2d', { willReadFrequently: true })!
   context.drawImage(image, 0, 0, result.width, result.height)
+  const [dark, light] = mapColors()
   try {
     const pixels = context.getImageData(0, 0, result.width, result.height)
     const data = pixels.data
     for (let i = 0; i < data.length; i += 4) {
-      const light = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255
-      for (let c = 0; c < 3; c++) data[i + c] = DARK[c] + (LIGHT[c] - DARK[c]) * light
+      const brightness = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255
+      for (let c = 0; c < 3; c++) data[i + c] = dark[c]! + (light[c]! - dark[c]!) * brightness
     }
     context.putImageData(pixels, 0, 0)
     return result
@@ -177,8 +185,8 @@ class Minimap extends foundry.applications.api.ApplicationV2 {
     const ratio = element.width / SIZE
     const context = element.getContext('2d')!
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
-    context.fillStyle = BACKGROUND
-    context.fillRect(0, 0, SIZE, SIZE)
+    // Clear, so the theme's color behind the canvas shows.
+    context.clearRect(0, 0, SIZE, SIZE)
 
     // The whole scene, fitted inside the circle.
     const rect = canvas.dimensions.sceneRect
@@ -189,7 +197,7 @@ class Minimap extends foundry.applications.api.ApplicationV2 {
     context.fillRect(left, top, rect.width * scale, rect.height * scale)
     const image = imageFor(scene.background?.src, () => this.draw())
     if (image) context.drawImage(image, left, top, rect.width * scale, rect.height * scale)
-    context.strokeStyle = 'rgba(182, 239, 255, 0.6)'
+    context.strokeStyle = getComputedStyle(element).color
     context.lineWidth = 1
     context.strokeRect(left, top, rect.width * scale, rect.height * scale)
 
@@ -260,4 +268,8 @@ export function registerMinimap() {
   Hooks.on('updateScene', (scene: any) => scene === canvas.scene && sync())
   const redraw = () => minimap?.rendered && minimap.draw()
   for (const hook of ['refreshToken', 'createToken', 'updateToken', 'deleteToken', 'updateActor', 'updateScene', 'sightRefresh']) Hooks.on(hook, redraw)
+  Hooks.on('crawlspaceTheme', () => {
+    for (const made of images.values()) if (made.blue) made.blue = bluescale(made.image)
+    redraw()
+  })
 }

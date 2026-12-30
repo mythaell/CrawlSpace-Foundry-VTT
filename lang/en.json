@@ -43,6 +43,147 @@
     }
   },
   "CRAWLSPACE": {
+    "Theme": {
+      "Mine": "My color theme",
+      "MineHint": "The colors of CrawlSpace's windows, the sidebar and chat, for you only. It follows you to any computer you play on.",
+      "UseDefault": "Use the GM's theme",
+      "Default": "Color theme for everyone",
+      "DefaultHint": "What players see until they pick a theme of their own.",
+      "Menu": {
+        "Name": "Color Theme",
+        "Label": "Choose or make a theme",
+        "Hint": "See each theme before you pick it, and make your own from any of them."
+      },
+      "Name": {
+        "crawlspace": "CrawlSpace blue",
+        "foundry-light": "Foundry Light",
+        "foundry-dark": "Foundry Dark"
+      },
+      "Presets": "Ready-made",
+      "Own": "Your own",
+      "NoOwn": "None yet. Copy any theme to start one.",
+      "InUse": "In use",
+      "ForAll": "Everyone's theme",
+      "Copy": "Copy to a new theme",
+      "CopyOf": "{name} copy",
+      "CopyHint": "To change its colors, copy it to a new theme.",
+      "Import": "Import a file",
+      "Export": "Export to a file",
+      "NotATheme": "{file} isn't a CrawlSpace color theme.",
+      "Full": "You can keep {limit} themes. Delete one to add another.",
+      "NameLabel": "Name",
+      "Remove": "Delete this theme",
+      "RemoveText": "Delete {name}? This can't be undone.",
+      "ResetTheme": "Start over with the colors it was copied from",
+      "ResetColor": "Back to the color it was copied with",
+      "BackToAuto": "Work it out from the other colors",
+      "Auto": "Auto",
+      "Glow": "Glow around windows and buttons",
+      "BadCode": "Not a color code. Use 3 or 6 digits, like #1f5fa2.",
+      "HardToRead": "Hard to see on {on}: {ratio} to 1, and it needs {target}.",
+      "HardUnderWhite": "White text on it is hard to read: {ratio} to 1, and it needs {target}.",
+      "Fix": "Fix",
+      "NoFix": "It is already as bright or dark as it can be, so change what is behind it.",
+      "FixAll": "Fix everything that is hard to read",
+      "Advanced": "Advanced",
+      "AdvancedIssues": "Colors in here that are hard to read",
+      "AdvancedHint": "Auto colors follow the ones above until you set them.",
+      "Try": "Try it on my screen",
+      "Save": "Save",
+      "Use": "Use this theme",
+      "UseForAll": "Use for everyone",
+      "ForAllDone": "{name} is now the theme for everyone who hasn't picked their own.",
+      "Unsaved": "Unsaved Changes",
+      "UnsavedText": "Save your changes to {name}?",
+      "Discard": "Don't save",
+      "KeepEditing": "Keep editing",
+      "Match": "Match Foundry's look",
+      "MatchHint": "Sets what Foundry still colors itself, such as its toolbar, to {look}, for you on this computer. Change it back under User Interface in the settings.",
+      "Matched": "Foundry's own look is now {look}.",
+      "Light": "Light",
+      "Dark": "Dark",
+      "Color": {
+        "background": "Background",
+        "panel": "Panel",
+        "primary": "Primary",
+        "secondary": "Secondary",
+        "border": "Border",
+        "text": "Text",
+        "muted": "Muted text",
+        "field": "Field",
+        "good": "Good",
+        "bad": "Bad",
+        "warning": "Warning",
+        "gold": "Gold",
+        "rare": "Rare",
+        "backgroundLight": "Background, light end",
+        "backgroundDark": "Background, dark end",
+        "panelDark": "Deep panel",
+        "shadow": "Shadow",
+        "primaryHover": "Button, hovered",
+        "primaryActive": "Button, active",
+        "primaryText": "Button text",
+        "secondaryText": "Text on Secondary",
+        "accent": "Accent",
+        "fieldText": "Field text",
+        "goodFill": "Good, filled",
+        "badFill": "Bad, filled",
+        "warningFill": "Warning, filled",
+        "goldFill": "Gold, filled",
+        "rareFill": "Rare, filled",
+        "tag": "Trait tags",
+        "white": "White"
+      },
+      "ColorHint": {
+        "background": "Every window, the sidebar and chat.",
+        "panel": "Boxes, tables, rows and tab strips.",
+        "primary": "Buttons and tabs.",
+        "secondary": "What is selected, hovered or linked.",
+        "border": "Lines and frames.",
+        "text": "Most text.",
+        "muted": "Hints and small labels.",
+        "field": "Text boxes and lists.",
+        "good": "Success, healing and bonuses.",
+        "bad": "Failure, damage and errors.",
+        "warning": "Cautions.",
+        "gold": "Prices and rewards.",
+        "rare": "Rare and magical things.",
+        "backgroundLight": "The brighter corner of a window.",
+        "backgroundDark": "The darker corner of a window, and chat cards.",
+        "panelDark": "Sunken boxes.",
+        "shadow": "Behind windows, buttons and text.",
+        "primaryHover": "A button under the mouse.",
+        "primaryActive": "The tab or button that is on.",
+        "primaryText": "Text on buttons.",
+        "secondaryText": "Text on what is selected.",
+        "accent": "Highlights outside the CrawlSpace windows.",
+        "fieldText": "What you type.",
+        "goodFill": "Behind white text.",
+        "badFill": "Behind white text.",
+        "warningFill": "Behind white text.",
+        "goldFill": "Behind reward labels.",
+        "rareFill": "Behind spell labels.",
+        "tag": "Behind white text."
+      },
+      "Sample": {
+        "Title": "Sample window",
+        "Heading": "Heading",
+        "Text": "This is how most text looks, with",
+        "Link": "a link",
+        "Muted": "Hints and small labels look like this.",
+        "Button": "Button",
+        "Hover": "Hovered",
+        "Selected": "Selected",
+        "Field": "Text field",
+        "Empty": "Empty field",
+        "Table": "Table",
+        "Row": "Row",
+        "Tag": "Tag",
+        "RowHover": "Hovered row",
+        "Card": "Chat card",
+        "CardText": "Messages in chat look like this."
+      }
+    },
     "Links": {
       "Header": "CrawlSpace",
       "Wiki": "CrawlSpace Wiki",
@@ -1392,6 +1533,91 @@
           }
         }
       },
+      "Colors": {
+        "Title": "Color Themes",
+        "Summary": "Change CrawlSpace’s colors for yourself, or make a theme of your own.",
+        "open": {
+          "Title": "Finding it",
+          "Settings": {
+            "Title": "Open the Settings tab",
+            "Text": "Press it."
+          },
+          "Configure": {
+            "Title": "Open Game Settings",
+            "Text": "Press this button."
+          },
+          "Category": {
+            "Title": "Open the CrawlSpace tab",
+            "Text": "Press it."
+          },
+          "Mine": {
+            "Title": "My color theme",
+            "Text": "The quick way: pick a theme from this list and save. It changes your screen only, and follows you to any computer. <b>Use the GM’s theme</b> goes back to what your GM chose."
+          },
+          "Open": {
+            "Title": "The Color Theme window",
+            "Text": "This window shows each theme before you pick it, and lets you make your own. Press the button."
+          }
+        },
+        "pick": {
+          "Title": "Ready-made themes",
+          "List": {
+            "Title": "Three to start from",
+            "Text": "CrawlSpace’s own blue, and Foundry’s light and dark looks. Click each one to see it."
+          },
+          "Sample": {
+            "Title": "A sample",
+            "Text": "The theme you clicked, on a small window with buttons, fields, a table and a chat card."
+          },
+          "Try": {
+            "Title": "Try it on my screen",
+            "Text": "Tick this to see the theme on everything. It’s only a look: your own theme comes back when the window closes."
+          },
+          "Use": {
+            "Title": "Use this theme",
+            "Text": "This makes it yours for good. We’ll leave your theme as it is."
+          },
+          "Everyone": {
+            "Title": "Use for everyone",
+            "Text": "Only a GM has this button. It sets what players see until they pick a theme of their own."
+          },
+          "Match": {
+            "Title": "Match Foundry’s look",
+            "Text": "Foundry still colors a few things itself, such as its toolbar. This switches those to light or dark to go with your theme."
+          }
+        },
+        "make": {
+          "Title": "Making your own",
+          "Copy": {
+            "Title": "Start from a copy",
+            "Text": "The ready-made themes can’t be changed, but a copy can. Press this. It’s for practice, and goes away when the tutorial ends."
+          },
+          "Color": {
+            "Title": "Change a color",
+            "Text": "Click the swatch to pick a color, or type a code such as <b>#a33a5e</b>. Watch the buttons in the sample. The arrow puts the color back."
+          },
+          "Warning": {
+            "Title": "Hard to read",
+            "Text": "We made this text the same color as the window. When something is hard to read, a warning says so. Press <b>Fix</b> to get the nearest color that works."
+          },
+          "Advanced": {
+            "Title": "Advanced",
+            "Text": "Every other color is in here. The ones marked <b>Auto</b> follow the main colors until you change them."
+          },
+          "Undo": {
+            "Title": "Start over",
+            "Text": "This puts back all the colors the theme was copied with."
+          },
+          "Save": {
+            "Title": "Save",
+            "Text": "A copy joins your list right away, but the changes you make to it are kept only when you press this. <b>Use this theme</b>, beside it, saves them and puts the theme on your screen."
+          },
+          "Share": {
+            "Title": "Share it",
+            "Text": "This saves your theme as a file. A friend adds it with <b>Import a file</b>, on the left."
+          }
+        }
+      },
       "CompendiumTour": {
         "Title": "Compendium Browser",
         "Summary": "Find any skill, spell, item or creature, and put it where you want it.",
@@ -2410,6 +2636,7 @@
       },
       "KeyPrompt": "Point at the highlighted token and press {key}.",
       "DragPrompt": "Drag it onto the other highlighted spot.",
+      "NeedThemeSaved": "Save or close the Color Theme window first.",
       "NeedGM": "A GM has to be online for this one. Their Foundry makes your practice room.",
       "NoRoom": "The practice room couldn’t be made. Try again in a moment.",
       "Defend": {
@@ -4807,6 +5034,7 @@
       "AnimationDefaults": "Automated Animations defaults",
       "AnimationDefaultsHint": "With Automated Animations installed, add animations for CrawlSpace's weapons, attack skills and spells to its recognition menus (free JB2A animations). Entries you already have, or edit later, are left alone. Turning this back on adds any you have deleted.",
       "Group": {
+        "theme": "Colors",
         "frames": "Crawler Frames",
         "combat": "Combat",
         "bosses": "Boss Battles & Sounds",

@@ -1,0 +1,253 @@
+/*
+ * The preset color themes (settings/theme.ts). Each sets the names at the top of crawlspace.css. The rules at the end
+ * cover what those names can't reach.
+ * Foundry's looks point at its basic palette (--color-cool-5, --color-light-2), so a change to it carries over; never at
+ * the light and dark variables, which our own windows set too.
+ */
+:is(body, .crawl-theme-scope)[data-crawl-theme='foundry-dark'] {
+  --crawl-theme-background: var(--color-cool-5);
+  --crawl-theme-background-light: var(--color-cool-5);
+  --crawl-theme-background-dark: var(--color-cool-5);
+  --crawl-theme-panel: color-mix(in srgb, var(--color-light-6) 16%, var(--color-cool-5));
+  --crawl-theme-panel-dark: var(--color-cool-5);
+  --crawl-theme-shadow: black;
+  --crawl-theme-primary: color-mix(in srgb, var(--color-light-6) 20%, var(--color-cool-5));
+  --crawl-theme-primary-hover: color-mix(in srgb, var(--color-warm-2) 50%, var(--color-cool-5));
+  --crawl-theme-primary-active: color-mix(in srgb, var(--color-warm-2) 45%, var(--color-cool-5));
+  --crawl-theme-primary-text: var(--color-light-1);
+  --crawl-theme-secondary: var(--color-warm-1);
+  --crawl-theme-secondary-text: var(--color-cool-5);
+  --crawl-theme-accent: var(--color-warm-1);
+  --crawl-theme-on-accent: var(--color-cool-5);
+  --crawl-theme-border: var(--color-light-5);
+  --crawl-theme-text: var(--color-light-2);
+  --crawl-theme-muted: var(--color-light-4);
+  --crawl-theme-field: color-mix(in srgb, var(--color-light-6) 28%, var(--color-cool-5));
+  --crawl-theme-field-text: var(--color-light-1);
+  --crawl-theme-field-line: var(--color-light-6);
+  --crawl-theme-checkbox: var(--color-light-4);
+  --crawl-theme-checkbox-mark: var(--color-cool-5);
+  --crawl-theme-placeholder: var(--color-light-4);
+  --crawl-theme-surface: color-mix(in srgb, var(--color-cool-5) 95%, transparent);
+  --crawl-theme-glow: transparent;
+  --crawl-theme-glow-soft: transparent;
+  --crawl-theme-frame: 0 4px 16px var(--crawl-theme-drop);
+}
+
+/* Dark ink on Foundry's parchment. Status colors are darkened to read on it; their fills keep white text. */
+:is(body, .crawl-theme-scope)[data-crawl-theme='foundry-light'] {
+  --crawl-theme-scheme: light;
+  --crawl-theme-background: color-mix(in srgb, var(--color-light-1) 60%, var(--color-light-2));
+  --crawl-theme-background-light: var(--color-light-1);
+  --crawl-theme-background-dark: var(--color-light-2);
+  --crawl-theme-panel: color-mix(in srgb, var(--color-light-5) 30%, var(--color-light-2));
+  --crawl-theme-panel-dark: color-mix(in srgb, var(--color-light-5) 45%, var(--color-light-2));
+  --crawl-theme-shadow: transparent;
+  --crawl-theme-primary: color-mix(in srgb, var(--color-light-5) 18%, var(--color-light-1));
+  --crawl-theme-primary-hover: color-mix(in srgb, var(--color-warm-1) 40%, var(--color-light-1));
+  --crawl-theme-primary-active: color-mix(in srgb, var(--color-warm-1) 55%, var(--color-light-1));
+  --crawl-theme-primary-text: var(--color-dark-1);
+  --crawl-theme-secondary: color-mix(in srgb, var(--color-warm-2) 30%, var(--color-warm-3));
+  --crawl-theme-secondary-text: var(--color-light-1);
+  --crawl-theme-secondary-hover: var(--color-warm-3);
+  --crawl-theme-accent: color-mix(in srgb, var(--color-warm-2) 30%, var(--color-warm-3));
+  --crawl-theme-on-accent: var(--color-light-1);
+  --crawl-theme-border: var(--color-light-6);
+  --crawl-theme-text: var(--color-dark-1);
+  --crawl-theme-muted: var(--color-dark-3);
+  --crawl-theme-field: var(--color-light-1);
+  --crawl-theme-field-text: var(--color-dark-1);
+  --crawl-theme-field-line: var(--color-light-6);
+  --crawl-theme-checkbox: var(--color-light-6);
+  --crawl-theme-checkbox-mark: var(--color-light-1);
+  --crawl-theme-placeholder: var(--color-dark-5);
+  --crawl-theme-good: color-mix(in srgb, var(--color-level-success) 43%, black);
+  --crawl-theme-bad: color-mix(in srgb, var(--color-level-error) 75%, black);
+  --crawl-theme-warning: color-mix(in srgb, var(--color-warm-1) 35%, var(--color-warm-3));
+  --crawl-theme-gold: color-mix(in srgb, var(--color-warm-1) 33%, var(--color-dark-1));
+  --crawl-theme-gold-fill: color-mix(in srgb, var(--color-warm-1) 45%, var(--color-light-1));
+  --crawl-theme-rare: color-mix(in srgb, var(--color-cool-3) 50%, purple);
+  --crawl-theme-rare-fill: color-mix(in srgb, purple 22%, var(--color-light-1));
+  /* The dark title bar of Foundry's own light windows. */
+  --crawl-theme-header: var(--color-dark-3);
+  --crawl-theme-header-text: var(--color-light-1);
+  --crawl-theme-surface: url('../../../ui/parchment.jpg') repeat;
+  --crawl-theme-glow: transparent;
+  --crawl-theme-glow-soft: transparent;
+  --crawl-theme-drop: color-mix(in srgb, var(--color-dark-1) 35%, transparent);
+  --crawl-theme-frame: 0 4px 16px var(--crawl-theme-drop);
+}
+
+/* A theme of someone's own: its colors are on the element itself (settings/theme.ts). */
+:is(body, .crawl-theme-scope)[data-crawl-theme='custom'][data-crawl-light] {
+  --crawl-theme-scheme: light;
+  --crawl-theme-drop: rgb(0 0 0 / 35%);
+}
+:is(body, .crawl-theme-scope)[data-crawl-theme='custom'][data-crawl-flat] {
+  --crawl-theme-glow: transparent;
+  --crawl-theme-glow-soft: transparent;
+  --crawl-theme-frame: 0 4px 16px var(--crawl-theme-drop);
+}
+/* Foundry paints every window's title light. */
+body[data-crawl-theme='custom'] .application > .window-header :is(.window-title, button.header-control) {
+  --button-text-color: var(--crawl-theme-header-text);
+  color: var(--crawl-theme-header-text);
+}
+body[data-crawl-theme='custom'] :is(#crawl-messenger-alert, .crawl-messenger-toggle) :is(.count, .unread-count) { color: var(--crawl-theme-on-accent); }
+
+/* What our windows take from Foundry's own light or dark setting, which can be the opposite of the theme. */
+body[data-crawl-theme] :is(.application, #sidebar, .sidebar-popout),
+.crawl-theme-sample {
+  --color-scheme: var(--crawl-theme-scheme);
+  color-scheme: var(--crawl-theme-scheme);
+  --color-text-emphatic: var(--crawl-theme-text);
+  --color-text-secondary: var(--crawl-theme-muted);
+  --color-text-subtle: var(--crawl-theme-muted);
+  --color-form-label: var(--crawl-theme-text);
+  --color-form-label-hover: var(--crawl-theme-text);
+  --color-form-hint: var(--crawl-theme-muted);
+  --color-form-hint-hover: var(--crawl-theme-text);
+  --color-fieldset-border: var(--crawl-theme-line);
+  --color-tabs-border: var(--crawl-theme-line);
+  --color-select-option-bg: var(--crawl-theme-field);
+  --table-background-color: none;
+  --table-header-bg-color: var(--crawl-theme-panel);
+  --table-header-border-color: var(--crawl-theme-line);
+  --table-row-color-even: var(--crawl-theme-tint);
+  --table-row-color-odd: transparent;
+  --content-link-background: var(--crawl-theme-well);
+  --content-link-border-color: var(--crawl-theme-line);
+  --content-link-icon-color: var(--crawl-theme-secondary);
+  --content-link-text-color: var(--crawl-theme-text);
+}
+body[data-crawl-theme] :is(#sidebar, .sidebar-popout) input::placeholder { color: var(--crawl-theme-placeholder); }
+body[data-crawl-theme] :is(.application, #sidebar, .sidebar-popout) input[type='radio'] {
+  --checkbox-checked-color: var(--crawl-theme-secondary);
+  --checkbox-background-color: var(--crawl-theme-checkbox);
+  --checkbox-font-weight: normal;
+}
+
+/* On a light theme: a dark tile behind drawn icons, which are mostly white. */
+body[data-crawl-light] :is(.application.crawlspace, #sidebar, .sidebar-popout, .chat-message, #crawl-frames, #crawl-messenger-preview) img[src$='.svg' i] { background-color: var(--color-dark-3); }
+/* A scene's name lies on its picture. */
+body[data-crawl-light] :is(#sidebar, .sidebar-popout) .scenes-sidebar .scene .entry-name:is(*, :hover) { color: var(--color-light-1); text-shadow: 0 1px 3px black; }
+/* An empty box is an outline: filled in, a dark box would look ticked. */
+body[data-crawl-light] :is(.application.crawlspace:not(.crawl-theme-scope), #crawlspace-timers.crawlspace, #sidebar) input[type='checkbox']:not(:checked)::before,
+.application.crawlspace .crawl-theme-sample[data-crawl-light] input[type='checkbox']:not(:checked)::before { font-weight: 400; }
+body[data-crawl-light] .crawl-economy .economy-step { color: var(--crawl-theme-gold); }
+body[data-crawl-light] .crawl-economy .economy-move { color: var(--crawl-theme-good); }
+body[data-crawl-light] .crawl-economy .economy-over { color: var(--crawl-theme-bad); }
+body[data-crawl-light] .crawl-economy .economy-controls a:hover { color: var(--crawl-theme-secondary); }
+body[data-crawl-light] .crawl-hotbar .hotbar-slot.empty .slot-key { color: var(--crawl-theme-muted); text-shadow: none; }
+/* The Attack button turns into a plain hovered button; Craft stays green. */
+body[data-crawl-theme] .application.crawlspace .window-content .strike-attack:hover { color: var(--crawl-theme-primary-text); }
+body[data-crawl-theme] .application.crawlspace .window-content .craft-go:hover { color: var(--crawl-theme-on-fill); }
+
+/*
+ * Foundry's own windows, dialogs and journals, and ours that keep its look (the Bestiary, small questions): Foundry draws
+ * them all from its color names, so those are set to the theme's. Colors only; the layout stays Foundry's.
+ */
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) {
+  --background: var(--crawl-theme-surface);
+  --color-header-background: var(--crawl-theme-header);
+  --color-text-primary: var(--crawl-theme-text);
+  --color-border: var(--crawl-theme-line);
+  --color-data-border: var(--crawl-theme-line);
+  --color-data-background: var(--crawl-theme-panel);
+  --color-scrollbar: var(--crawl-theme-border);
+  --color-scrollbar-track: var(--crawl-theme-panel);
+  --crawl-border: var(--crawl-theme-line);
+  --crawl-muted: var(--crawl-theme-muted);
+  color: var(--crawl-theme-text);
+}
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) .window-content {
+  --color-text-primary: var(--crawl-theme-text);
+  --color-text-emphatic: var(--crawl-theme-text);
+  --color-text-secondary: var(--crawl-theme-muted);
+  --color-text-subtle: var(--crawl-theme-muted);
+}
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) .window-content :is(input, select, textarea, code-mirror, formula-input, color-picker, file-picker, document-tags, string-tags, label.icon) {
+  --input-background-color: var(--crawl-theme-field);
+  --input-text-color: var(--crawl-theme-field-text);
+  --input-focus-text-color: var(--crawl-theme-field-text);
+  --input-border-color: var(--crawl-theme-field-line);
+  --input-placeholder-color: var(--crawl-theme-placeholder);
+  --input-focus-outline-color: var(--crawl-theme-secondary);
+}
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) .window-content input[type='checkbox'] {
+  --checkbox-background-color: var(--crawl-theme-checkbox);
+  --checkbox-checked-color: var(--crawl-theme-checkbox);
+  --checkbox-checkmark-color: var(--crawl-theme-checkbox-mark);
+  --checkbox-disabled-color: var(--crawl-theme-line);
+}
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) .window-content :is(button, a.button, kbd) {
+  --button-background-color: var(--crawl-theme-primary);
+  --button-border-color: var(--crawl-theme-border);
+  --button-text-color: var(--crawl-theme-primary-text);
+  --button-focus-outline-color: var(--crawl-theme-secondary);
+  --button-hover-background-color: var(--crawl-theme-primary-hover);
+  --button-hover-border-color: var(--crawl-theme-secondary);
+  --button-hover-text-color: var(--crawl-theme-primary-text);
+}
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) .window-content :is(button, a.button).bright {
+  --button-background-color: var(--crawl-theme-secondary);
+  --button-text-color: var(--crawl-theme-secondary-text);
+  --button-hover-background-color: var(--crawl-theme-secondary-hover);
+  --button-hover-text-color: var(--crawl-theme-secondary-text);
+}
+/* Buttons that are only an icon lie on the window itself. */
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) .window-content :is(button.inline-control, button.icon.plain, .prosemirror menu button, .prosemirror menu button:hover) {
+  --button-background-color: transparent;
+  --button-text-color: var(--crawl-theme-text);
+  --button-hover-background-color: var(--crawl-theme-row-hover);
+  --button-hover-text-color: var(--crawl-theme-text);
+}
+body[data-crawl-theme] :is(.application:not(.crawlspace, .sidebar-popout) :is(.prosemirror, prose-mirror), #prosemirror-dropdown) {
+  --menu-background: var(--crawl-theme-panel);
+  --dropdown-background: var(--crawl-theme-panel);
+  --dropdown-border: var(--crawl-theme-line);
+  --dialog-background: var(--crawl-theme-panel);
+  --dialog-border: var(--crawl-theme-line);
+  --color-form-label-hover: var(--crawl-theme-text);
+  --color-control-hover: var(--crawl-theme-row-hover);
+}
+body[data-crawl-theme] .application:not(.crawlspace) code {
+  --color-code-bg: var(--crawl-theme-panel);
+  --color-code-border: var(--crawl-theme-line);
+}
+/*
+ * Modules outrank the system, and Monk's Little Details paints every window near-black while Foundry is dark. Only an
+ * !important color holds against a module (crawlspace.css has it for our own windows). Pictures keep their black.
+ */
+body[data-crawl-theme].change-windows .application:not(.crawlspace, .sidebar-popout, .image-popout, .prosemirror) { background: var(--background) !important; }
+body[data-crawl-theme].change-windows .application.sheet.journal-entry { background: var(--crawl-theme-panel) !important; }
+
+/* A journal: its list of pages, with the page beside it. */
+body[data-crawl-theme] .application.sheet.journal-entry { background: var(--crawl-theme-panel); }
+body[data-crawl-theme] .application.sheet.journal-entry .journal-sidebar { color: var(--crawl-theme-text); }
+body[data-crawl-theme] .application.sheet.journal-entry .journal-sidebar .toc li:is(.page, .category):not(.active) { border-color: var(--crawl-theme-line-faint); }
+body[data-crawl-theme] .application.sheet.journal-entry .journal-sidebar .toc .page-heading :is(.page-number, .page-index) { color: var(--crawl-theme-muted); }
+/* The small toggles in a window, such as the file browser's ways to list files. */
+body[data-crawl-theme] .application:not(.crawlspace, .sidebar-popout) .ui-control {
+  --control-bg-color: var(--crawl-theme-primary);
+  --control-border-color: var(--crawl-theme-border);
+  --control-icon-color: var(--crawl-theme-primary-text);
+  --control-hover-bg-color: var(--crawl-theme-primary-hover);
+  --control-hover-border-color: var(--crawl-theme-secondary);
+  --control-hover-icon-color: var(--crawl-theme-primary-text);
+  --control-active-bg-color: var(--crawl-theme-secondary);
+  --control-active-border-color: var(--crawl-theme-secondary);
+  --control-active-icon-color: var(--crawl-theme-secondary-text);
+}
+body[data-crawl-theme] input::file-selector-button { color: var(--crawl-theme-primary-text); background: var(--crawl-theme-primary); border-color: var(--crawl-theme-border); }
+body[data-crawl-theme] #crawl-minimap::after { box-shadow: inset 0 0 16px var(--crawl-theme-glow); }
+
+/* The minimap's picture of the map, from its darkest to its lightest (canvas/minimap.ts, and the Atlas module's). */
+body[data-crawl-theme] {
+  --crawl-map-dark: color-mix(in srgb, var(--crawl-theme-border) 45%, var(--crawl-theme-panel-dark));
+  --crawl-map-light: var(--crawl-theme-text);
+}
+body[data-crawl-light] {
+  --crawl-map-dark: color-mix(in srgb, var(--crawl-theme-text) 70%, var(--crawl-theme-border));
+  --crawl-map-light: var(--crawl-theme-background-light);
+}

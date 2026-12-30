@@ -56,7 +56,7 @@ import { buffStatusEffects, registerBuffs } from './effects/buffs'
 import { registerLajabless, swapLajabless } from './actors/lajabless'
 import { registerTableTools } from './apps/table-tools'
 import { createTokenHUD } from './effects/stacks'
-import { createCrawlToken } from './canvas/token-badges'
+import { createCrawlToken, registerBadgeColors } from './canvas/token-badges'
 import { registerViewerVision } from './canvas/viewer-vision'
 import { registerTableSorts } from './sheets/table-sort'
 import { advanceTime, settleTime, registerTime } from './time'
@@ -110,6 +110,7 @@ import { registerItemValues, registerItemValueSettings } from './actors/item-val
 import { registerWorship, worshipApi } from './actors/worship'
 import { celebrityApi, registerCelebrity } from './apps/celebrity'
 import { registerGearSets, registerGearSetSetting } from './actors/gear-sets'
+import { registerThemeSettings } from './settings/theme'
 import { registerTooltipDelay } from './settings/tooltips'
 import { registerSettingsLinks } from './settings/links'
 import { registerTutorials, tutorialsApi } from './apps/tutorial-browser'
@@ -212,6 +213,8 @@ Hooks.once('init', () => {
   registerItemValueSettings()
   registerItemEconomySetting()
   registerGearSetSetting()
+  registerThemeSettings()
+  registerBadgeColors()
   registerTooltipDelay()
   registerSettingsLinks()
   registerAnimationDefaults()

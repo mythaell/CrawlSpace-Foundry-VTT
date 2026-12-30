@@ -458,6 +458,47 @@ export const PLAYER_STEPS: Tutorial[] = [
     ],
   },
   {
+    id: 'colors',
+    group: 'player',
+    icon: 'fa-solid fa-palette',
+    key: 'CRAWLSPACE.Tutorial.Colors',
+    chapters: [
+      {
+        id: 'open',
+        steps: [
+          { id: 'Settings', target: '#sidebar-tabs [data-tab="settings"]', press: true },
+          { id: 'Configure', sidebar: 'settings', target: '#settings [data-app="configure"], #settings .settings button', press: true },
+          { id: 'Category', window: 'settingsAny', target: 'nav [data-tab="system"]', press: true },
+          { id: 'Mine', window: 'settings', target: '.form-group:has([name="crawlspace.theme"])' },
+          { id: 'Open', window: 'settings', target: '[data-key="crawlspace.themeMenu"]', press: true },
+        ],
+      },
+      {
+        id: 'pick',
+        steps: [
+          { id: 'List', window: 'theme', setup: 'preset', target: '.theme-list ul:nth-of-type(2)', use: true },
+          { id: 'Sample', window: 'theme', target: '.crawl-theme-sample' },
+          { id: 'Try', window: 'theme', target: '.theme-try', use: true },
+          { id: 'Use', window: 'theme', target: '[data-action="use"]' },
+          { id: 'Everyone', window: 'theme', setup: 'preset', target: '[data-action="useForAll"]', optional: true },
+          { id: 'Match', window: 'theme', target: '.theme-match', optional: true },
+        ],
+      },
+      {
+        id: 'make',
+        steps: [
+          { id: 'Copy', window: 'theme', setup: 'preset', target: '[data-action="copy"]', press: true },
+          { id: 'Color', window: 'theme', setup: 'made', target: '.theme-color[data-color="primary"]', use: true },
+          { id: 'Warning', window: 'theme', setup: 'faint', target: '.theme-color[data-color="muted"]', use: true },
+          { id: 'Advanced', window: 'theme', setup: 'made', target: '.theme-colors details', use: true },
+          { id: 'Undo', window: 'theme', setup: 'made', target: '.theme-head [data-action="resetTheme"]' },
+          { id: 'Save', window: 'theme', setup: 'made', target: 'footer [data-action="save"]' },
+          { id: 'Share', window: 'theme', setup: 'made', target: '.theme-head [data-action="exportFile"]' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'compendium',
     group: 'player',
     icon: 'fa-solid fa-book-open-reader',

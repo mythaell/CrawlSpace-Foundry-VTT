@@ -1,16 +1,44 @@
 /**
  * Token effect icons as round badges around the token (rules/token-badges.ts), instead of Foundry's square grid down
- * the left side: each icon is clipped to a circle on a dark-blue disc with a light rim. The overlay effect (a big
+ * the left side: each icon is clipped to a circle on a dark disc with a light rim. The overlay effect (a big
  * icon over the whole token, such as Dead) stays as Foundry draws it. A stacked condition (Poisoned ×3) shows its
  * stack count at the badge's lower right.
  */
 import { badgeLayout, badgeSize } from '../rules/token-badges'
 import { isStackable } from '../effects/stacks'
 import { viewerVisionSource } from './viewer-vision'
+import { colorOn } from '../settings/theme'
 import { LootWindow, lootsOnDoubleClick, showsLootBag } from '../apps/looting'
 
-const DISC = 0x0b2a4e
-const RIM = 0xd8ecff
+const BUILT_IN = { disc: 0x0b2a4e, rim: 0xd8ecff }
+let colors: typeof BUILT_IN | null = null
+
+/** The badge's disc and rim in the theme's colors. The disc is dark in light themes too: most icons are white. */
+function badgeColors() {
+  if (colors) return colors
+  const { crawlTheme, crawlLight } = document.body.dataset
+  if (!crawlTheme) return (colors = BUILT_IN)
+  const probe = document.createElement('div')
+  probe.hidden = true
+  document.body.append(probe)
+  const read = (name: string) => {
+    const [red, green, blue] = colorOn(probe, `var(--crawl-theme-${name})`).map(Math.round)
+    return (red << 16) | (green << 8) | blue
+  }
+  const light = crawlLight !== undefined
+  colors = { disc: read(light ? 'text' : 'panel-dark'), rim: read(light ? 'background' : 'muted') }
+  probe.remove()
+  return colors
+}
+
+/** A change of theme repaints the badges on the scene. */
+export function registerBadgeColors() {
+  Hooks.on('crawlspaceTheme', () => {
+    colors = null
+    if (canvas?.ready) for (const token of canvas.tokens.placeables) token.renderFlags.set({ refreshEffects: true })
+  })
+}
+
 /** The icon's share of the badge. */
 const ICON = 0.78
 /** The loot bag under a body a player's crawler may loot (apps/looting.ts showsLootBag). */
@@ -120,10 +148,11 @@ export function createCrawlToken(Base: any) {
       const size = badgeSize(width, height, 14 * (canvas.dimensions.uiScale ?? 1))
       const spots = badgeLayout(badges.length, width, height, size)
       const line = Math.max(1, size * 0.07)
+      const look = badgeColors()
       badges.forEach((badge, index) => {
         const { disc, icon, mask } = badge.crawlBadge
         badge.position.set(spots[index].x, spots[index].y)
-        disc.clear().beginFill(DISC, 0.95).lineStyle(line, RIM, 1).drawCircle(0, 0, size / 2 - line / 2).endFill()
+        disc.clear().beginFill(look.disc, 0.95).lineStyle(line, look.rim, 1).drawCircle(0, 0, size / 2 - line / 2).endFill()
         const inner = size * ICON
         icon.width = icon.height = inner
         mask.clear().beginFill(0xffffff).drawCircle(0, 0, inner / 2).endFill()
@@ -140,7 +169,7 @@ export function createCrawlToken(Base: any) {
       if (bag?.crawlLootBag) {
         const { disc, icon } = bag.crawlLootBag
         bag.position.set(width / 2, height - size * 0.15)
-        disc.clear().beginFill(DISC, 0.9).lineStyle(line, LOOT_TINT, 0.9).drawCircle(0, 0, size / 2 - line / 2).endFill()
+        disc.clear().beginFill(look.disc, 0.9).lineStyle(line, LOOT_TINT, 0.9).drawCircle(0, 0, size / 2 - line / 2).endFill()
         icon.width = icon.height = size * 0.62
       }
       const overlay = this.effects.overlay
