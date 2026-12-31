@@ -36,7 +36,7 @@ test('the party button checks the whole party, or clears it when all of it is ch
 })
 
 test('the CarlRPG tools run in the order the user asked for', () => {
-  assert.deepEqual([...CARL_TOOLS], ['partyScreen', 'upkeep', 'crafting', 'leaderboard', 'celebrity', 'timers', 'race', 'bossBattle', 'encounterTuner', 'tableTools', 'pvpMode'])
+  assert.deepEqual([...CARL_TOOLS], ['partyScreen', 'upkeep', 'crafting', 'trade', 'leaderboard', 'celebrity', 'timers', 'race', 'bossBattle', 'encounterTuner', 'tableTools', 'pvpMode'])
 })
 
 test('a Long Rest skips only as long as the slowest crawler resting needs', () => {

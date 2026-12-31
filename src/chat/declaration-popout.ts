@@ -13,6 +13,8 @@
 import { shouldPopout } from '../rules/declaration-groups'
 
 export const chatAutoScroll = () => game.settings.get('crawlspace', 'chatAutoScroll') !== false
+/** Mob attack damage rolls by itself as the Mob Actions Resolution phase starts, and the cards' Roll damage button is hidden. */
+export const autoMobDamage = () => !!game.settings.get('crawlspace', 'autoMobDamage')
 export const rollsOnCard = () => game.settings.get('crawlspace', 'rollsOnCard') !== false
 
 const isDeclaration = (message: any) => message?.flags?.crawlspace?.kind === 'declaration'
@@ -62,6 +64,19 @@ export function registerDeclarationCards() {
     // Turning it off shows the rolls already made; turning it on hides them again.
     onChange: (on: boolean) => document.body.classList.toggle('crawl-rolls-on-card', on !== false),
   })
+  game.settings.register('crawlspace', 'autoMobDamage', {
+    name: 'CRAWLSPACE.Settings.AutoMobDamage.Name',
+    hint: 'CRAWLSPACE.Settings.AutoMobDamage.Hint',
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: (on: boolean) => {
+      document.body.classList.toggle('crawl-auto-mob-damage', !!on)
+      // Turned on after the crawlers' answers: what was waiting for the button rolls now.
+      if (on && game.users.activeGM?.isSelf) for (const combat of game.combats) void combat.syncDone()
+    },
+  })
   game.settings.register('crawlspace', 'attackPopout', {
     name: 'CRAWLSPACE.Settings.AttackPopout.Name',
     hint: 'CRAWLSPACE.Settings.AttackPopout.Hint',
@@ -92,7 +107,10 @@ export function registerDeclarationCards() {
   Hooks.on('renderChatMessageHTML', (message: any, html: HTMLElement) => {
     if (message.flags?.crawlspace?.onCard) html.classList.add('crawl-on-card')
   })
-  Hooks.once('ready', () => document.body.classList.toggle('crawl-rolls-on-card', rollsOnCard()))
+  Hooks.once('ready', () => {
+    document.body.classList.toggle('crawl-rolls-on-card', rollsOnCard())
+    document.body.classList.toggle('crawl-auto-mob-damage', autoMobDamage())
+  })
 
   Hooks.on('createChatMessage', (message: any) => popout(message))
   // A card more attacks joined in place (scrolling off): pop it out again for its crawlers.

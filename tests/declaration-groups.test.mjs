@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { actionsLeft, cardToJoin, targetKey } from '../src/rules/declaration-groups.ts'
+import { actionsLeft, canTakeAttack, cardToJoin, damageDue, targetKey } from '../src/rules/declaration-groups.ts'
 
 const decl = (id, messageId, targets, extra = {}) => ({ id, messageId, round: 1, mobCombatantId: 'm', targets: targets.map((combatantId) => ({ combatantId })), ...extra })
 
@@ -9,6 +9,25 @@ test('a new attack joins the card aimed at the same crawlers this round', () => 
   assert.equal(cardToJoin(declarations, 1, ['carl']), 'card1')
   assert.equal(cardToJoin(declarations, 1, ['donut']), 'card2')
   assert.equal(cardToJoin(declarations, 1, ['katia']), null)
+})
+
+test('an attack can be Taunted or Caught until its damage is rolled, if it is unanswered or only Tanked', () => {
+  const tank = { response: { kind: 'tank', hit: true } }
+  assert.equal(canTakeAttack({}, {}), true)
+  assert.equal(canTakeAttack({}, tank), true)
+  assert.equal(canTakeAttack({}, { ...tank, redirected: { how: 'taunt' } }), true)
+  assert.equal(canTakeAttack({ damageRolled: true }, tank), false)
+  assert.equal(canTakeAttack({ damageRolled: true }, {}), false)
+  // A Catch Tanks it with an Interrupt; Evade, Block and Blade Clap are answers of their own.
+  assert.equal(canTakeAttack({}, { ...tank, redirected: { how: 'catch' } }), false)
+  for (const kind of ['evade', 'block', 'clap']) assert.equal(canTakeAttack({}, { response: { kind, hit: true } }), false)
+})
+
+test('automatic mob damage: everything unresolved as the phase starts, then only what is answered', () => {
+  const answered = (id, hit, extra = {}) => ({ ...decl(id, 'c', []), targets: [{ combatantId: 'carl', response: { kind: 'tank', hit } }], ...extra })
+  const list = [decl('open', 'c', ['carl']), answered('hit', true), answered('avoided', false), answered('rolled', true, { damageRolled: true }), answered('old', true, { round: 0 })]
+  assert.deepEqual(damageDue(list, 1, true), ['open', 'hit'])
+  assert.deepEqual(damageDue(list, 1, false), ['hit'])
 })
 
 test('only the exact same crawlers, in any order', () => {

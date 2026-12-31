@@ -29,7 +29,7 @@ export function applyRow(flags: any) {
  * One target's extras on a damage card (a failed Evade's extra damage, a catcher's DR). They're keyed by the actor's
  * UUID, whose dots Foundry turns into nested objects when it saves the flags, so read them back by path.
  */
-export function targetModOf(flags: any, uuid: string): { bonus?: number; multiplier?: number; note?: string; dr?: number } {
+export function targetModOf(flags: any, uuid: string): { bonus?: number; multiplier?: number; note?: string; dr?: number; anywhere?: boolean } {
   const mods = flags?.targetMods ?? {}
   return (uuid && (mods[uuid] ?? foundry.utils.getProperty(mods, uuid))) || {}
 }

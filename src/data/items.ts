@@ -180,6 +180,8 @@ export class SkillData extends foundry.abstract.TypeDataModel {
     const fields = f()
     return {
       ...rankedSchema(),
+      /** For rules that cover attacks by tag (rules/attack-tags.ts). */
+      tags: stringList(),
       /**
        * A damage effect skill (damageEffectSkills.ts): an optional toggle on attacks made with the skills it names,
        * adding its damage at its Rank, and its Rank to the attack roll or a roll mode. Null/blank use the defaults
@@ -252,6 +254,8 @@ export class SpellData extends foundry.abstract.TypeDataModel {
     const fields = f()
     return {
       ...rankedSchema(),
+      /** For rules that cover attacks by tag (rules/attack-tags.ts). */
+      tags: stringList(),
       stat: text('INT'),
       mana: text(),
       duration: text(),

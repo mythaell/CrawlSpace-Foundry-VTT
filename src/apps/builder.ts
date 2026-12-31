@@ -8,7 +8,7 @@
  */
 import { consumableData } from '../actors/loot-consumable'
 import { isManaPotionName } from '../rules/mana-restore'
-import { buildCrawler, builderBackgroundOptions, builderCombatOptions, builderEntryKey, newBuilderDraft, randomBuilderDraft, validateBuilderStep, type BuilderCatalogEntry, type BuilderDraft } from '../crawlspace-shared/shared/characterBuilder'
+import { buildCrawler, builderBackgroundOptions, builderCombatOptions, builderEntryKey, newBuilderDraft, randomBuilderDraft, randomCrawlerNumber, validateBuilderStep, type BuilderCatalogEntry, type BuilderDraft } from '../crawlspace-shared/shared/characterBuilder'
 import { bookStories, builderStages, builderStoryKeys, type BuilderStage } from '../crawlspace-shared/shared/characterBuilderCatalog'
 import { attributes } from '../crawlspace-shared/shared/characterSheetModel'
 import { getAttributeModifier } from '../crawlspace-shared/shared/characterSheetRules'
@@ -25,6 +25,8 @@ const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api
 export type Draft = BuilderDraft & { rollMessages: string[] }
 
 const STEPS = ['Background', 'Combat', 'Stats', 'Story', 'Gear', 'Recap']
+/** The last step that has to be filled in (backgrounds, combat, stats); the story and gear can wait. */
+const CHECKED_STEPS = 2
 const STAGE_RANKS = [1, 1, 3, 2]
 const STORY_LABELS: Record<string, string> = { pastTrauma: 'PastTrauma', looseEnds: 'LooseEnd', regrets: 'Regret' }
 const t = (key: string, data?: Record<string, unknown>) => (data ? game.i18n.format(`CRAWLSPACE.Builder.${key}`, data) : game.i18n.localize(`CRAWLSPACE.Builder.${key}`))
@@ -154,6 +156,7 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
       next: CharacterBuilder.#onNext,
       back: CharacterBuilder.#onBack,
       rollBackground: CharacterBuilder.#onRollBackground,
+      rollNumber: CharacterBuilder.#onRollNumber,
       rollStats: CharacterBuilder.#onRollStats,
       rollStory: CharacterBuilder.#onRollStory,
       randomize: CharacterBuilder.#onRandomize,
@@ -171,6 +174,8 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
   error = ''
   busy = false
   step = 0
+  /** The steps opened so far, in any order: these are marked finished or still missing something. */
+  seen = new Set<number>()
 
   async _prepareContext(options: any) {
     const context: any = await super._prepareContext(options)
@@ -182,6 +187,8 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
         this.loadError = error.message
       }
     }
+    this.seen.add(this.step)
+    const issues = this.loadError ? [] : this.issues()
     const draft = this.draft
     const labels = draft.species === 'animal' ? ['Youth', 'Training', 'Adult', 'Quirk'] : ['Childhood', 'Adolescence', 'Career', 'Hobby']
     const combats = builderCombatOptions(this.rows)
@@ -196,7 +203,13 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
       busy: this.busy,
       error: this.error,
       loadError: this.loadError,
-      steps: STEPS.map((key, index) => ({ index, number: index + 1, label: t(`Step.${key}`), current: index === this.step })),
+      steps: STEPS.map((key, index) => {
+        const issue = issues.find((entry) => entry.step === index)?.issue ?? ''
+        // Only the first three can be missing anything; the step being filled in isn't marked wrong yet.
+        const checked = index <= CHECKED_STEPS && this.seen.has(index)
+        return { index, number: index + 1, label: t(`Step.${key}`), current: index === this.step, done: checked && !issue, issue: checked && index !== this.step ? issue : '' }
+      }),
+      unfinished: this.step === STEPS.length - 1 && issues.length > 0,
       isAnimal: draft.species === 'animal',
       baseAttack: draft.species === 'human' ? 'Unarmed Combat' : 'Slice Attack',
       combat,
@@ -244,8 +257,8 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
 
   recap(labels: string[]) {
     const draft = this.draft
-    const issue = [0, 1, 2].map((index) => validateBuilderStep(draft, this.rows, index)).find(Boolean)
-    if (issue) return { issue }
+    const issues = this.issues()
+    if (issues.length) return { issues }
     const sheet = buildCrawler(draft, this.rows)
     return {
       sheet,
@@ -262,15 +275,16 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
     }
   }
 
-  /** Move to a step, checking each earlier step on the way (CharacterBuilder.tsx forward). */
-  forward(target: number) {
-    for (let index = 0; index <= this.step && index < target; index++) {
-      const issue = validateBuilderStep(this.draft, this.rows, index)
-      if (issue) {
-        this.error = issue
-        return this.render()
-      }
-    }
+  /** What each step still needs before the crawler can be made. */
+  issues() {
+    return STEPS.slice(0, CHECKED_STEPS + 1).flatMap((key, step) => {
+      const issue = validateBuilderStep(this.draft, this.rows, step)
+      return issue ? [{ step, label: t(`Step.${key}`), issue }] : []
+    })
+  }
+
+  /** Move to any step, in any order: the recap lists what is still missing. */
+  goTo(target: number) {
     this.error = ''
     this.step = Math.max(0, Math.min(STEPS.length - 1, target))
     return this.render()
@@ -310,15 +324,15 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
   }
 
   static #onStep(this: CharacterBuilder, _event: Event, target: HTMLElement) {
-    return this.forward(Number(target.dataset.step))
+    return this.goTo(Number(target.dataset.step))
   }
 
   static #onBack(this: CharacterBuilder) {
-    return this.forward(this.step - 1)
+    return this.goTo(this.step - 1)
   }
 
   static async #onNext(this: CharacterBuilder) {
-    if (this.step < STEPS.length - 1) return this.forward(this.step + 1)
+    if (this.step < STEPS.length - 1) return this.goTo(this.step + 1)
     return this.create()
   }
 
@@ -327,6 +341,12 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
     const options = builderBackgroundOptions(this.rows, this.draft.species, stage)
     if (!options.length) return
     this.draft.backgrounds[stage] = { name: pick(options).name, skills: [] }
+    this.error = ''
+    this.render()
+  }
+
+  static #onRollNumber(this: CharacterBuilder) {
+    this.draft.crawlerNumber = randomCrawlerNumber()
     this.error = ''
     this.render()
   }
@@ -367,6 +387,7 @@ export class CharacterBuilder extends HandlebarsApplicationMixin(ApplicationV2) 
       const stories = Object.fromEntries(builderStoryKeys.map((key) => [key, this.storyOptions(key)]))
       this.draft = { ...this.draft, ...randomBuilderDraft(this.rows, this.draft, { stories }) }
       this.error = ''
+      this.seen = new Set(STEPS.keys())
       this.step = STEPS.length - 1
     } catch (error: any) {
       this.error = error.message

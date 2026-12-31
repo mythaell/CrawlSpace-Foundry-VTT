@@ -1,5 +1,5 @@
 import { answerUpkeepRequest } from '../apps/upkeep'
-import { areaItemFor, placeArea, splashMultiplier } from '../effects/areas'
+import { areaItemFor, placeArea, placeMobArea, splashMultiplier } from '../effects/areas'
 import { undoAward } from '../apps/awards'
 import { chooseForm } from '../actors/forms'
 import { rollDamage, withSizeDamage } from '../dice/rolls'
@@ -9,6 +9,8 @@ import { failedDebuffs } from '../rules/debuffs'
 import { shieldBlockAllowed, shieldBlockFor } from '../rules/shield-block'
 import { promptRepair } from '../rules/repair'
 import { answerCraftRequest } from '../actors/crafting'
+import { answerTradeRequest } from '../actors/item-transfer'
+import { answerSwap, watchTrade } from '../apps/trade'
 import { ExperimentReview } from '../apps/craft-review'
 import { regeneratePet } from '../actors/pets'
 import { activateCardRolls } from './card-rolls'
@@ -63,8 +65,8 @@ async function applyCardDamage(actor: any, flags: any, total: number, multiplier
   if (blocking && !shieldBlock && !quiet) ui.notifications.warn(game.i18n.format('CRAWLSPACE.Damage.CannotBlock', { name: actor.name }))
   // A failed Evade's extra damage for this target (a Major Fail's +Floor, a Critical Fail's ×2).
   const mod = targetModOf(flags, actor.uuid)
-  // Only in an area's Splash: half damage. Outside the placed area: none.
-  const splash = splashMultiplier(actor, flags)
+  // Only in an area's Splash: half damage. Outside the placed area: none (one who took the hit for another still does).
+  const splash = mod.anywhere ? 1 : splashMultiplier(actor, flags)
   if (!splash) return ui.notifications.warn(game.i18n.format('CRAWLSPACE.Area.OutsideArea', { name: actor.name }))
   await healthAction(actor, 'applyDamage', total + (Number(mod.bonus) || 0), {
     types: flags.types ?? [],
@@ -115,6 +117,11 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
       if (item) await placeArea(item, message.speaker?.scene === canvas.scene?.id ? (message.speaker?.token ?? '') : '')
       return
     }
+    case 'place-mob-area': {
+      const actor = await fromUuid(button.closest<HTMLElement>('[data-owner-only]')?.dataset.ownerOnly ?? '')
+      if (!game.user.isGM && !actor?.isOwner) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Warn.NotYours'))
+      return placeMobArea(button, actor, message.id)
+    }
     case 'pet-regenerate': {
       const actor = await fromUuid(button.dataset.actorUuid ?? '')
       if (!actor?.isOwner) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Warn.NotYours'))
@@ -135,7 +142,7 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
       const targets = hits.map((target: any) => target.uuid)
       // The Size rule's melee damage, when every target hit qualifies for it.
       const { damage, details } = withSizeDamage(flags.damage, hits)
-      return rollDamage(speaker, damage, { label: flags.label, subtitle: flags.subtitle, img: flags.img, tier, targets, sources: flags.sources, itemId: flags.itemId || undefined, details })
+      return rollDamage(speaker, damage, { label: flags.label, subtitle: flags.subtitle, img: flags.img, tier, targets, sources: flags.sources, itemId: flags.itemId || undefined, details, ...(flags.ownArea ? { areaUse: message.id } : {}) })
     }
     case 'apply-damage': {
       const multiplier = Number(button.dataset.multiplier) || 1
@@ -200,6 +207,11 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
     case 'upkeep-approve':
     case 'upkeep-decline':
       return answerUpkeepRequest(message, action === 'upkeep-approve', { party: button.dataset.party === '1', skip: button.dataset.skip !== '0' })
+    case 'trade-approve':
+    case 'trade-decline':
+      return (flags.kind === 'tradeSwap' ? answerSwap : answerTradeRequest)(message, action === 'trade-approve')
+    case 'trade-watch':
+      return watchTrade(message)
     case 'craft-approve':
     case 'craft-decline':
       return answerCraftRequest(message, action === 'craft-approve')
@@ -319,6 +331,8 @@ export function registerChatHandlers() {
     if (message.flags?.crawlspace?.answered) html.querySelectorAll('[data-crawl-action^="upkeep-"], [data-crawl-action^="craft-"]').forEach((button) => button.setAttribute('disabled', ''))
     // Request cards a player sends the GM: only the GM gets their buttons.
     if (!game.user.isGM) html.querySelectorAll('[data-gm-only]').forEach((element) => element.remove())
+    // A mob's or follower's own buttons: only for whoever runs it.
+    if (!game.user.isGM) html.querySelectorAll<HTMLElement>('[data-owner-only]').forEach((element) => !(fromUuidSync(element.dataset.ownerOnly ?? '') as any)?.isOwner && element.remove())
     const answered = message.flags?.crawlspace?.answered
     if (answered && ['craftRequest', 'craftExperiment'].includes(message.flags?.crawlspace?.kind)) {
       const badge = document.createElement('p')

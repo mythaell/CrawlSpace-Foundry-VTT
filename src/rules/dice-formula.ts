@@ -289,6 +289,21 @@ export function mapDice(formula: string, dice: (term: DiceText) => string, optio
   return result
 }
 
+/**
+ * Every die in a formula exploding: a highest face rolls another die, again and again (`2d6kh+STR` → `2d6kh!+STR`).
+ * Dice that already explode keep their own way, and dice that only decide how many are rolled are left alone.
+ */
+export const explodeFormula = (formula: string) =>
+  mapDice(
+    String(formula),
+    ({ count, d, faces, modifiers }) => {
+      const explodes = /[!x]/i.test(modifiers.replace(/max/gi, ''))
+      // A one-sided die would never stop.
+      return `${count}${d}${faces}${modifiers}${explodes || Number(faces) === 1 ? '' : '!'}`
+    },
+    { nested: false },
+  )
+
 /* ---------------------------------------- Roll20's modifiers ---------------------------------------- */
 
 /** Roll20's `>` and `<` include the number itself; no sign means equal to it. */

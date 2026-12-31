@@ -11,6 +11,8 @@ import { FOE_LEVELS, TRIGGER_GROUPS, TRIGGER_LIMITS, unwrapTriggered, wrapTrigge
 import { formConfig } from '../rules/forms.ts'
 import { MOVEMENT_RULES } from '../rules/action-economy.ts'
 import { DIE_LADDER, DIE_TARGETS } from '../rules/die-size.ts'
+import { ATTACK_RULES, attackRuleSummary, idleFields } from '../rules/damage-rule-text.ts'
+import { readableChange, storedChange } from './change-json.ts'
 import { REWARD_KINDS } from './benefit-rules.ts'
 
 /** Where a race's or class's choice goes (benefit-rules.ts CHOICE_TOKEN). */
@@ -64,6 +66,11 @@ type Field = {
     | 'limit'
     | 'dieTarget'
     | 'dieValue'
+    | 'attackNames'
+  /** Folded under More options until it is filled in. */
+  more?: boolean
+  /** An example shown while it is empty. */
+  hint?: string
 }
 type Values = Record<string, any>
 type Change = { key: string; type: string; value: any; phase?: string; priority?: number | null }
@@ -175,20 +182,49 @@ const orbRule = (id: 'lightOrb' | 'darkOrb', inner: string): RuleType => ({
   write: (v) => make(id, CUSTOM_CHANGE_TYPES.special, JSON.stringify({ target: String(num(v.bright)), value: String(num(v.range)), dimFeet: String(Math.max(num(v.dim), num(v.bright))) })),
 })
 
+/** "Only when" as saved: older versions could save the rule's trigger ("always") there, which means nothing. */
+const healthOnly = (when: unknown) => (when === 'hurt' || when === 'half' ? when : '')
+
+/**
+ * What narrows a Damage or Attack Bonus or Exploding Damage, kept only when filled in: the bearer's health, the
+ * attack's tags, and the skill RANK means. The health field isn't called `when`: that is every rule's trigger.
+ */
+const narrowing = (v: Values) => ({
+  ...(healthOnly(v.health) ? { when: String(v.health) } : {}),
+  ...(String(v.tags ?? '').trim() ? { tags: String(v.tags).trim() } : {}),
+  ...(String(v.rankOf ?? '').trim() ? { rankOf: String(v.rankOf).trim() } : {}),
+})
+
+/** Which attacks a Damage or Attack Bonus or Exploding Damage covers. */
+const WHICH_ATTACKS: Field[] = [
+  field('scope', 'whichAttacks', 'damageScope'),
+  { ...field('target', 'attackNames', 'attackNames'), hint: 'attackNames' },
+  { ...field('tags', 'onlyTags', 'damageTypes'), hint: 'onlyTags' },
+]
+const RANK_OF: Field = { ...field('rankOf', 'rankOf', 'skillOrSpell'), hint: 'rankOf' }
+const HEALTH: Field = { ...field('health', 'attackerHealth', 'healthWhen'), more: true }
+
 const SPLIT_SPECIALS: RuleType[] = [
   specialRule('armorPiercing', [], () => ({}), () => ({ target: '', value: '' })),
   specialRule(
     'damageBonus',
-    [field('target', 'appliesTo', 'text'), field('value', 'formula', 'text'), field('types', 'damageTypes', 'damageTypes'), field('scope', 'scope', 'damageScope'), field('pierce', 'armorPiercing', 'yesNo'), field('when', 'onlyWhen', 'healthWhen')],
-    (d) => ({ target: d.target ?? '', value: d.value ?? '', types: (Array.isArray(d.damageTypes) ? d.damageTypes : []).join(', '), scope: d.damageScope ?? '', pierce: d.armorPiercing ? 'yes' : 'no', when: d.when ?? '' }),
-    (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageTypes: splitTypes(v.types), damageScope: v.scope || '', armorPiercing: v.pierce === 'yes', ...(v.when ? { when: String(v.when) } : {}) }),
+    [{ ...field('value', 'extraDamage', 'text'), hint: 'extraDamage' }, field('types', 'addsTypes', 'damageTypes'), RANK_OF, ...WHICH_ATTACKS, { ...field('pierce', 'ignoresDr', 'yesNo'), more: true }, HEALTH],
+    (d) => ({ target: d.target ?? '', value: d.value ?? '', types: (Array.isArray(d.damageTypes) ? d.damageTypes : []).join(', '), scope: d.damageScope ?? '', pierce: d.armorPiercing ? 'yes' : 'no', health: healthOnly(d.when), tags: d.tags ?? '', rankOf: d.rankOf ?? '' }),
+    (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageTypes: splitTypes(v.types), damageScope: v.scope || '', armorPiercing: v.pierce === 'yes', ...narrowing(v) }),
+  ),
+  // Every damage die of the attacks it covers explodes (effects/specials.ts explodesDamage).
+  specialRule(
+    'explodingDamage',
+    [...WHICH_ATTACKS, HEALTH],
+    (d) => ({ target: d.target ?? '', scope: d.damageScope ?? '', health: healthOnly(d.when), tags: d.tags ?? '' }),
+    (v) => ({ target: String(v.target ?? '').trim(), value: '', damageScope: v.scope || '', ...narrowing(v) }),
   ),
   // To-hit for the attacks it covers: a crawler's attack roll, or a mob's attack to-hit (effects/specials.ts attackBonus).
   specialRule(
     'attackBonus',
-    [field('target', 'appliesTo', 'text'), field('value', 'bonus', 'text'), field('scope', 'scope', 'damageScope'), field('when', 'onlyWhen', 'healthWhen')],
-    (d) => ({ target: d.target ?? '', value: d.value ?? '', scope: d.damageScope ?? '', when: d.when ?? '' }),
-    (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageScope: v.scope || '', ...(v.when ? { when: String(v.when) } : {}) }),
+    [{ ...field('value', 'extraToHit', 'text'), hint: 'extraToHit' }, RANK_OF, ...WHICH_ATTACKS, HEALTH],
+    (d) => ({ target: d.target ?? '', value: d.value ?? '', scope: d.damageScope ?? '', health: healthOnly(d.when), tags: d.tags ?? '', rankOf: d.rankOf ?? '' }),
+    (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageScope: v.scope || '', ...narrowing(v) }),
   ),
   // Hits of a kind take at most this many health slots, unless the attack was good enough (a Goblin's Spunk).
   specialRule(
@@ -277,7 +313,7 @@ export const ALWAYS_TRIGGERED: Record<string, string> = { applyCondition: 'rollA
 const CATEGORIES: { id: string; rules: string[] }[] = [
   { id: 'stats', rules: ['statBonus', 'baseStatBonus', 'statModifier', 'statPercent', 'modLoss', 'evade', 'move', 'step', 'movementLimit'] },
   { id: 'skillsSpells', rules: ['skillRank', 'baseSkillRank', 'spellRank', 'baseSpellRank', 'range', 'rankCap', 'rollMode', 'dieSize', 'inherentSpell'] },
-  { id: 'attacks', rules: ['attackBonus', 'damageBonus', 'armorPiercing'] },
+  { id: 'attacks', rules: ['attackBonus', 'damageBonus', 'explodingDamage', 'armorPiercing'] },
   { id: 'damageResponse', rules: ['dr', 'resistance', 'vulnerability', 'immunity', 'conditionImmunity', 'magicDamageCap', 'areaDamageHalf', 'evadeFailGuard', 'slotCap'] },
   { id: 'health', rules: ['healthBonus', 'conditionShield', 'regenPerRound'] },
   { id: 'mana', rules: ['mana', 'manaPerRound'] },
@@ -480,8 +516,9 @@ function defaults(rule: RuleType): Values {
   if (rule.id === 'special') values.special = 'damageBonus'
   if (rule.id === 'applyCondition') Object.assign(values, { condition: DEBUFFS[0]?.name ?? '', stacks: 1, target: 'other' })
   if (rule.id === 'reduceCondition') Object.assign(values, { condition: DEBUFFS[0]?.name ?? '', stacks: 1, target: 'self' })
-  if (rule.id === 'damageBonus') Object.assign(values, { target: 'Weapon', value: '1', pierce: 'no' })
-  if (rule.id === 'attackBonus') Object.assign(values, { target: 'All', value: '1' })
+  if (rule.id === 'damageBonus') Object.assign(values, { scope: 'weapon', value: '1', pierce: 'no' })
+  if (rule.id === 'explodingDamage') values.scope = 'weapon'
+  if (rule.id === 'attackBonus') Object.assign(values, { scope: 'all', value: '1' })
   if (rule.id === 'slotCap') Object.assign(values, { value: 1, scope: 'melee', unless: 'amazing' })
   if (rule.id === 'rollCheck') Object.assign(values, { skill: '', atLeast: 'amazing', award: 'popularity', amount: '1' })
   if (rule.id === 'reward') Object.assign(values, { award: 'popularity', amount: '1' })
@@ -557,34 +594,51 @@ export function rulesContext(effect: any) {
         { name: 'with', label: 'CRAWLSPACE.Rules.Field.with', kind: 'text' },
         { name: 'foe', label: 'CRAWLSPACE.Rules.Field.foe', kind: 'foe' },
       )
+    const attackRule = ATTACK_RULES.includes(rule.id)
+    const idle = attackRule ? idleFields(values) : []
+    // These rules' trigger is rarely wanted, so it waits under More options until it is set.
+    const folds = (field: Field) => attackRule && (field.more || (!triggered && field.kind === 'trigger'))
+    const shown = fields.map((field) => ({ field, view: fieldView(rule, field, values, idle.includes(field.name)) }))
+    const more = shown.filter(({ field }) => folds(field))
     return {
       index,
       id: rule.id,
+      summary: attackRule ? attackRuleSummary(rule.id, values, (key, data) => game.i18n.format(`CRAWLSPACE.Rules.Summary.${key}`, data ?? {})) : '',
+      more: more.map(({ view }) => view),
+      moreOpen: openedMore.has(moreKey(effect, index)) || more.some(({ field }) => field.kind !== 'trigger' && !['', 'no'].includes(String(values[field.name] ?? ''))),
       label: game.i18n.localize(rule.label),
       triggered: !!triggered,
-      json: JSON.stringify({ ...change, effect: undefined }),
-      fields: fields.map((field) => {
-        if (field.kind === 'trigger') return triggerField(rule.id, String(values.when))
-        const value = values[field.name] ?? ''
-        const options = OPTIONS[field.kind]?.()
-        if (options && value !== '' && !options.some((option) => option.value === String(value))) options.push({ value: String(value), label: String(value) })
-        const named = NAMED_KINDS[field.kind]
-        return {
-          name: field.name,
-          label: game.i18n.localize(field.label),
-          value,
-          isNumber: field.kind === 'number',
-          options: options?.map((option) => ({ ...option, selected: option.value === String(value) })),
-          named: named
-            ? { list: `crawl-names-${field.kind}`, types: named.join(','), uuid: field.kind === 'condition' ? conditionUuid(String(value)) : linkedUuid(String(value), named) }
-            : null,
-          duration: field.kind === 'duration',
-          damageTypes: field.kind === 'damageTypes',
-          textarea: field.kind === 'textarea',
-        }
-      }),
+      fields: shown.filter(({ field }) => !folds(field)).map(({ view }) => view),
     }
   })
+}
+
+/** The rules whose More options someone has opened: every change draws the sheet again, and they stay open. */
+const openedMore = new Set<string>()
+const moreKey = (effect: any, index: number) => `${effect.uuid}:${index}`
+
+/** Template data for one field. An `idle` one is hidden, and keeps its value. */
+function fieldView(rule: RuleType, field: Field, values: Values, idle: boolean) {
+  if (field.kind === 'trigger') return triggerField(rule.id, String(values.when))
+  const value = values[field.name] ?? ''
+  const options = OPTIONS[field.kind]?.()
+  if (options && value !== '' && !options.some((option) => option.value === String(value))) options.push({ value: String(value), label: String(value) })
+  const named = NAMED_KINDS[field.kind]
+  return {
+    name: field.name,
+    label: game.i18n.localize(field.label),
+    value,
+    idle,
+    hint: field.hint ? game.i18n.localize(`CRAWLSPACE.Rules.Example.${field.hint}`) : '',
+    isNumber: field.kind === 'number',
+    options: options?.map((option) => ({ ...option, selected: option.value === String(value) })),
+    named: named
+      ? { list: `crawl-names-${field.kind}`, types: named.join(','), several: field.kind === 'attackNames', uuid: field.kind === 'condition' ? conditionUuid(String(value)) : linkedUuid(String(value), named) }
+      : null,
+    duration: field.kind === 'duration',
+    damageTypes: field.kind === 'damageTypes',
+    textarea: field.kind === 'textarea',
+  }
 }
 
 /** The When dropdown, grouped: always (not for rules that only work triggered), your roll, attacks on you, other events. */
@@ -603,7 +657,7 @@ function triggerField(ruleId: string, when: string) {
 const conditionUuid = (value: string) => (/^(Actor|Item|Compendium|Scene)\./.test(value) ? value : '')
 
 /** The item types a named field takes (ActiveEffect: a dropped condition). */
-const NAMED_KINDS: Partial<Record<Field['kind'], string[]>> = { skill: ['skill'], spell: ['spell'], skillOrSpell: ['skill', 'spell'], dieTarget: ['skill', 'spell', 'weapon'], condition: ['ActiveEffect'] }
+const NAMED_KINDS: Partial<Record<Field['kind'], string[]>> = { skill: ['skill'], spell: ['spell'], skillOrSpell: ['skill', 'spell'], dieTarget: ['skill', 'spell', 'weapon'], attackNames: ['skill', 'spell', 'weapon'], condition: ['ActiveEffect'] }
 
 /** Skills or spells by name from the world and the Item compendia (one entry per name, world first). */
 function namedItems(types: string[]) {
@@ -638,6 +692,7 @@ export function rulesDatalists() {
     { id: 'crawl-names-spell', names: list(['spell']) },
     { id: 'crawl-names-skillOrSpell', names: list(['skill', 'spell'], ['All']) },
     { id: 'crawl-names-dieTarget', names: list(['skill', 'spell', 'weapon'], [...DIE_TARGETS]) },
+    { id: 'crawl-names-attackNames', names: list(['skill', 'spell', 'weapon']) },
     { id: 'crawl-names-condition', names: DEBUFFS.map((debuff) => debuff.name).sort((a, b) => a.localeCompare(b)) },
   ]
 }
@@ -693,6 +748,13 @@ export function bindRulesEditor(root: HTMLElement, effectFor: (id: string) => an
         })
       })
     }
+    for (const more of list.querySelectorAll<HTMLDetailsElement>('.rule-more')) {
+      more.addEventListener('toggle', () => {
+        const key = moreKey(effect(), Number(more.closest<HTMLElement>('[data-rule-index]')?.dataset.ruleIndex))
+        if (more.open) openedMore.add(key)
+        else openedMore.delete(key)
+      })
+    }
     for (const input of list.querySelectorAll<HTMLInputElement>('[data-named-types]')) {
       input.addEventListener('dragover', (event) => event.preventDefault())
       input.addEventListener('drop', async (event) => {
@@ -708,7 +770,9 @@ export function bindRulesEditor(root: HTMLElement, effectFor: (id: string) => an
           return
         }
         if (dropped?.documentName !== 'Item' || !types.includes(dropped.type)) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Rules.DropWrongType'))
-        input.value = dropped.name
+        // A list of names takes another; the rest hold one.
+        const listed = input.hasAttribute('data-named-several') ? splitTypes(input.value) : []
+        input.value = [...listed.filter((name) => name.toLowerCase() !== dropped.name.toLowerCase()), dropped.name].join(', ')
         input.dispatchEvent(new Event('change', { bubbles: true }))
       })
     }
@@ -726,9 +790,12 @@ export function bindRulesEditor(root: HTMLElement, effectFor: (id: string) => an
         event.stopPropagation()
         const input = button.parentElement?.querySelector<HTMLInputElement>('input')
         if (!input) return
-        const picked = await pickDamageTypes(splitTypes(input.value))
+        const typed = splitTypes(input.value)
+        const picked = await pickDamageTypes(typed)
         if (!picked) return
-        input.value = picked.join(', ')
+        // Tags typed by hand beside the damage types stay.
+        const standard = new Set(DAMAGE_TYPES.map((type: string) => type.toLowerCase()))
+        input.value = [...picked, ...typed.filter((type) => !standard.has(type.toLowerCase()))].join(', ')
         input.dispatchEvent(new Event('change', { bubbles: true }))
       })
     }
@@ -741,6 +808,8 @@ export function bindRulesEditor(root: HTMLElement, effectFor: (id: string) => an
         const target = effect()
         switch (button.dataset.ruleAction) {
           case 'delete':
+            // The rules after it move up one.
+            for (const key of [...openedMore]) if (key.startsWith(`${target.uuid}:`)) openedMore.delete(key)
             return writeChanges(target, (changes) => changes.splice(index, 1))
           case 'json':
             return editJson(target, index)
@@ -772,26 +841,29 @@ async function pickDamageTypes(selected: string[]): Promise<string[] | null> {
   return Array.isArray(result) ? result : null
 }
 
-/** Edit one change as raw JSON, like PF2e's rule element editor. */
+/** Edit one change as raw JSON, like PF2e's rule element editor. What isn't valid comes back to be fixed. */
 async function editJson(effect: any, index: number) {
-  const change = effect._source.system?.changes?.[index] ?? {}
-  const text = JSON.stringify(change, null, 2)
-  const result = await foundry.applications.api.DialogV2.prompt({
-    window: { title: game.i18n.format('CRAWLSPACE.Rules.EditJson', { name: effect.name }) },
-    position: { width: 520 },
-    classes: ['crawlspace', 'crawl-json-dialog'],
-    content: `<textarea name="json" class="crawl-json-editor" rows="14" spellcheck="false">${foundry.utils.escapeHTML(text)}</textarea>`,
-    ok: { label: game.i18n.localize('CRAWLSPACE.Sheet.Apply'), callback: (_event: Event, button: any) => button.form.elements.json.value },
-    rejectClose: false,
-  })
-  if (typeof result !== 'string') return
-  let parsed: any
-  try {
-    parsed = JSON.parse(result)
-  } catch (error: any) {
-    return ui.notifications.error(game.i18n.format('CRAWLSPACE.Rules.BadJson', { error: error.message }))
+  let text = JSON.stringify(readableChange(effect._source.system?.changes?.[index] ?? {}), null, 2)
+  for (;;) {
+    const rows = Math.min(28, Math.max(10, text.split('\n').length + 1))
+    const result = await foundry.applications.api.DialogV2.prompt({
+      window: { title: game.i18n.format('CRAWLSPACE.Rules.EditJson', { name: effect.name }) },
+      position: { width: 560 },
+      classes: ['crawlspace', 'crawl-json-dialog'],
+      content: `<textarea name="json" class="crawl-json-editor" rows="${rows}" spellcheck="false" wrap="off">${foundry.utils.escapeHTML(text)}</textarea>`,
+      ok: { label: game.i18n.localize('CRAWLSPACE.Sheet.Apply'), callback: (_event: Event, button: any) => button.form.elements.json.value },
+      rejectClose: false,
+    })
+    if (typeof result !== 'string') return
+    try {
+      const parsed = JSON.parse(result)
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('{ … }')
+      return await writeChanges(effect, (changes) => {
+        changes[index] = { phase: 'initial', ...storedChange(parsed) } as Change
+      })
+    } catch (error: any) {
+      ui.notifications.error(game.i18n.format('CRAWLSPACE.Rules.BadJson', { error: error.message }))
+      text = result
+    }
   }
-  await writeChanges(effect, (changes) => {
-    changes[index] = { phase: 'initial', ...parsed }
-  })
 }

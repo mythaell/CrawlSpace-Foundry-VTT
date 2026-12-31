@@ -9,6 +9,7 @@
     {{#if declaration.attack.armorPiercing}}<span class="tag">{{localize "CRAWLSPACE.Item.ArmorPiercing"}}</span>{{/if}}
   </p>
   {{#if declaration.attack.notes}}<p class="hint">{{declaration.attack.notes}}</p>{{/if}}
+  {{{areaButton}}}
   {{#if declaration.attack.reachNote}}<p class="hint reach-note">{{declaration.attack.reachNote}}</p>{{/if}}
   {{#if freeEvade}}<p class="hint">{{localize "CRAWLSPACE.Combat.FreeEvadeHint"}}</p>{{/if}}
   {{#each movedNotes}}<p class="declaration-moved"><span{{#if roll}} data-show-roll="{{roll}}" data-tooltip="{{localize 'CRAWLSPACE.Combat.ShowRoll'}}"{{/if}}><i class="fa-solid fa-bullhorn"></i> {{text}}</span>{{#if intervene}} <button type="button" data-crawl-action="intervene-taunt" data-index="{{interveneIndex}}" data-tooltip="{{localize 'CRAWLSPACE.Intervene.TauntInterveneHint'}}"><i class="fa-solid fa-hand-holding-hand"></i> {{localize "CRAWLSPACE.Intervene.Label"}} (1d6)</button>{{/if}}</p>{{/each}}
@@ -32,6 +33,7 @@
         {{#if target.intervened}}<span class="hint intervene-note">{{target.intervened}}</span>{{/if}}
         {{#if target.canIntervene}}<button type="button" data-crawl-action="intervene-defense" data-target="{{target.combatantId}}" data-tooltip="{{localize 'CRAWLSPACE.Intervene.Hint'}}"><i class="fa-solid fa-hand-holding-hand"></i> {{localize "CRAWLSPACE.Intervene.Label"}} (1d6)</button>{{/if}}
         {{#if target.evadeAgain}}<button type="button" data-crawl-action="defend" data-actor="{{target.actorUuid}}" data-target="{{target.combatantId}}" data-kind="evade" data-tooltip="{{#if target.evadeSpent}}{{localize 'CRAWLSPACE.Combat.EvadeAgainSpentHint'}}{{else}}{{localize 'CRAWLSPACE.Combat.EvadeAgainHint'}}{{/if}}"><i class="fa-solid fa-person-running"></i> {{localize "CRAWLSPACE.Combat.EvadeAgain"}} <small>({{#if target.evadeSpent}}{{localize "CRAWLSPACE.Combat.EvadeAlreadySpent"}}{{else}}{{localize "CRAWLSPACE.Combat.EvadeUsesAction"}}{{/if}})</small></button>{{/if}}
+        {{#if target.canTake}}<button type="button" data-crawl-action="catch-hit" data-target="{{target.combatantId}}" data-tooltip="{{localize 'CRAWLSPACE.Intervene.CatchHint'}}"><i class="fa-solid fa-hands"></i> {{localize "CRAWLSPACE.Intervene.Catch"}}</button><button type="button" data-crawl-action="taunt-hit" data-target="{{target.combatantId}}" data-tooltip="{{localize 'CRAWLSPACE.Intervene.TauntHint'}}"><i class="fa-solid fa-bullhorn"></i> {{localize "CRAWLSPACE.Intervene.Taunt"}}</button>{{/if}}
         {{#if target.failedDebuff}}<button type="button" data-crawl-action="apply-debuff" data-debuff="{{target.failedDebuff}}" data-target="{{target.actorUuid}}" data-origin="{{@root.declaration.mobActorUuid}}" data-tooltip="{{localize 'CRAWLSPACE.Combat.ApplyDebuffHint' name=target.name}}"><i class="fa-solid fa-skull-crossbones"></i> {{target.failedDebuff}}</button>{{/if}}
       {{else}}
         <span class="defend-buttons">

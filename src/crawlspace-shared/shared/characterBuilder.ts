@@ -363,9 +363,11 @@ export function buildCrawler(draft: BuilderDraft, entries: BuilderCatalogEntry[]
 }
 const RANDOM_NAMES = ['Alex', 'Sam', 'Jordan', 'Riley', 'Morgan', 'Casey', 'Quinn', 'Avery', 'Rowan', 'Harper', 'Jesse', 'Drew', 'Skyler', 'Parker', 'Reese', 'Emery']
 const RANDOM_ANIMALS = ['Cat', 'Dog', 'Raccoon', 'Ferret', 'Rabbit', 'Opossum', 'Rat', 'Fox']
-/** The book's suggested crawler numbers. */
 const CRAWLER_NUMBER_MIN = 500_000
-const CRAWLER_NUMBER_MAX = 12_900_000
+const CRAWLER_NUMBER_MAX = 13_000_000
+/** A crawler number from 500,000 to 13,000,000. */
+export const randomCrawlerNumber = (random: () => number = Math.random) =>
+  String(CRAWLER_NUMBER_MIN + Math.floor(random() * (CRAWLER_NUMBER_MAX - CRAWLER_NUMBER_MIN + 1)))
 function shuffled<T>(items: readonly T[], random: () => number): T[] {
   const copy = [...items]
   for (let index = copy.length - 1; index > 0; index--) {
@@ -400,7 +402,7 @@ export function randomBuilderDraft(
     rolledStats: base.rolledStats ? [...base.rolledStats] : null,
   }
   if (!/^\d+$/.test(draft.crawlerNumber) || !Number.isSafeInteger(Number(draft.crawlerNumber)) || Number(draft.crawlerNumber) < 1)
-    draft.crawlerNumber = String(CRAWLER_NUMBER_MIN + Math.floor(random() * (CRAWLER_NUMBER_MAX - CRAWLER_NUMBER_MIN + 1)))
+    draft.crawlerNumber = randomCrawlerNumber(random)
   if (!draft.name.trim()) draft.name = pickOne(RANDOM_NAMES, random)
   if (draft.species === 'animal') {
     if (!draft.animal.trim()) draft.animal = pickOne(RANDOM_ANIMALS, random)

@@ -13,6 +13,7 @@ import { useAction } from './economy'
 import { addStats } from '../effects/game-stats'
 import { rollTaunt, tauntRank, useCatcher } from './linked-skills'
 import { tauntedAttackCount, tauntRangeFeet } from '../rules/catcher'
+import { canTakeAttack } from '../rules/declaration-groups'
 
 export type InterveneEntry = { name: string; value: number }
 
@@ -191,6 +192,13 @@ export async function redirectOnDefense(message: any, combatantId: string, how: 
   let success = true
   let more = 0
   let check: { total: number; outcome: string; messageId: string | null; difficulty: number | null; natural: number | null } | null = null
+  // Still there to take: not once the target has answered with more than a Tank, or the damage is rolled.
+  const open = () => {
+    const now = combat.crawl.declarations.find((entry: any) => entry.id === id)
+    const target = now?.targets.find((entry: any) => entry.combatantId === combatantId)
+    return !!target && canTakeAttack(now, target)
+  }
+  if (!open()) return ui.notifications.warn(t('TooLate'))
   if (how === 'taunt') {
     const reach = tauntRangeFeet(tauntRank(helper.actor))
     const away = feetBetween(helper, combat.combatants.get(declaration.mobCombatantId))
@@ -200,6 +208,8 @@ export async function redirectOnDefense(message: any, combatantId: string, how: 
     // The check stays on the card (setting: Attack card rolls only on the card): the card shows its result.
     const result: any = await rollTaunt(helper.actor, { difficulty, label: t('TauntLabel', { mob: declaration.mobName }), ...(rollsOnCard() ? { flags: { onCard: true } } : {}) })
     if (!result) return
+    // The damage was rolled, or the target answered, while the Taunt was: nothing to take, so no Interrupt is spent.
+    if (!open()) return ui.notifications.warn(t('TooLate'))
     success = !!result.outcome && SUCCESS_OUTCOMES.includes(result.outcome)
     more = tauntedAttackCount(result.outcome) - 1
     check = { total: Math.floor(Number(result.roll?.total) || 0), outcome: String(result.outcome ?? ''), messageId: result.message?.id ?? null, difficulty, natural: naturalD20(result.roll) ?? null }
@@ -236,7 +246,7 @@ function feetBetween(a: any, b: any): number | null {
 
 /**
  * Higher degrees of a Taunt's Success take more attacks: the taunter picks up to `count` more of this round's
- * unanswered attacks on other crawlers, from mobs within Taunt's reach (30 feet, 60 from Rank 10).
+ * unanswered or Tanked attacks on other crawlers, from mobs within Taunt's reach (30 feet, 60 from Rank 10).
  */
 async function tauntMore(combat: any, helper: any, firstId: string, count: number, check: unknown) {
   const reach = tauntRangeFeet(tauntRank(helper.actor))
@@ -246,7 +256,7 @@ async function tauntMore(combat: any, helper: any, firstId: string, count: numbe
     const away = feetBetween(helper, combat.combatants.get(declaration.mobCombatantId))
     if (away !== null && away > reach) continue
     for (const target of declaration.targets)
-      if (!target.response && target.combatantId !== helper.id)
+      if (canTakeAttack(declaration, target) && target.combatantId !== helper.id)
         choices.push({ id: declaration.id, from: target.combatantId, label: t('TauntMoreChoice', { mob: declaration.mobName, attack: declaration.attack.name, target: target.name }) })
   }
   if (!choices.length) return ui.notifications.info(t('TauntMoreNone', { count }))

@@ -2,7 +2,7 @@
 <div class="builder-layout">
   <nav class="builder-steps" aria-label="{{localize 'CRAWLSPACE.Builder.Steps'}}">
     {{#each steps as |entry|}}
-    <button type="button" data-action="step" data-step="{{entry.index}}" {{#if entry.current}}aria-current="step"{{/if}} {{disabled (or @root.busy @root.loadError)}}>{{entry.number}}. {{entry.label}}</button>
+    <button type="button" data-action="step" data-step="{{entry.index}}" {{#if entry.current}}aria-current="step"{{/if}} {{#if entry.issue}}data-tooltip="{{entry.issue}}"{{/if}} {{disabled (or @root.busy @root.loadError)}}>{{entry.number}}. {{entry.label}}{{#if entry.done}} <i class="fa-solid fa-check" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepDone'}}"></i>{{/if}}{{#if entry.issue}} <i class="fa-solid fa-circle-exclamation" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepMissing'}}"></i>{{/if}}</button>
     {{/each}}
   </nav>
 
@@ -14,7 +14,7 @@
     {{#if (eq step 0)}}
     <div class="builder-grid">
       <label>{{localize "CRAWLSPACE.Builder.Name"}}<input type="text" name="name" value="{{draft.name}}" maxlength="100"></label>
-      <label>{{localize "CRAWLSPACE.Builder.Number"}}<input type="text" name="crawlerNumber" value="{{draft.crawlerNumber}}" inputmode="numeric"><small>{{localize "CRAWLSPACE.Builder.NumberHint"}}</small></label>
+      <label>{{localize "CRAWLSPACE.Builder.Number"}}<span class="builder-choice"><input type="text" name="crawlerNumber" value="{{draft.crawlerNumber}}" inputmode="numeric"><button type="button" data-action="rollNumber" data-tooltip="{{localize 'CRAWLSPACE.Builder.RollNumber'}}" aria-label="{{localize 'CRAWLSPACE.Builder.RollNumber'}}"><i class="fa-solid fa-dice"></i></button></span><small>{{localize "CRAWLSPACE.Builder.NumberHint"}}</small></label>
       <label>{{localize "CRAWLSPACE.Builder.Species"}}
         <select name="species">
           <option value="human" {{#if (eq draft.species "human")}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.Human"}}</option>
@@ -127,8 +127,13 @@
     {{/if}}
 
     {{#if (eq step 5)}}
-    {{#if recap.issue}}
-    <p class="builder-error" role="alert">{{recap.issue}}</p>
+    {{#if recap.issues}}
+    <p>{{localize "CRAWLSPACE.Builder.StillMissing"}}</p>
+    <ul class="builder-missing">
+      {{#each recap.issues as |entry|}}
+      <li><button type="button" data-action="step" data-step="{{entry.step}}">{{entry.label}}</button> <span>{{entry.issue}}</span></li>
+      {{/each}}
+    </ul>
     {{else}}
     <div class="builder-recap">
       <h3>{{recap.sheet.character.name}} · {{localize "CRAWLSPACE.Builder.CrawlerN" number=recap.sheet.character.crawlerNumber}}</h3>
@@ -163,6 +168,6 @@
     <span class="builder-count">{{localize "CRAWLSPACE.Builder.StepOf" number=stepNumber count=stepCount}}</span>
     <button type="button" data-action="randomize" {{disabled (or busy loadError)}}><i class="fa-solid fa-shuffle"></i> {{localize "CRAWLSPACE.Builder.Randomize"}}</button>
     <button type="button" data-action="back" {{disabled (or busy (eq step 0))}}><i class="fa-solid fa-arrow-left"></i> {{localize "CRAWLSPACE.Builder.Back"}}</button>
-    <button type="button" data-action="next" {{disabled (or busy loadError)}}>{{#if last}}<i class="fa-solid fa-user-plus"></i> {{localize "CRAWLSPACE.Builder.Create"}}{{else}}{{localize "CRAWLSPACE.Builder.Next"}} <i class="fa-solid fa-arrow-right"></i>{{/if}}</button>
+    <button type="button" data-action="next" {{disabled (or busy loadError unfinished)}}>{{#if last}}<i class="fa-solid fa-user-plus"></i> {{localize "CRAWLSPACE.Builder.Create"}}{{else}}{{localize "CRAWLSPACE.Builder.Next"}} <i class="fa-solid fa-arrow-right"></i>{{/if}}</button>
   </footer>
 </div>

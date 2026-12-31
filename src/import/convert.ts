@@ -536,6 +536,7 @@ export function mobToActor(name: string, data: Record<string, any>, idSeed: stri
     publishedToHit: str(attack.publishedToHit),
     aoeType: str(attack.aoeType),
     areaFeet: str(attack.areaFeet),
+    splashFeet: str(attack.splashFeet),
     armorPiercing: /armor-?\s?piercing/i.test(`${attack.notes} ${attack.sourceAttack}`),
     magic: !!attack.magic,
     ranged: !!str(attack.range) && Number(int(attack.range)) > 10,

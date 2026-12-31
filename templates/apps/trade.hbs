@@ -1,0 +1,47 @@
+{{!-- A trade between two characters (apps/trade.ts): your offer on the left, theirs on the right. --}}
+<div class="crawl-trade-body">
+  {{#if status}}<p class="trade-status">{{status}}</p>{{/if}}
+  <div class="trade-sides">
+    {{#each sides as |side|}}
+    <section class="trade-side {{#if side.mine}}mine{{else}}theirs{{/if}}{{#if side.accepted}} accepted{{/if}}">
+      <header>
+        <img src="{{side.img}}" alt="">
+        <div><h3>{{side.name}}</h3><small>{{side.user}}</small></div>
+        <i class="trade-ready fa-solid {{#if side.accepted}}fa-circle-check{{else}}fa-circle-xmark{{/if}}" data-tooltip="{{#if side.accepted}}{{localize 'CRAWLSPACE.Trade.IsReady'}}{{else}}{{localize 'CRAWLSPACE.Trade.NotReady'}}{{/if}}"></i>
+      </header>
+      <ol class="trade-items">
+        {{#each side.items as |item|}}
+        <li data-item-id="{{item.id}}">
+          <img src="{{item.img}}" alt="" data-tooltip-html="{{item.tooltip}}">
+          <span class="trade-name" data-tooltip-html="{{item.tooltip}}">{{item.name}}</span>
+          {{#if side.mine}}
+          {{#if item.stack}}<input type="number" name="quantity-{{item.id}}" value="{{item.quantity}}" min="0" max="{{item.max}}" step="1" aria-label="{{localize 'CRAWLSPACE.Trade.Quantity'}}"><small>/ {{item.max}}</small>{{/if}}
+          <a data-action="remove" data-tooltip="{{localize 'CRAWLSPACE.Trade.Remove'}}" aria-label="{{localize 'CRAWLSPACE.Trade.Remove'}}"><i class="fa-solid fa-trash"></i></a>
+          {{else}}
+          <span class="trade-count">× {{item.quantity}}</span>
+          {{/if}}
+        </li>
+        {{else}}
+        <li class="trade-empty">{{#if side.mine}}{{localize "CRAWLSPACE.Trade.Drop"}}{{else}}{{localize "CRAWLSPACE.Trade.Nothing"}}{{/if}}</li>
+        {{/each}}
+      </ol>
+      {{#if side.showGold}}
+      <div class="trade-gold">
+        <i class="fa-solid fa-coins"></i>
+        {{#if side.mine}}
+        <label>{{localize "CRAWLSPACE.Trade.Gold"}} <input type="number" name="gold" value="{{side.gold}}" min="0" max="{{side.maxGold}}" step="1"></label>
+        <small>{{localize "CRAWLSPACE.Trade.GoldMax" max=side.max}}</small>
+        {{else}}
+        <span>{{localize "CRAWLSPACE.Trade.GoldAmount" gold=side.goldText}}</span>
+        {{/if}}
+      </div>
+      {{/if}}
+      {{#if side.mine}}
+      <button type="button" data-action="accept" {{#if ../empty}}disabled{{/if}}>
+        {{#if side.accepted}}<i class="fa-solid fa-xmark"></i> {{localize "CRAWLSPACE.Trade.Unaccept"}}{{else}}<i class="fa-solid fa-check"></i> {{localize "CRAWLSPACE.Trade.AcceptTrade"}}{{/if}}
+      </button>
+      {{/if}}
+    </section>
+    {{/each}}
+  </div>
+</div>

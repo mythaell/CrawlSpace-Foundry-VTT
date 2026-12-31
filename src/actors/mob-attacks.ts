@@ -12,5 +12,5 @@ export { mobAttackKind, mobAttackSources }
 export function withMobBonuses(actor: any, attack: any, damage: AttackDamage): AttackDamage {
   if (!actor || !damage?.formula) return damage
   const { weapon, kind, ranged } = mobAttackKind(attack)
-  return withEffectBonuses(actor, damage, { names: mobAttackSources(attack), itemIds: [], weapon, kind, ranged })
+  return withEffectBonuses(actor, damage, { names: mobAttackSources(attack), itemIds: [], weapon, kind, ranged, items: [] })
 }

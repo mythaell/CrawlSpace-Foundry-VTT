@@ -102,6 +102,8 @@ import { registerChatHandlers } from './chat/cards'
 import { createImportedFollowers, importedCrawlerData, postImportSummary } from './import/compendium-import'
 import { fillActorDamage, fillDamageData, repairDamageEffects } from './import/fill-damage'
 import { registerCarlControls } from './apps/carl-controls'
+import { registerTrades } from './apps/trade'
+import { registerGrindingReset } from './grinding-reset'
 import { registerUpkeep, openUpkeep, rest, performUpkeep } from './apps/upkeep'
 import { migrateShieldLoss } from './rules/repair'
 import { cleanLootDescriptions } from './loot/clean-descriptions'
@@ -416,6 +418,8 @@ Hooks.once('init', () => {
   registerBulkFolder()
   registerSuggestions()
   registerItemTransfer()
+  registerTrades()
+  registerGrindingReset()
   registerLootChests()
   registerTableAids()
   registerTactics()

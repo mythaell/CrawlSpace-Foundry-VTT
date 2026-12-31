@@ -4,6 +4,7 @@
  * create that kind of document (`needs` in rules/tutorials.ts).
  */
 import type { Tutorial, TutorialContext } from '../rules/tutorials'
+import { ruleById } from '../effects/rules'
 import { CREATE_STEPS } from './create-steps'
 import { until } from './kit'
 import { isPractice, makePractice, practiceFlags } from './practice'
@@ -16,9 +17,17 @@ const t = (key: string) => game.i18n.localize(`CRAWLSPACE.Tutorial.Practice.${ke
 /** Foundry's Create window: a dialog that asks for a name. */
 const dialog = () => [...foundry.applications.instances.values()].find((app: any) => app instanceof foundry.applications.api.DialogV2 && app.element?.querySelector('input[name="name"]')) as any
 
+/** The rules the effect chapter shows filled in: more damage for fire spells, and exploding dice for them. */
+const exampleRules = () => ['damageBonus', 'explodingDamage'].map((id) => ruleById(id).write({ target: '', value: 'RANK_DIE', scope: 'spells', tags: 'Fire' }))
+
 function making(plan: () => Plan): Runtime {
   const made = (): any => game.collections.get(plan().documentName).find((doc: any) => isPractice(doc) && doc.name === plan().name)
   const createButton = () => document.querySelector<HTMLElement>(`#${plan().tab} [data-action="createEntry"]`)
+  /** The effect the Rules tab's button just made, or one made now. */
+  const effect = async ({ doc, pressed }: TutorialContext) => {
+    if (pressed) await until(() => doc.effects.size, 3000)
+    if (!doc.effects.size) await doc.createEmbeddedDocuments('ActiveEffect', [{ name: t('Effect'), type: 'base', img: 'icons/svg/aura.svg' }])
+  }
   return {
     start: (context) => {
       // What the Create window makes under the practice name is practice.
@@ -65,11 +74,11 @@ function making(plan: () => Plan): Runtime {
           for (const [embedded, list] of Object.entries({ Item: items, JournalEntryPage: pages, ActiveEffect: effects })) if (list?.length) await context.doc.createEmbeddedDocuments(embedded, list)
         }
       },
-      /** The effect the Rules tab's button just made, or one made now. */
-      effect: async (context) => {
-        const { doc } = context
-        if (context.pressed) await until(() => doc.effects.size, 3000)
-        if (!doc.effects.size) await doc.createEmbeddedDocuments('ActiveEffect', [{ name: t('Effect'), type: 'base', img: 'icons/svg/aura.svg' }])
+      effect,
+      ruled: async (context) => {
+        await effect(context)
+        const made = context.doc.effects.contents[0]
+        if (!made.system.changes?.length) await made.update({ 'system.changes': exampleRules() })
       },
       noEffect: async ({ doc }) => {
         if (doc.effects.size) await doc.deleteEmbeddedDocuments('ActiveEffect', [...doc.effects.keys()])

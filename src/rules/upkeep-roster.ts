@@ -54,7 +54,7 @@ export function toggleGroup(checked: Set<string>, uuids: string[]) {
 }
 
 /** The CarlRPG scene-control tools, top to bottom. */
-export const CARL_TOOLS = ['partyScreen', 'upkeep', 'crafting', 'leaderboard', 'celebrity', 'timers', 'race', 'bossBattle', 'encounterTuner', 'tableTools', 'pvpMode'] as const
+export const CARL_TOOLS = ['partyScreen', 'upkeep', 'crafting', 'trade', 'leaderboard', 'celebrity', 'timers', 'race', 'bossBattle', 'encounterTuner', 'tableTools', 'pvpMode'] as const
 export type CarlTool = (typeof CARL_TOOLS)[number]
 
 /**

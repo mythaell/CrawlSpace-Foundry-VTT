@@ -38,6 +38,10 @@ export const CREATE_STEPS: Tutorial[] = [
           { id: 'Window', window: 'effect', setup: 'effect' },
           { id: 'Kind', window: 'effect', setup: 'effect', target: '.pf-summary' },
           { id: 'Rule', window: 'effect', setup: 'effect', target: '.rules-list' },
+          { id: 'Example', window: 'effect', setup: 'ruled', target: '[data-rule-type="damageBonus"]' },
+          { id: 'Tags', window: 'effect', setup: 'ruled', target: '[data-rule-type="damageBonus"] label:has([data-rule-field="tags"])' },
+          { id: 'RankOf', window: 'effect', setup: 'ruled', target: '[data-rule-type="damageBonus"] label:has([data-rule-field="rankOf"])' },
+          { id: 'Explode', window: 'effect', setup: 'ruled', target: '[data-rule-type="explodingDamage"]' },
         ],
       },
       {

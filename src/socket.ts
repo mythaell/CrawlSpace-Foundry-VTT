@@ -36,7 +36,8 @@ type Request =
   | ShopRequest
   | { type: 'shopNotice'; userId: string; key: string; data: Record<string, unknown>; error: boolean }
   | { type: 'shopOpen'; merchantUuid: string }
-  | { type: 'gmTool'; op: string; args: unknown[]; userId: string }
+  | { type: 'gmTool'; op: string; args: unknown[]; userId: string; gmId?: string }
+  | { type: 'clientTool'; op: string; args: unknown[]; userIds: string[] }
   | PotionLimitRequest
 
 /** GM-side handlers other modules register (apps/table-tools.ts), called through `gmTool`. */
@@ -47,6 +48,24 @@ export const registerGmTool = (op: string, run: (userId: string, ...args: any[])
 export async function gmTool(op: string, ...args: unknown[]) {
   if (game.user.isGM) return GM_TOOLS.get(op)?.(game.user.id, ...args)
   relay({ type: 'gmTool', op, args, userId: game.user.id })
+}
+
+/** Run a registered GM tool on one GM's client: the one holding what it works on (a trade: apps/trade.ts). */
+export async function hostTool(gmId: string, op: string, ...args: unknown[]) {
+  if (gmId === game.user.id) return GM_TOOLS.get(op)?.(game.user.id, ...args)
+  if (!game.users.get(gmId)?.active) return void ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Warn.NeedGM'))
+  game.socket.emit(CHANNEL, { type: 'gmTool', op, args, userId: game.user.id, gmId } satisfies Request)
+}
+
+/** Handlers a GM's client calls on the players' (`tellUsers`): a window to open, a notice to show. */
+const CLIENT_TOOLS = new Map<string, (...args: any[]) => unknown>()
+export const registerClientTool = (op: string, run: (...args: any[]) => unknown) => void CLIENT_TOOLS.set(op, run)
+
+/** GM only: run a client tool for these users, this one included. */
+export function tellUsers(userIds: string[], op: string, ...args: unknown[]) {
+  const others = userIds.filter((id) => id !== game.user.id)
+  if (others.length) game.socket.emit(CHANNEL, { type: 'clientTool', op, args, userIds: others } satisfies Request)
+  if (userIds.includes(game.user.id)) void CLIENT_TOOLS.get(op)?.(...args)
 }
 
 async function perform(request: Request) {
@@ -130,7 +149,14 @@ export function registerSocket() {
       if (request.userId === game.user.id) ui.notifications.error(request.error)
       return
     }
-    if (game.user.isActiveGM) queue = queue.then(() => perform(request)).catch((error) => { console.error('CrawlSpace | socket', error); ui.notifications.error(error.message) })
+    if (request.type === 'clientTool') {
+      if (request.userIds.includes(game.user.id) && (!senderId || game.users.get(senderId)?.isGM)) void CLIENT_TOOLS.get(request.op)?.(...request.args)
+      return
+    }
+    // The sender is who they are, whatever the request says.
+    if (request.type === 'gmTool' && senderId) request.userId = senderId
+    const mine = request.type === 'gmTool' && request.gmId ? request.gmId === game.user.id && game.user.isGM : game.user.isActiveGM
+    if (mine) queue = queue.then(() => perform(request)).catch((error) => { console.error('CrawlSpace | socket', error); ui.notifications.error(error.message) })
   })
 }
 

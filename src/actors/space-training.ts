@@ -1,14 +1,15 @@
 /**
- * Training rooms in a Personal Space (rules/personal-space.ts): the Train action. Once a day (the crawler's grinding
- * day) per room, a crawler in the space picks up to the room's number of skills it trains; each gets the room's hours
+ * Training rooms in a Personal Space (rules/personal-space.ts): the Train action. Once a day (of
+ * the game clock) per room, a crawler in the space picks up to the room's number of skills it trains; each gets the room's hours
  * in its grinding log (flags.crawlspace.grinding), up to its Rank. A full log makes the advancement check right away,
  * as grinding does. With the world setting `spaceTrainingLevels` on (the default) they also count toward the crawler's
  * level like grinding hours: the room's hours for each skill trained, and a level gained when they reach the crawler's
  * level (1d2 for the party's single lowest-level crawler). Off: they fill skill logs only.
  */
 import { canTrain, trainingOf, trainSkill, type TrainableSkill } from '../rules/personal-space'
-import { grindingOnDay, isUniqueLowestCrawler, normalizeGrinding } from '../rules/grinding'
+import { isUniqueLowestCrawler } from '../rules/grinding'
 import { gameDay } from '../game-day'
+import { grindingNow } from '../grinding-reset'
 import { rankCap } from '../effects/rank-cap'
 import { penaltyModifiers, rollD20 } from '../dice/rolls'
 import { currentSpace } from './personal-space'
@@ -33,7 +34,7 @@ export function trainable(item: any): TrainableSkill {
 export const trainingRooms = (space: any) =>
   (space?.items ?? []).filter((item: any) => item.type === 'spaceUpgrade' && item.system.installed && trainingOf(item.system.training).hours > 0)
 
-/** The rooms this crawler already used today (their grinding day, which is the game clock's day). */
+/** The rooms this crawler already used today (the game clock's day, whatever starts grinding again). */
 function usedToday(crawler: any, day: number): Record<string, boolean> {
   const saved = crawler.getFlag('crawlspace', TRAINED)
   return saved && Number(saved.day) === day ? { ...(saved.uses ?? {}) } : {}
@@ -55,8 +56,9 @@ async function pickRoom(rooms: any[], crawler: any) {
 export async function trainIn(space: any, crawler: any) {
   if (!crawler?.isOwner) return
   if (currentSpace(crawler) !== space) return ui.notifications.warn(t('TrainNotHere', { name: crawler.name }))
-  const state = grindingOnDay(normalizeGrinding(crawler.getFlag('crawlspace', 'grinding')), gameDay())
-  const used = usedToday(crawler, state.day)
+  const state = grindingNow(crawler)
+  const today = gameDay() + 1
+  const used = usedToday(crawler, today)
   const skills = crawler.items.filter((item: any) => ['skill', 'spell'].includes(item.type) && item.name.trim())
   const rooms = trainingRooms(space).filter((room: any) => !used[room.id] && skills.some((item: any) => canTrain(trainingOf(room.system.training), trainable(item))))
   if (!rooms.length) return ui.notifications.info(t('TrainNone', { name: crawler.name }))
@@ -128,7 +130,7 @@ export async function trainIn(space: any, crawler: any) {
   await crawler.update({
     'flags.crawlspace.grinding': state,
     // '==' replaces the flag: a merge would carry yesterday's rooms into today.
-    [`flags.crawlspace.==${TRAINED}`]: { day: state.day, uses: { ...used, [room.id]: true } },
+    [`flags.crawlspace.==${TRAINED}`]: { day: today, uses: { ...used, [room.id]: true } },
     'system.details.level': level,
   })
   if (updates.length) await crawler.updateEmbeddedDocuments('Item', updates)

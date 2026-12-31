@@ -1,0 +1,63 @@
+/**
+ * What a Damage Bonus, Attack Bonus or Exploding Damage rule does, in one plain sentence for the top of its form, and
+ * which of its fields matter for what is filled in. Pure: `t` looks text up under CRAWLSPACE.Rules.Summary.
+ */
+type Values = Record<string, any>
+type Text = (key: string, data?: Record<string, unknown>) => string
+
+export const ATTACK_RULES = ['damageBonus', 'attackBonus', 'explodingDamage']
+
+const text = (value: unknown) => String(value ?? '').trim()
+const words = (value: unknown) => text(value).split(/[,;\n]/).map((word) => word.trim()).filter(Boolean)
+const usesRank = (values: Values) => /RANK/i.test(text(values.value))
+
+/** Fields that make no difference as the rule stands. They keep what is in them. */
+export function idleFields(values: Values): string[] {
+  return [
+    // All attacks and Weapon attacks cover everything of the kind, whatever is named.
+    ...(values.scope === 'all' || values.scope === 'weapon' ? ['target'] : []),
+    ...(usesRank(values) || text(values.rankOf) ? [] : ['rankOf']),
+  ]
+}
+
+function either(list: string[], t: Text) {
+  if (list.length < 2) return list[0] ?? ''
+  return t('Or', { first: list.slice(0, -1).join(', '), last: list[list.length - 1] })
+}
+
+/** The attacks a rule covers, as effects/specials.ts damageModifierApplies reads it; '' when it covers none. */
+function attacks(values: Values, t: Text) {
+  const names = words(values.target)
+  const tags = words(values.tags)
+  const scope = text(values.scope)
+  const lowered = names.map((name) => name.toLowerCase())
+  let covered = ''
+  if (scope === 'all' || lowered.includes('all')) covered = t('Attacks.all')
+  else if (scope === 'weapon') covered = t('Attacks.weapon')
+  else if (scope === 'melee' || scope === 'ranged') covered = names.length ? t('KindWith', { kind: t(`Attacks.${scope}`), names: either(names, t) }) : t(`Attacks.${scope}`)
+  else if (names.length) {
+    const others = names.filter((name) => name.toLowerCase() !== 'weapon')
+    const weapon = !scope && others.length < names.length
+    covered = either([...(weapon ? [t('Attacks.weapon')] : []), ...(others.length || !weapon ? [t('With', { names: either(weapon ? others : names, t) })] : [])], t)
+  } else if (scope) covered = t(`Attacks.${scope}`)
+  else if (tags.length) covered = t('Attacks.all')
+  if (!covered) return ''
+  return tags.length ? t('Tagged', { attacks: covered, tags: either(tags, t) }) : covered
+}
+
+/** The sentence, or what is still missing. */
+export function attackRuleSummary(id: string, values: Values, t: Text): string {
+  const covered = attacks(values, t)
+  if (!covered) return t('NoAttacks')
+  const amount = text(values.value).replace(/^\+/, '')
+  const pierces = id === 'damageBonus' && values.pierce === 'yes'
+  if (id !== 'explodingDamage' && !amount && !pierces) return t(id === 'attackBonus' ? 'NoBonus' : 'NoDamage')
+  const health = values.health === 'hurt' || values.health === 'half' ? t(`Health.${values.health}`) : ''
+  const types = either(words(values.types), t)
+  const main = id === 'explodingDamage' || amount ? t(id, { amount, types: types ? ` ${types}` : '', attacks: covered, health }) : ''
+  return [
+    main,
+    ...(pierces ? [main ? t('PiercesToo') : t('Pierces', { attacks: covered, health })] : []),
+    ...(id !== 'explodingDamage' && amount && usesRank(values) && text(values.rankOf) ? [t('RankOf', { name: text(values.rankOf) })] : []),
+  ].filter(Boolean).join(' ')
+}

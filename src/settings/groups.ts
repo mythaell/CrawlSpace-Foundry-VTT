@@ -5,12 +5,12 @@
 export const SETTING_GROUPS: readonly { id: string; keys: readonly string[] }[] = [
   { id: 'theme', keys: ['theme', 'themeMenu', 'themeDefault'] },
   { id: 'frames', keys: ['crawlerFramePlayers', 'crawlerMarks'] },
-  { id: 'combat', keys: ['autoAdvancePhase', 'chatAutoScroll', 'attackPopout', 'attackPopoutGm', 'rollsOnCard', 'actionEconomy', 'actionEconomyRuler', 'actionEconomyWarn', 'sizeRuleThreshold', 'spellCastOptions', 'encounterTuner', 'critHighlight'] },
+  { id: 'combat', keys: ['autoAdvancePhase', 'chatAutoScroll', 'attackPopout', 'attackPopoutGm', 'rollsOnCard', 'autoMobDamage', 'actionEconomy', 'actionEconomyRuler', 'actionEconomyWarn', 'sizeRuleThreshold', 'spellCastOptions', 'encounterTuner', 'critHighlight'] },
   { id: 'bosses', keys: ['autoBossBattle', 'bossHealthBar', 'bossBattleSound', 'achievementSound', 'questSound', 'soundBites'] },
-  { id: 'upkeep', keys: ['upkeepAutomation', 'playerUpkeepRequests', 'playerUpkeep', 'dayLength', 'worshipReminders'] },
+  { id: 'upkeep', keys: ['upkeepAutomation', 'playerUpkeepRequests', 'playerUpkeep', 'dayLength', 'grindingReset', 'worshipReminders'] },
   { id: 'crafting', keys: ['craftApproval', 'craftRules', 'craftCategories'] },
   // The Loot Box Manager button (apps/loot-box-manager.ts); it replaced the Homebrew "reward tables" switch.
-  { id: 'loot', keys: ['lootTableBuilder', 'lootFirstPick', 'lootFirstPickSeconds'] },
+  { id: 'loot', keys: ['lootTableBuilder', 'lootFirstPick', 'lootFirstPickSeconds', 'playerTrades'] },
   // The Homebrew button (settings/homebrew-menu.ts); its settings sit in its own window.
   { id: 'compendiums', keys: ['homebrewMenu', 'bestiaryArtMenu'] },
   { id: 'leaderboard', keys: ['leaderboardTools'] },

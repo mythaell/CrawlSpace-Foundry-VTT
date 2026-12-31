@@ -7,6 +7,8 @@
  * buttons that open floating tables of the sheet's own attack and action rows.
  */
 import { mobAttackSources, withMobBonuses } from '../actors/mob-attacks'
+import { mobAreaButton } from '../effects/areas'
+import { isMobAreaAttack } from '../rules/mob-areas'
 import { actionRowsOf, addToHotlist, ActorPopup, cooldownState, droppedItem, hotlistOf, HotlistConfig, runAction } from './actions-config'
 import { clearSlot } from '../rules/hotlist'
 import { itemCooldown, refreshCooldowns } from '../effects/cooldowns'
@@ -311,7 +313,10 @@ export function mobAttackSource(actor: any, attack: any) {
     sources: [attack.name],
     ranged: attack.ranged,
     // Its Damage Bonus rules too (actors/mob-attacks.ts).
-    damage: withMobBonuses(actor, attack, { formula: attack.damage, types: attack.damageTypes ?? [], armorPiercing: attack.armorPiercing, magic: attack.magic, area: !!(String(attack.areaFeet ?? '').trim() || String(attack.aoeType ?? '').trim()) }),
+    damage: withMobBonuses(actor, attack, { formula: attack.damage, types: attack.damageTypes ?? [], armorPiercing: attack.armorPiercing, magic: attack.magic, area: isMobAreaAttack(attack) }),
+    // Its area is placed from the card, and its damage goes by it.
+    details: mobAreaButton(actor.uuid, attack),
+    ownArea: isMobAreaAttack(attack),
     // Automated Animations plays it by its name, or the animation the GM set for it (tokens/animations.ts).
     item: mobAttackAnimationItem(actor, attack),
   }

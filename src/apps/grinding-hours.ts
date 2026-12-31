@@ -3,24 +3,24 @@
  * ground today, the hours banked on each skill and spell), which its owners and the GM can set by hand. Others with
  * the sheet open see it read-only.
  */
-import { editGrindingHours, grindingOnDay, grindingThresholds, normalizeGrinding, spendGrindingCheck, type GrindingState } from '../rules/grinding'
+import { editGrindingHours, grindingThresholds, spendGrindingCheck, type GrindingState } from '../rules/grinding'
 import { grindingLevelsGained, grindingSkillCheck, otherCrawlerLevels } from './grinding'
 import { rankCap } from '../effects/rank-cap'
 import { levelPetsWith } from '../actors/pets'
 import { displayDayHours } from '../rules/time'
-import { gameDay } from '../game-day'
+import { grindingNow, grindingReset } from '../grinding-reset'
 
 const t = (key: string, data?: any) => (data ? game.i18n.format(`CRAWLSPACE.GrindingHours.${key}`, data) : game.i18n.localize(`CRAWLSPACE.GrindingHours.${key}`))
 const esc = (value: unknown) => foundry.utils.escapeHTML(String(value))
 
-/** Today's grinding state: a new day on the game clock clears the day's hours, as grinding itself does. */
-export const grindingToday = (actor: any) => grindingOnDay(normalizeGrinding(actor.getFlag('crawlspace', 'grinding')), gameDay())
+/** The text for how the hours start again: "today", or since the last long rest (the grindingReset setting). */
+const since = (key: string) => (grindingReset() === 'rest' ? `${key}Rest` : key)
 
 /** The sheet's badge: hours toward the next level, out of the level (what it takes to gain one). */
 export function grindingBadge(actor: any) {
-  const state = grindingToday(actor)
+  const state = grindingNow(actor)
   const level = Math.max(0, Math.floor(Number(actor.system.details?.level) || 0))
-  return { hours: state.levelHours, needed: level, tooltip: t('Badge', { hours: state.levelHours, needed: level, today: state.hoursToday }) }
+  return { hours: state.levelHours, needed: level, tooltip: t(since('Badge'), { hours: state.levelHours, needed: level, today: state.hoursToday }) }
 }
 
 const grindable = (actor: any) =>
@@ -31,7 +31,7 @@ const grindable = (actor: any) =>
 export async function openGrindingHours(actor: any) {
   if (actor?.type !== 'crawler') return
   const editable = actor.isOwner
-  const state = grindingToday(actor)
+  const state = grindingNow(actor)
   const level = Math.max(0, Math.floor(Number(actor.system.details?.level) || 0))
   const dayHours = displayDayHours()
   const disabled = editable ? '' : 'disabled'
@@ -41,14 +41,14 @@ export async function openGrindingHours(actor: any) {
     `<tr><td>${label}${hint ? `<small class="hint">${hint}</small>` : ''}</td><td class="hours"><input type="number" name="${esc(name)}" value="${value}" min="0" ${max === null ? '' : `max="${max}"`} step="1" ${disabled}> <span>/ ${max ?? level}</span></td></tr>`
   const rows = skills
     .map((item: any) => {
-      const notes = [t(item.type === 'spell' ? 'Spell' : 'Skill'), t('Rank', { rank: Math.floor(Number(item.system.rank?.base) || 0) }), state.attempted[item.id] === state.day && t('Checked')].filter(Boolean)
+      const notes = [t(item.type === 'spell' ? 'Spell' : 'Skill'), t('Rank', { rank: Math.floor(Number(item.system.rank?.base) || 0) }), state.attempted[item.id] === state.day && t(since('Checked'))].filter(Boolean)
       return hours(`skill.${item.id}`, state.skillHours[item.id] ?? 0, required(item), esc(item.name), esc(notes.join(' · ')))
     })
     .join('')
   const content = `<p class="hint">${esc(t(editable ? 'Hint' : 'ReadOnly'))}</p>
     <table class="grinding-hours-table"><tbody>
       ${hours('levelHours', state.levelHours, null, esc(t('LevelHours')), esc(t('LevelHint', { level })))}
-      ${hours('hoursToday', state.hoursToday, dayHours, esc(t('HoursToday')), esc(t('TodayHint', { productive: state.productiveToday, day: state.day })))}
+      ${hours('hoursToday', state.hoursToday, dayHours, esc(t(since('HoursToday'))), esc(t(grindingReset() === 'both' ? 'TodayHintBoth' : since('TodayHint'), { productive: state.productiveToday, day: state.day })))}
     </tbody></table>
     <h4>${esc(t('Banked'))}</h4>${rows ? `<table class="grinding-hours-table"><tbody>${rows}</tbody></table>` : `<p class="hint">${esc(t('NoSkills'))}</p>`}`
   const window = { title: t('Title', { name: actor.name }) }
@@ -66,7 +66,7 @@ export async function openGrindingHours(actor: any) {
     skillLimits[item.id] = required(item)
   }
   // Read again: a grinding session may have finished while the window was open.
-  const before = grindingToday(actor)
+  const before = grindingNow(actor)
   const next = editGrindingHours(before, { levelHours: (values as any).levelHours, hoursToday: (values as any).hoursToday, skillHours }, { dayHours, skillLimits })
   await actor.update({ 'flags.crawlspace.grinding': next })
   return offerThresholds(actor, before, next)
@@ -99,7 +99,7 @@ async function offerThresholds(actor: any, before: GrindingState, after: Grindin
   })
   if (!Array.isArray(chosen) || !chosen.length) return
   // Read again: the actor may have changed while the window was open.
-  let state = grindingToday(actor)
+  let state = grindingNow(actor)
   const lines: string[] = []
   const updates: any[] = []
   for (const item of skills) {

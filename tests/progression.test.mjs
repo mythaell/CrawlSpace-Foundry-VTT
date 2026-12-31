@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { bladeClapAllowed } from '../src/rules/blade-clap.ts'
 import { advancementCap } from '../src/rules/advancementCaps.ts'
 import { advancementCheck, followerSlotsAfterRest, pendingStatPoints } from '../src/rules/upkeep.ts'
-import { normalizeGrinding, creditGrindingHour, creditGrindingAid, allocateGrindingHours, nextGrindingDay, grindingOnDay, isUniqueLowestCrawler } from '../src/rules/grinding.ts'
+import { normalizeGrinding, creditGrindingHour, creditGrindingAid, allocateGrindingHours, nextGrindingDay, grindingOnDay, currentGrindingState, freshGrinding, grindingUsed, isUniqueLowestCrawler } from '../src/rules/grinding.ts'
 import { clockDay } from '../src/rules/time.ts'
 import { floorCheckDc } from '../src/rules/floor-checks.ts'
 import { awardNumber } from '../src/rules/crawler-awards.ts'
@@ -44,6 +44,21 @@ test('grinding preserves actual hours, caps aid, and banks progress between days
   assert.equal(isUniqueLowestCrawler(2, [3, 4]), true)
   assert.equal(isUniqueLowestCrawler(2, [2, 4]), false)
   assert.equal(isUniqueLowestCrawler(2, []), false)
+})
+test('grinding starts again on a new day, after a long rest, or at either', () => {
+  const state = normalizeGrinding({ day: 4, hoursToday: 6, productiveToday: 5, bonusToday: 1, levelHours: 3, skillHours: { a: 2 }, attempted: { a: 4, b: 2 } })
+  // Clock day 3 is grinding day 4; clock day 4 is a new one.
+  assert.equal(currentGrindingState(state, 3, 'both').hoursToday, 6)
+  assert.equal(currentGrindingState(state, 4, 'day').hoursToday, 0)
+  assert.equal(currentGrindingState(state, 4, 'both').hoursToday, 0)
+  assert.deepEqual(currentGrindingState(state, 9, 'rest'), state)
+  const rested = freshGrinding(state)
+  assert.deepEqual([rested.day, rested.hoursToday, rested.productiveToday, rested.bonusToday], [4, 0, 0, 0])
+  assert.deepEqual([rested.levelHours, rested.skillHours.a, rested.attempted], [3, 2, {}])
+  assert.equal(grindingUsed(state), true)
+  assert.equal(grindingUsed(rested), false)
+  assert.equal(grindingUsed({ ...rested, attempted: { a: 4 } }), true)
+  assert.equal(grindingUsed({ ...rested, attempted: { a: 3 } }), false)
 })
 test('floor checks and signed awards follow source arithmetic', () => {
   assert.equal(floorCheckDc(4, 'skill'), 18)

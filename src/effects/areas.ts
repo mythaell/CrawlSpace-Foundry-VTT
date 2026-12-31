@@ -27,6 +27,7 @@ import { effectDuration } from '../import/convert'
 import { endTriggers } from './end-triggers'
 import { areaConditions, conditionData, useConditions } from './use-conditions'
 import { zoneAffects, zoneIncludes } from '../rules/area-zones'
+import { mobAreaLabel, mobAttackAreas } from '../rules/mob-areas'
 import { isExplosive } from '../rules/explosives'
 
 const STATS = ['STR', 'INT', 'CON', 'DEX', 'CHA'] as const
@@ -212,19 +213,24 @@ export async function placeArea(item: any, speakerToken = '') {
     if (old.length) await canvas.scene.deleteEmbeddedDocuments('Region', old.map((region: any) => region.id))
     await canvas.scene.createEmbeddedDocuments('Region', onToken.map((entry) => regionData(item, entry, token)))
   }
+  const placement = foundry.utils.randomID()
+  await dropAreas(placed, (entry) => regionData(item, entry, null, token, placement))
+}
+
+/** Drop areas by hand, each made into its Region by `make`. */
+async function dropAreas(placed: AbilityTemplateArea[], make: (area: AbilityTemplateArea) => any) {
   if (placed.length) {
     ui.notifications.info(game.i18n.localize('CRAWLSPACE.Area.PlaceHint'))
-    const placement = foundry.utils.randomID()
     // A Splash goes with its main area: only the main ones are placed by hand, and each Splash lands on the first,
     // from the same point and facing the same way (a ring round a blast, a longer cone or line).
     const main = placed.filter((entry) => !isSplashArea(entry))
     const splashes = main.length ? placed.filter((entry) => isSplashArea(entry)) : []
-    const regions = await canvas.regions.placeRegions(main.length ? main.map((entry) => regionData(item, entry, null, token, placement)) : placed.map((entry) => regionData(item, entry, null, token, placement)))
+    const regions = await canvas.regions.placeRegions((main.length ? main : placed).map(make))
     const anchor = regions?.[0]?.shapes?.[0]
     if (anchor && splashes.length) {
       const scene = regions[0].parent
       const data = splashes.map((entry) => {
-        const region: any = regionData(item, entry, null, token, placement)
+        const region: any = make(entry)
         region.shapes = region.shapes.map((shape: any) => ({ ...shape, x: anchor.x, y: anchor.y, ...('rotation' in shape ? { rotation: anchor.rotation ?? 0 } : {}) }))
         if (regions[0].levels?.size) region.levels = [...regions[0].levels]
         return region
@@ -232,6 +238,40 @@ export async function placeArea(item: any, speakerToken = '') {
       await scene.createEmbeddedDocuments('Region', data)
     }
   }
+}
+
+/* A mob's attack is not an item: its card's button carries the shapes themselves (rules/mob-areas.ts). */
+
+/**
+ * The "Place area" button for a mob's (or follower's) area attack, for whoever runs it. `use` names the attack it is
+ * for (a declaration's id), so its damage goes by the area placed for it; without one, it is the card's own.
+ */
+export function mobAreaButton(actorUuid: string, attack: { name: string; areas?: AbilityTemplateArea[]; areaLabel?: string }, use = '') {
+  const areas = attack.areas ?? mobAttackAreas(attack)
+  if (!areas.length) return ''
+  const esc = foundry.utils.escapeHTML
+  const label = attack.areaLabel ?? mobAreaLabel(attack)
+  const data = esc(JSON.stringify({ name: attack.name, areas }))
+  return `<div class="card-area" data-owner-only="${esc(actorUuid)}"><button type="button" data-crawl-action="place-mob-area" data-mob-area="${data}" data-area-use="${esc(use)}"><i class="fa-solid fa-draw-circle"></i> ${esc(game.i18n.localize('CRAWLSPACE.Area.Place'))}${label ? ` (${esc(label)})` : ''}</button></div>`
+}
+
+/** Place a mob attack's area from its card. One placed during a fight goes when the fight ends. */
+export async function placeMobArea(button: HTMLElement, actor: any, messageId: string) {
+  if (!canvas.ready) return
+  let attack: any
+  try {
+    attack = JSON.parse(button.dataset.mobArea ?? '')
+  } catch {
+    return
+  }
+  const areas = normalizeAbilityTemplate({ areas: attack.areas })?.areas ?? []
+  const placement = foundry.utils.randomID()
+  const caster = (actor?.getActiveTokens?.(false, true) ?? []).find((token: any) => token.parent === canvas.scene) ?? null
+  await dropAreas(areas, (area) => {
+    const region: any = regionData({ name: String(attack.name ?? ''), uuid: '', effects: [] }, area, null, caster, placement)
+    Object.assign(region.flags.crawlspace.area, { use: button.dataset.areaUse || messageId, ...(game.combat?.started ? { combat: true } : {}) })
+    return region
+  })
 }
 
 /**
@@ -259,8 +299,9 @@ function areaReaches(region: any, token: any) {
  * latest placement of the damaging item's areas (else the attacker's latest, for an explosive round), on the token's
  * scene: a token in any square a main area reaches (even partly) takes full damage, one only reached by a Splash takes
  * half, and one outside all of them takes none. With no placed area to go by, it's full.
+ * A mob's area attack (`areaUse`) goes only by the area placed from its own card, not one left from an earlier attack.
  */
-export function splashMultiplier(actor: any, flags: { area?: boolean; itemId?: string; attacker?: string }) {
+export function splashMultiplier(actor: any, flags: { area?: boolean; itemId?: string; attacker?: string; areaUse?: string }) {
   if (!flags?.area || !actor) return 1
   const tokens: any[] = actor.getActiveTokens?.(false, true) ?? []
   if (!tokens.length) return 1
@@ -271,7 +312,7 @@ export function splashMultiplier(actor: any, flags: { area?: boolean; itemId?: s
   for (const token of tokens) {
     const regions = (token.parent?.regions?.contents ?? []).filter((region: any) => placedBy(region)?.placement)
     const own = regions.filter((region: any) => itemId && String(placedBy(region).item).endsWith(`.Item.${itemId}`))
-    const pool = own.length ? own : regions.filter((region: any) => attacker && String(placedBy(region).item).startsWith(`${attacker}.Item.`))
+    const pool = flags.areaUse ? regions.filter((region: any) => placedBy(region).use === flags.areaUse) : own.length ? own : regions.filter((region: any) => attacker && String(placedBy(region).item).startsWith(`${attacker}.Item.`))
     if (!pool.length) continue
     const latest = pool.reduce((best: any, region: any) => ((placedBy(region).placedAt ?? 0) > (placedBy(best).placedAt ?? 0) ? region : best))
     const group = pool.filter((region: any) => placedBy(region).placement === placedBy(latest).placement)

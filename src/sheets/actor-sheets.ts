@@ -52,6 +52,7 @@ import { ActionsConfig, actionRowsOf, addActionRow, addToHotlist, cooldownState,
 import { canConfigureAnimations, openMobAttackAnimation } from '../tokens/animations'
 import { potionCounterContext } from '../effects/potion-limit'
 import { examineContext, examineRoleOf, examines } from '../actors/examine'
+import { mobAreaLabel } from '../rules/mob-areas'
 import { actionGroups, actionView, activateHotbar, attackView, hotbarContext, HotlistWindow, mobAttackDamage, postMobAbility, useMobAttack } from '../apps/action-hud'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
@@ -1593,7 +1594,7 @@ export class MobSheet extends CrawlActorSheet {
                 ...attack.damageTypes,
                 ...(attack.ranged ? [game.i18n.localize('CRAWLSPACE.Item.Ranged')] : []),
                 ...(attack.range ? [attack.range] : []),
-                ...(attack.aoeType ? [`${attack.aoeType}${attack.areaFeet ? ` ${attack.areaFeet}ft` : ''}`] : []),
+                ...(mobAreaLabel(attack) ? [mobAreaLabel(attack)] : []),
                 ...(attack.magic ? [game.i18n.localize('CRAWLSPACE.Item.Magic')] : []),
                 ...(attack.armorPiercing ? [game.i18n.localize('CRAWLSPACE.Item.ArmorPiercing')] : []),
               ],

@@ -3,6 +3,7 @@
  * The row is found by index each render, so it always edits the current data.
  */
 import { CHECK_TYPES, DAMAGE_TYPES } from '../config'
+import { isMobAreaAttack, MOB_AREA_SHAPES, mobAttackAreas } from '../rules/mob-areas'
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api
 
@@ -105,6 +106,12 @@ export class CrawlRowConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       ammunition: items.filter((item: any) => item.type === 'ammunition' || item.type === 'consumable' || (item.type === 'weapon' && item.system.weaponType === 'ammunition')).map(option),
       kindChoices: { action: 'CRAWLSPACE.Actions.action', interrupt: 'CRAWLSPACE.Actions.interrupt' },
       checkTypes: CHECK_TYPES,
+      // An area typed in another wording stays in the list as it is.
+      areaShapes: [
+        ...MOB_AREA_SHAPES.map((shape) => ({ value: shape, label: game.i18n.localize(`CRAWLSPACE.Mob.AreaShape.${shape}`) })),
+        ...(row.aoeType && !(MOB_AREA_SHAPES as readonly string[]).includes(row.aoeType) ? [{ value: row.aoeType, label: row.aoeType }] : []),
+      ],
+      areaNeedsSize: this.kind === 'mobAttack' && isMobAreaAttack(row) && !mobAttackAreas(row).length,
     }
   }
 

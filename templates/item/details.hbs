@@ -293,6 +293,9 @@
     {{#unless (eq type "consumable")}}<label>{{localize "CRAWLSPACE.Craft.RarityLabel"}}<select name="system.rarity">{{selectOptions rarityChoices selected=systemSource.rarity localize=true}}</select></label>{{/unless}}
     <label class="wide" data-tooltip="{{localize 'CRAWLSPACE.Craft.TagsHint'}}">{{localize "CRAWLSPACE.Item.Tags"}}<input type="text" name="physicalTags" value="{{physicalTags}}"></label>
   {{/if}}
+  {{#if isRanked}}
+    <label class="wide" data-tooltip="{{localize 'CRAWLSPACE.Item.TagsHint'}}">{{localize "CRAWLSPACE.Item.Tags"}}<input type="text" name="physicalTags" value="{{physicalTags}}"></label>
+  {{/if}}
   {{#if hasBenefits}}
     <label class="wide">{{localize "CRAWLSPACE.Item.Tags"}}<input type="text" name="system.tags" value="{{systemSource.tags}}"></label>
   {{/if}}

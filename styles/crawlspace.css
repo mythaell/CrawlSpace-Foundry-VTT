@@ -758,6 +758,8 @@
   .crawl-card .declaration-answer-all .defend-buttons { flex: 1 1 100%; margin-top: 0; flex-wrap: wrap; }
   /* A roll made from an attack card, shown only on the card (setting: Attack card rolls only on the card). */
   body.crawl-rolls-on-card .chat-message.crawl-on-card { display: none !important; }
+  /* Roll mob damage automatically: nothing to press. */
+  body.crawl-auto-mob-damage .card-buttons:has(> [data-crawl-action="declaration-damage-all"]) { display: none !important; }
   .crawl-card .favor-reroll { flex: none; }
   /* An attack's damage, once rolled, with the damage card's apply buttons. */
   /* An attack's rolled damage on its own title line; the card's one apply row below every attack. */
@@ -2427,6 +2429,11 @@
     gap: 2px;
     font-size: 11px;
   }
+  .crawlspace .rule-field[hidden] { display: none; }
+  .crawlspace .rule-summary { margin: 0; padding: 6px 8px 0; font-size: 13px; }
+  .crawlspace .rule-more { padding: 0 8px 6px; }
+  .crawlspace .rule-more summary { cursor: pointer; font-size: 11px; }
+  .crawlspace .rule-more .rule-fields { padding: 6px 0 0; }
   .crawlspace .rule-block.triggered { border-color: var(--crawl-theme-secondary); }
   .crawlspace .rule-field:has(textarea) { grid-column: 1 / -1; }
   .crawlspace .rule-field textarea { min-height: 3em; resize: vertical; font-size: 12px; }
@@ -2455,10 +2462,13 @@
     gap: 6px;
     font-size: 11px;
   }
-  .crawl-json-editor {
+  .crawlspace.crawl-json-dialog textarea.crawl-json-editor {
     width: 100%;
     font-family: monospace;
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    tab-size: 2;
+    resize: vertical;
   }
 
   /* Effect sheet: fields beside the description. */
@@ -3018,6 +3028,11 @@
   .crawlspace.character-builder .builder-stat { display: flex; flex-direction: column; gap: 4px; }
   .crawlspace.character-builder .builder-stat output { font-size: 1.6em; font-weight: 700; text-align: center; }
   .crawlspace.character-builder .builder-error { color: var(--crawl-theme-bad); font-weight: 700; }
+  .crawlspace.character-builder .builder-steps .fa-check { color: var(--crawl-theme-good); }
+  .crawlspace.character-builder .builder-steps .fa-circle-exclamation { color: var(--crawl-theme-bad); }
+  .crawlspace.character-builder .builder-missing { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .crawlspace.character-builder .builder-missing li { display: flex; align-items: center; gap: 8px; }
+  .crawlspace.character-builder .builder-missing button { flex: 0 0 auto; width: auto; }
   .crawlspace.character-builder .builder-recap table { width: 100%; }
   .crawlspace.character-builder .form-footer { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--crawl-border); }
   .crawlspace.character-builder .builder-count { flex: 1; opacity: 0.8; }
@@ -5213,6 +5228,33 @@
   .worship-days li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 0; }
   .worship-days .worship-answers { display: flex; gap: 4px; }
   .worship-days .worship-answers button { width: auto; padding: 0 8px; }
+  /* Trades (apps/trade.ts, and an offered item's window in actors/item-transfer.ts). */
+  .crawl-trade .trade-status { margin: 0 0 8px; padding: 6px 8px; border-radius: 4px; background: var(--crawl-theme-tint); text-align: center; font-weight: 700; }
+  .crawl-trade .trade-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .crawl-trade .trade-side { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--crawl-theme-line); border-radius: 6px; }
+  .crawl-trade .trade-side.accepted { border-color: var(--crawl-theme-good); }
+  .crawl-trade .trade-side header { display: flex; align-items: center; gap: 8px; }
+  .crawl-trade .trade-side header > img { flex: none; width: 40px; height: 40px; border: none; border-radius: 4px; object-fit: cover; object-position: top; }
+  .crawl-trade .trade-side header > div { flex: 1; min-width: 0; }
+  .crawl-trade .trade-side h3 { margin: 0; border: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crawl-trade .trade-ready { flex: none; font-size: 20px; color: var(--crawl-theme-muted); }
+  .crawl-trade .accepted .trade-ready { color: var(--crawl-theme-good); }
+  .crawl-trade .trade-items { display: flex; flex: 1; flex-direction: column; gap: 2px; min-height: 160px; max-height: 340px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+  .crawl-trade .trade-items li { display: flex; align-items: center; gap: 6px; margin: 0; padding: 3px 5px; border-radius: 4px; }
+  .crawl-trade .trade-items li:not(.trade-empty) { background: var(--crawl-theme-row); }
+  .crawl-trade .trade-items img { flex: none; width: 28px; height: 28px; border: none; object-fit: contain; }
+  .crawl-trade .trade-items .trade-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .crawl-trade .trade-items input { flex: none; width: 52px; }
+  .crawl-trade .trade-items .trade-empty { flex: 1; justify-content: center; border: 1px dashed var(--crawl-theme-line); color: var(--crawl-theme-muted); text-align: center; }
+  .crawl-trade .trade-count { flex: none; font-weight: 700; }
+  .crawl-trade .trade-gold { display: flex; align-items: center; gap: 6px; }
+  .crawl-trade .trade-gold i { color: var(--crawl-theme-gold); }
+  .crawl-trade .trade-gold label { display: flex; flex-direction: row; align-items: center; gap: 6px; }
+  .crawl-trade .trade-gold input { width: 90px; }
+  .crawl-gift .crawl-gift-item { display: flex; align-items: center; gap: 10px; }
+  .crawl-gift .crawl-gift-item img { width: 48px; height: 48px; border: none; object-fit: contain; }
+  .trade-card .trade-gives { margin: 6px 0 0; font-weight: 700; }
+
   .crawl-celebrity .window-content { gap: 8px; overflow-y: auto; }
   .crawl-celebrity nav { display: flex; gap: 4px; }
   .crawl-celebrity nav button.active { background: var(--crawl-theme-row-hover); font-weight: 700; }
@@ -6222,3 +6264,16 @@ a.crawl-roll-link { padding: 1px 4px; white-space: nowrap; color: var(--content-
 .crawl-theme-sample .sample-gold { color: var(--crawl-theme-gold); }
 .crawl-theme-sample .sample-rare { color: var(--crawl-theme-rare); }
 .crawl-theme-sample .sample-card { padding: 6px 10px; background: linear-gradient(160deg, color-mix(in srgb, var(--crawl-theme-background-dark) 92%, transparent), color-mix(in srgb, var(--crawl-theme-panel) 95%, transparent)); border: 1px solid var(--crawl-theme-line); border-radius: 6px; }
+
+/* Windows as tall as their content, on a short screen or at a large font: Foundry stops them at the screen's height and
+   hides the rest, buttons included. A popup's fields scroll above its buttons, and the others scroll as a whole.
+   :where() keeps these weaker than any window's own rules. */
+@layer system {
+  :where(.application.dialog > .window-content > .dialog-form) { flex: 0 1 auto; min-height: 0; }
+  :where(.application.dialog > .window-content > .dialog-form > .dialog-content) { min-height: 0; overflow-y: auto; }
+  :where(.application.dialog > .window-content > .dialog-form > .dialog-content > *) { flex-shrink: 0; }
+  :where(.application.dialog > .window-content > .dialog-form > .form-footer) { flex-shrink: 0; }
+  :where(.application:is(.crawl-parties, .slot-config, .crawl-bestiary-art, .crawl-craft-review, .headshot-maker, .crawl-kills, .crawl-leaderboard, .item-generator, .crawl-loot, .paper-doll-app, .crawl-race, .row-config, .crawl-todo, .crawl-trade, .upkeep-dialog, .crawl-atlas-maps) > .window-content) { overflow-y: auto; }
+  :where(.application:is(.crawl-parties, .slot-config, .crawl-bestiary-art, .crawl-craft-review, .headshot-maker, .crawl-kills, .crawl-leaderboard, .item-generator, .crawl-loot, .paper-doll-app, .crawl-race, .row-config, .crawl-todo, .crawl-trade, .upkeep-dialog, .crawl-atlas-maps) > .window-content > *) { flex-shrink: 0; }
+  :where(.application.character-builder > .window-content > *) { min-height: 0; }
+}

@@ -17,7 +17,8 @@ import { cooldownFor, cooldownLabel, itemCooldown, startCooldowns, withCooldowns
 import { penaltyModifiers, rollAttack, rollDamage, type AttackSource, type Modifier } from '../dice/rolls'
 import { resolveFormulaTokens } from '../rules/core'
 import { showPrompts } from '../rules/dice-formula'
-import { attackBonus, damageBonuses, piercesArmor, type DamageKind } from '../effects/specials'
+import { attackTags } from '../rules/attack-tags'
+import { attackBonus, damageBonuses, explodesDamage, piercesArmor, type DamageKind } from '../effects/specials'
 import { scrollSpell, scrollSpellItem } from './scrolls'
 import { handItem, heldItems, planEquip } from '../rules/hands'
 import { attackAtRange } from '../rules/proximity'
@@ -54,6 +55,8 @@ export type AttackDamage = {
   /** Ticked damage effects: the base dice (and Rank dice) multiplied, then the total (rolls.ts rollDamage). */
   diceMultiplier?: number
   totalMultiplier?: number
+  /** An Exploding Damage rule covers it: every die explodes (rules/damage-effects.ts damageRollFormula). */
+  explode?: boolean
   types: string[]; armorPiercing?: boolean; magic?: boolean; area?: boolean; baseFormula?: string; kind?: DamageKind; killingBlowSpell?: string
   /** Debuff damage from Clean Up: bypasses DR, and names the condition dealing it (its fatal-damage save). */
   ignoreDr?: boolean
@@ -63,16 +66,18 @@ export type AttackDamage = {
  * Add what the actor's effects give an attack: Damage Modifier bonuses (with their damage types) and Armor
  * Piercing (conditionEffects.ts conditionDamageBonuses / passiveDamageBonuses / damageModifierPiercesArmor).
  */
-export function withEffectBonuses(actor: any, damage: AttackDamage, context: { names: string[]; itemIds: string[]; weapon: boolean; kind: DamageKind; rank?: number; ranged?: boolean }): AttackDamage {
+export function withEffectBonuses(actor: any, damage: AttackDamage, context: { names: string[]; itemIds: string[]; weapon: boolean; kind: DamageKind; rank?: number; ranged?: boolean; items?: any[] }): AttackDamage {
   const names = [...new Set(context.names.filter(Boolean))]
-  const bonuses = damage.formula ? damageBonuses(actor, names, context.weapon, context.kind, context.rank ?? 0, context.ranged) : []
+  const tags = attackTags(damage, context.items)
+  const bonuses = damage.formula ? damageBonuses(actor, names, context.weapon, context.kind, context.rank ?? 0, context.ranged, tags) : []
   // Killing-blow bonuses (Soul Collector) come from triggered rules that stack a condition, read with the other
   // Damage Modifiers above. The spell's old killingBlowStacking counter no longer adds damage.
   return {
     ...damage,
     undoubled: joinFormula(damage.undoubled, ...bonuses.map((bonus) => bonus.formula)),
     types: [...new Set([...damage.types, ...bonuses.flatMap((bonus) => bonus.types)])],
-    armorPiercing: !!damage.armorPiercing || piercesArmor(actor, context.itemIds.filter(Boolean), names, context.weapon, context.kind, context.ranged),
+    armorPiercing: !!damage.armorPiercing || piercesArmor(actor, context.itemIds.filter(Boolean), names, context.weapon, context.kind, context.ranged, tags),
+    ...(damage.explode || explodesDamage(actor, names, context.weapon, context.kind, context.ranged, tags) ? { explode: true } : {}),
     kind: context.kind,
   }
 }
@@ -202,9 +207,6 @@ export function resolveAttack(actor: any, row: AttackRow, sourceItem?: any): Att
   const spell = source?.type === 'spell' ? source : skill?.type === 'spell' ? skill : null
   const weapon = !source || source.type === 'weapon'
   const kind: DamageKind = source?.type === 'spell' ? 'spell' : source?.type === 'skill' ? 'skill' : undefined
-  // Attack Bonus rules that cover this attack add to the roll.
-  const hitBonus = attackBonus(actor, [row.name, ...(source ? [source.name] : []), ...(skill ? [skill.name] : []), ...(spell ? [] : [ranged ? 'Ranged' : 'Melee'])], weapon, kind, Number(skill?.system?.rank?.total) || 0, spell ? undefined : ranged)
-  if (hitBonus) modifiers.push({ label: game.i18n.localize('CRAWLSPACE.Rules.Type.attackBonus'), value: hitBonus })
   let formula = String(row.damage ?? '').trim()
   let rankDice = ''
   if (!formula && source?.type === 'consumable') formula = source.system.damage?.formula ?? ''
@@ -222,6 +224,13 @@ export function resolveAttack(actor: any, row: AttackRow, sourceItem?: any): Att
   const types = row.damageTypes?.length ? row.damageTypes : sourceDamage.types?.length ? sourceDamage.types : (skill?.system?.damage?.types ?? [])
 
   const ammunition = rowAmmunition(actor, row)
+  const magic = !!(row.magic || sourceDamage.magic || spell)
+  const area = !!(row.area || sourceDamage.area)
+  // What rules about tags look at (rules/attack-tags.ts).
+  const madeWith = [source, skill, ammunition]
+  // Attack Bonus rules that cover this attack add to the roll.
+  const hitBonus = attackBonus(actor, [row.name, ...(source ? [source.name] : []), ...(skill ? [skill.name] : []), ...(spell ? [] : [ranged ? 'Ranged' : 'Melee'])], weapon, kind, Number(skill?.system?.rank?.total) || 0, spell ? undefined : ranged, attackTags({ types: [...types, ...(ammunition?.system?.damage?.types ?? [])], magic, area }, madeWith))
+  if (hitBonus) modifiers.push({ label: game.i18n.localize('CRAWLSPACE.Rules.Type.attackBonus'), value: hitBonus })
   const pay = async () => {
     if (spell && !(await spell.payMana())) return false
     if (ammunition && !(await ammunition.spendOne())) return false
@@ -253,8 +262,8 @@ export function resolveAttack(actor: any, row: AttackRow, sourceItem?: any): Att
           rankDice,
           types: [...types],
           armorPiercing: !!(row.armorPiercing || sourceDamage.armorPiercing),
-          magic: !!(row.magic || sourceDamage.magic || spell),
-          area: !!(row.area || sourceDamage.area),
+          magic,
+          area,
           // Wisp Armor caps magic damage at the spell's Rank 1 base damage.
           baseFormula: spell?.system?.damage?.formula ?? '',
         },
@@ -267,6 +276,7 @@ export function resolveAttack(actor: any, row: AttackRow, sourceItem?: any): Att
         kind,
         rank: Number(skill?.system?.rank?.total) || 0,
         ranged: !!ranged,
+        items: madeWith,
       },
     ),
     pay,

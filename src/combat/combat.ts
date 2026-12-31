@@ -1,4 +1,7 @@
 import { mobAttackSources, withMobBonuses } from '../actors/mob-attacks'
+import type { AbilityTemplateArea } from '../crawlspace-shared/shared/abilityTemplates'
+import { mobAreaButton } from '../effects/areas'
+import { isMobAreaAttack, mobAreaLabel, mobAttackAreas } from '../rules/mob-areas'
 import { comparePartyOrder } from '../actors/companions'
 import { bladeClapAllowed, bladeClapSkill } from '../rules/blade-clap'
 import { expireActorEvent, expireCombatConditions, settleTime } from '../time'
@@ -19,7 +22,7 @@ import { mobCrawlerCount } from '../actors/elite'
 import { manaRecoveryHouseRuleOn } from '../settings/mana'
 import { combatRecoveryMana } from '../rules/mana-recovery'
 import { adjustEconomy, mobMoveActions, queued, recordEconomyUse, settlePhaseSteps, storedEntry } from './economy'
-import { cardDamageReady, cardToJoin, groupAnswers } from '../rules/declaration-groups'
+import { canTakeAttack, cardDamageReady, cardToJoin, damageDue, groupAnswers } from '../rules/declaration-groups'
 import { autoDone, endTurnTargets, resolved } from '../rules/phase-done'
 import { isSurpriseRound, roundText, startSurpriseRound } from './surprise'
 import { CRAWLER_ACTION_PHASE, pvpSkipsMobPhases, rollPvpInitiative, roundStartPhase } from './pvp'
@@ -36,9 +39,10 @@ import { encounterCredit, rollDelta, rerollDelta, addDelta } from '../rules/game
 import { hostileInReach, spendClueEdge } from '../effects/table-aids'
 import { mobAttackAnimationItem, playItemAnimation } from '../tokens/animations'
 import { animationHitIds, attackAvoided } from '../tokens/mob-attack-animation'
-import { chatAutoScroll, rollsOnCard } from '../chat/declaration-popout'
+import { autoMobDamage, chatAutoScroll, rollsOnCard } from '../chat/declaration-popout'
 
 export type DefenseKind = 'evade' | 'tank' | 'block' | 'clap'
+const RESOLUTION_PHASE = COMBAT_PHASES.findIndex((phase) => phase.id === 'mobResolution')
 const DEFENSE_LABELS: Record<string, string> = { evade: 'CRAWLSPACE.Combat.Evade', block: 'CRAWLSPACE.Combat.Block', clap: 'CRAWLSPACE.Combat.Clap' }
 export type DeclarationTarget = {
   combatantId: string
@@ -75,7 +79,7 @@ export type Declaration = {
   mobName: string
   /** `toHit` is the Difficulty after the Mob's Advantage or Disadvantage (`mode`); `baseToHit` is the attack's own. */
   /** `reachNote`: why a Ranged Attack has Disadvantage (a crawler within the mob's melee reach). */
-  attack: { id: string; name: string; toHit: number | null; baseToHit?: number | null; mode?: RollModeName; damage: string; damageTypes: string[]; isArea: boolean; armorPiercing: boolean; magic: boolean; ranged?: boolean; failedDebuff: string; notes: string; reachNote?: string }
+  attack: { id: string; name: string; toHit: number | null; baseToHit?: number | null; mode?: RollModeName; damage: string; damageTypes: string[]; isArea: boolean; areas?: AbilityTemplateArea[]; areaLabel?: string; armorPiercing: boolean; magic: boolean; ranged?: boolean; failedDebuff: string; notes: string; reachNote?: string }
   targets: DeclarationTarget[]
   messageId?: string
   damageRolled?: boolean
@@ -248,6 +252,8 @@ export class CrawlCombat extends Combat {
     await settlePhaseSteps(this, this.phase.id)
     await this.update({ 'flags.crawlspace.phase': phase, 'flags.crawlspace.done': [] })
     await this.#announcePhase()
+    // The setting that rolls mob damage by itself: everything still to roll, as the crawlers' answers are over.
+    if (phase >= RESOLUTION_PHASE && from < RESOLUTION_PHASE) this.#rollDueDamage(true)
     // Moving on into the Crawler Action Phase (not stepping back into it): "Until the start of your next Crawler
     // Action Phase" conditions end, and marks whose foe is still standing count as survived (effects/triggers.ts).
     if (COMBAT_PHASES[phase]?.id === 'crawlerAction' && phase > from) {
@@ -342,6 +348,8 @@ export class CrawlCombat extends Combat {
    */
   async syncDone(reopen: string[] = []) {
     if (!game.user.isGM || !this.started) return
+    // Declared or answered once the Mob Actions Resolution phase has begun.
+    if (this.crawl.phase >= RESOLUTION_PHASE) this.#rollDueDamage()
     const phaseId = this.phase.id
     const done = new Set(this.crawl.done)
     const before = done.size
@@ -463,7 +471,9 @@ export class CrawlCombat extends Combat {
         mode: attackMode,
         damage: resolveFormulaTokens(attack.damage, { floor }),
         damageTypes: attack.damageTypes ?? [],
-        isArea: !!attack.aoeType,
+        isArea: isMobAreaAttack(attack),
+        areas: mobAttackAreas(attack),
+        areaLabel: mobAreaLabel(attack),
         armorPiercing: !!attack.armorPiercing,
         magic: !!attack.magic,
         ranged: !!attack.ranged,
@@ -657,7 +667,7 @@ export class CrawlCombat extends Combat {
   }
 
   /**
-   * GM: another crawler takes an unanswered attack in a target's place. Catch: the catcher Tanks it. Taunt: the
+   * GM: another crawler takes an attack in a target's place (unanswered or only Tanked). Catch: the catcher Tanks it. Taunt: the
    * taunter answers it as usual. A catcher already targeted by the same attack takes it once.
    */
   async redirectDeclaration(declarationId: string, fromCombatantId: string, toCombatantId: string, how: 'catch' | 'taunt', check: TauntCheck | null | { userId?: string } = null, context: { userId?: string } = {}) {
@@ -706,7 +716,7 @@ export class CrawlCombat extends Combat {
     const outcome = attackOutcome(total, failed.check.difficulty, failed.check.natural ?? undefined)
     const check = { ...failed.check, total, outcome }
     const target = declaration.targets.find((entry) => entry.combatantId === failed.fromId)
-    if (SUCCESS_OUTCOMES.includes(outcome) && target && !target.response && !declaration.damageRolled) {
+    if (SUCCESS_OUTCOMES.includes(outcome) && target && canTakeAttack(declaration, target)) {
       declaration.tauntFailed = declaration.tauntFailed!.filter((entry) => entry !== failed)
       await this.update({ 'flags.crawlspace.declarations': declarations })
       await this.#refreshCard(failed.messageId)
@@ -725,8 +735,10 @@ export class CrawlCombat extends Combat {
     const declarations = foundry.utils.deepClone(this.crawl.declarations) as Declaration[]
     const declaration = declarations.find((entry) => entry.id === declarationId)
     const index = declaration?.targets.findIndex((entry) => entry.combatantId === fromCombatantId) ?? -1
-    if (!declaration || index < 0 || declaration.targets[index].response || declaration.damageRolled) return
+    if (!declaration || index < 0) return
     const from = declaration.targets[index]
+    // One nobody has answered, or only Tanked, until its damage is rolled.
+    if (!canTakeAttack(declaration, from)) return
     const existing = declaration.targets.find((entry) => entry.combatantId === toCombatantId)
     const taker: DeclarationTarget = existing ?? { combatantId: to.id, actorUuid: to.actor.uuid, name: to.name }
     // A catcher's Catcher Ranks add DR against the caught attack (rules/catcher.ts), counted when its damage is rolled.
@@ -771,11 +783,11 @@ export class CrawlCombat extends Combat {
     return recordAiFavorUse(this, combatantId, use, context)
   }
 
-  /** Can an Intervene die still save this failed Taunt: in combat, the attack unanswered, a near enough miss. */
+  /** Can an Intervene die still save this failed Taunt: in combat, the attack unanswered or only Tanked, a near enough miss. */
   #tauntIntervenable(declaration: Declaration, failed: NonNullable<Declaration['tauntFailed']>[number]) {
     const check = failed.check
     const target = declaration.targets.find((entry) => entry.combatantId === failed.fromId)
-    if (!this.started || !check || check.difficulty == null || !failed.helperId || !target || target.response || declaration.damageRolled) return false
+    if (!this.started || !check || check.difficulty == null || !failed.helperId || !target || !canTakeAttack(declaration, target)) return false
     return canIntervene({ success: false, natural: check.natural ?? undefined, missBy: check.difficulty - check.total, reach: interveneReach() })
   }
 
@@ -787,6 +799,23 @@ export class CrawlCombat extends Combat {
   /** GM: roll the attack's damage once and post it for the crawlers it hit (shared pool, as in CrawlSpace). */
   async rollDeclarationDamage(declarationId: string) {
     return queued(this, () => this.#rollDeclarationDamage(declarationId), 'declarations')
+  }
+
+  /**
+   * GM: with Roll mob damage automatically on, rolls this round's damage (rules/declaration-groups.ts damageDue). Not
+   * waited for: it is called from work in the same queue, and each roll waits its turn there.
+   */
+  #rollDueDamage(all = false) {
+    if (!game.user.isGM || !this.started || !autoMobDamage()) return
+    for (const id of damageDue(this.crawl.declarations, this.round, all))
+      queued(this, async () => {
+        // Asked for twice, or rolled by hand meanwhile: once is enough.
+        const declaration = this.crawl.declarations.find((entry) => entry.id === id)
+        if (declaration && !resolved(declaration)) await this.#rollDeclarationDamage(id)
+      }, 'declarations').catch((error: Error) => {
+        console.error('CrawlSpace | mob damage', error)
+        ui.notifications.error(error.message)
+      })
   }
 
   /** GM: roll the damage of every attack on a card that still needs it (Roll all damage). */
@@ -814,10 +843,12 @@ export class CrawlCombat extends Combat {
     )
     // A failed Evade's degree: a Major Fail adds the Floor, a Critical Fail doubles the damage (that target only).
     const floor = Number(mob?.system?.floor ?? mob?.system?.details?.floor) || 0
-    const targetMods: Record<string, { bonus?: number; multiplier?: number; note?: string; dr?: number }> = {}
+    const targetMods: Record<string, { bonus?: number; multiplier?: number; note?: string; dr?: number; anywhere?: boolean }> = {}
     for (const target of hit) {
       const tier = target.response?.failTier
       if (tier && !guardsEvadeFails(fromUuidSync(target.actorUuid))) targetMods[target.actorUuid] = { ...evadeFailDamage(tier, floor), note: game.i18n.format(`CRAWLSPACE.Combat.EvadeFail.${tier}`, { floor }) }
+      // Whoever Caught or Taunted the attack takes it wherever they stand, inside the placed area or not.
+      if (declaration.attack.isArea && target.redirected) targetMods[target.actorUuid] = { ...targetMods[target.actorUuid], anywhere: true }
       // A catcher's Catcher Ranks: more DR against the attack it caught.
       const dr = target.redirected?.how === 'catch' ? catcherDr(target.redirected.catcherRank) : 0
       if (dr) {
@@ -835,6 +866,7 @@ export class CrawlCombat extends Combat {
         targetMods,
         targets: [...hit, ...unanswered].map((target) => target.actorUuid),
         blocked: hit.filter((target) => target.response?.blocked).map((target) => target.actorUuid),
+        ...(declaration.attack.isArea ? { areaUse: declaration.id } : {}),
         onCard: rollsOnCard(),
         onMessage: (message: any) => {
           const roll = message.rolls?.[0]
@@ -959,6 +991,7 @@ export class CrawlCombat extends Combat {
       movedNotes,
       // Damage rolled, or every target avoided it: a tick by its name.
       resolved: resolved(declaration),
+      areaButton: mobAreaButton(declaration.mobActorUuid, declaration.attack, declaration.id),
       combatId: this.id,
       toHit: declaration.attack.toHit ?? game.i18n.localize('CRAWLSPACE.Combat.AutoHit'),
       mode: declaration.attack.mode && declaration.attack.mode !== 'normal' ? game.i18n.localize(`CRAWLSPACE.Combat.MobMode.${declaration.attack.mode}`) : '',
@@ -988,6 +1021,8 @@ export class CrawlCombat extends Combat {
         // The Taunt check that brought the attack here, its dice on hover.
         tauntCheck: target.redirected?.how === 'taunt' && target.redirected.check ? { text: tauntCheckText(target.redirected.check), roll: target.redirected.check.messageId } : null,
         canBlock: answerAllowed(declaration, fromUuidSync(target.actorUuid), 'block'),
+        // Tanked, not yet rolled for damage: another crawler can still Catch or Taunt it.
+        canTake: !!target.response && canTakeAttack(declaration, target),
         canClap: answerAllowed(declaration, fromUuidSync(target.actorUuid), 'clap'),
         // A catcher at Catcher Rank 15 ignores the caught attack's Debuffs.
         failedDebuff: target.response?.hit && declaration.attack.failedDebuff && !(target.redirected?.how === 'catch' && catcherIgnoresDebuffs(target.redirected.catcherRank)) ? failedDebuffAt(declaration.attack.failedDebuff, target.response.failTier) : '',

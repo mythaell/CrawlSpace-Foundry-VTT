@@ -7,6 +7,7 @@
 import { doubleDice, resolveFormulaTokens } from './core.ts'
 import { rankNumber, tierValue } from './rank-values.ts'
 import { isExplosiveKind } from './explosives.ts'
+import { explodeFormula } from './dice-formula.ts'
 
 export type RollModeName = 'normal' | 'advantage' | 'disadvantage'
 
@@ -220,7 +221,7 @@ export function multiplyDice(formula: string, multiplier: number) {
  * dice before modifiers and buffs are added (Powerful Strike), or the whole of it (Choke Out). Blank: nothing to roll.
  */
 export function damageRollFormula(
-  damage: { formula?: string; rankDice?: string; undoubled?: string; diceMultiplier?: number; totalMultiplier?: number },
+  damage: { formula?: string; rankDice?: string; undoubled?: string; diceMultiplier?: number; totalMultiplier?: number; explode?: boolean },
   options: { floor: number; tier?: 'normal' | 'amazing' | 'critical' },
 ) {
   const floor = options.floor
@@ -239,7 +240,8 @@ export function damageRollFormula(
   if (options.tier === 'amazing' && floor) formula = `${formula}+${floor}`
   const totalTimes = Math.floor(Number(damage.totalMultiplier ?? 1))
   if (totalTimes !== 1 && Number.isFinite(totalTimes)) formula = `(${formula})*${totalTimes}`
-  return spaceDataMinus(formula)
+  // An Exploding Damage rule: every die in the roll, whatever added it.
+  return spaceDataMinus(damage.explode ? explodeFormula(formula) : formula)
 }
 
 /** A multiplying damage effect skill's multiplier at its Rank (its damage formula for that Rank tier); null otherwise. */

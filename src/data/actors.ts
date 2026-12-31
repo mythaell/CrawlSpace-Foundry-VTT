@@ -1,5 +1,6 @@
 import { abilityRules } from '../rules/mob-ability-rules'
 import { attackBonus } from '../effects/specials'
+import { attackTags } from '../rules/attack-tags'
 import { mobAttackKind, mobAttackSources } from '../rules/mob-attack-sources'
 import { modLostFor, mobEvadeAfterLoss, mobToHitAfterLoss, type LossKind } from '../rules/mod-loss'
 import { migrateMaster } from '../rules/follower-master'
@@ -370,6 +371,8 @@ const mobAttackSchema = () => {
     publishedToHit: text(),
     aoeType: text(),
     areaFeet: text(),
+    /** How much further its Splash reaches; blank reads a Splash named in the notes. */
+    splashFeet: text(),
     armorPiercing: new fields.BooleanField(),
     magic: new fields.BooleanField(),
     ranged: new fields.BooleanField(),
@@ -514,7 +517,7 @@ export class MobData extends CrawlActorData {
       })
       // Attack Bonus rules raise it, as they do a crawler's attack roll (effects/specials.ts).
       const { weapon, kind, ranged } = mobAttackKind(attack)
-      const bonus = this.parent ? attackBonus(this.parent, mobAttackSources(attack), weapon, kind, 0, ranged) : 0
+      const bonus = this.parent ? attackBonus(this.parent, mobAttackSources(attack), weapon, kind, 0, ranged, attackTags({ types: attack.damageTypes, magic: attack.magic, area: !!String(attack.aoeType ?? '').trim() })) : 0
       if (bonus && attack.toHit != null) attack.toHit += bonus
     }
   }

@@ -828,15 +828,15 @@
           },
           "Window": {
             "Title": "The character builder",
-            "Text": "Six steps, in order. You can go back to any of them until you finish. This is a practice copy, so nothing here is kept."
+            "Text": "Six steps, in any order you like. This is a practice copy, so nothing here is kept."
           },
           "Steps": {
             "Title": "The steps",
-            "Text": "Press one to jump to it."
+            "Text": "Press one to jump to it, in any order. A check mark means it is finished. The last step lists anything still missing."
           },
           "Name": {
             "Title": "Name and number",
-            "Text": "Your crawler’s name, and human or animal. An animal needs your GM’s agreement."
+            "Text": "Your crawler’s name and number, and human or animal. The dice roll a number for you. An animal needs your GM’s agreement."
           },
           "Stage": {
             "Title": "A stage of life",
@@ -1417,7 +1417,7 @@
           },
           "Give": {
             "Title": "Giving things away",
-            "Text": "Drag an item from here onto another crawler’s token or sheet to give it to them."
+            "Text": "Drag an item from here onto another crawler’s token to offer it to them. To swap things, press <b>Trade</b> on the CarlRPG toolbar. Your GM may have to approve it."
           },
           "Boxes": {
             "Title": "Loot boxes",
@@ -1802,7 +1802,7 @@
           },
           "Grind": {
             "Title": "Grinding",
-            "Text": "Five productive hours a day, then Endurance checks. Each player picks where their crawler’s hours go, on their own screen."
+            "Text": "Five productive hours a day, then Endurance checks. Each player picks where their crawler’s hours go, on their own screen. A setting decides if those hours come back with a new day, a long rest, or either."
           },
           "Asking": {
             "Title": "Players asking",
@@ -2111,7 +2111,7 @@
           },
           "Go": {
             "Title": "Declare",
-            "Text": "Sends it to chat. The window stays open, so you can aim at the next crawler."
+            "Text": "Sends it to chat. The window stays open, so you can aim at the next crawler. If an attack hits an area, its card has a button to place that area on the map."
           }
         },
         "react": {
@@ -2595,7 +2595,7 @@
           },
           "Upkeep": {
             "Title": "Upkeep",
-            "Text": "Whether players can ask for upkeep, and whether it applies itself."
+            "Text": "Whether players can ask for upkeep, whether it applies itself, and when grinding hours come back."
           },
           "Craft": {
             "Title": "Crafting",
@@ -2603,7 +2603,7 @@
           },
           "Loot": {
             "Title": "Loot",
-            "Text": "The Loot Box Manager, and who gets to loot a body first."
+            "Text": "The Loot Box Manager, who gets to loot a body first, and whether players can trade without asking you."
           }
         },
         "players": {
@@ -2685,7 +2685,7 @@
           },
           "Friends": {
             "Title": "Helping a friend",
-            "Text": "When a friend is attacked, their card has <b>Catch</b>, to take the hit for them, and <b>Taunt</b>, to make the mob attack you instead."
+            "Text": "When a friend is attacked, their card has <b>Catch</b>, to take the hit for them, and <b>Taunt</b>, to make the mob attack you instead. Both still work on an attack they Tanked, until its damage is rolled."
           }
         },
         "heal": {
@@ -2797,6 +2797,22 @@
           "Rule": {
             "Title": "Rule elements",
             "Text": "Pick what changes, such as a stat, a skill or a resistance, then by how much. No code needed."
+          },
+          "Example": {
+            "Title": "A rule, filled in",
+            "Text": "This one adds damage. The line at the top says in plain words what it does, and changes as you fill it in."
+          },
+          "Tags": {
+            "Title": "Every fire spell",
+            "Text": "<b>Which attacks</b> is set to spells, and <b>Fire</b> is typed here, so it helps every fire spell. You can also use a tag you’ve typed on a weapon, skill or spell."
+          },
+          "RankOf": {
+            "Title": "A skill’s die",
+            "Text": "With <b>RANK_DIE</b> as the damage, it adds a skill’s Rank die. Choose which skill here, or leave it blank for the attack’s own."
+          },
+          "Explode": {
+            "Title": "Exploding damage",
+            "Text": "This rule picks attacks the same way. Each damage die that rolls its highest number is rolled again and added."
           }
         },
         "use": {
@@ -3350,6 +3366,7 @@
       "Origin": "Origin",
       "DrBonus": "DR bonus",
       "Tags": "Tags",
+      "TagsHint": "Comma separated. Damage Bonus and Attack Bonus rules can cover every attack with a tag. Damage types already count, so Fire needs no tag.",
       "Damage": "Damage",
       "DamageHealing": "Damage/Healing",
       "Formula": "Formula",
@@ -3707,6 +3724,16 @@
       "AddAbility": "Add Ability",
       "NewAbility": "New Ability",
       "AreaFeet": "Area (ft)",
+      "SplashFeet": "Splash (ft)",
+      "SplashFeetHint": "How much further the Splash reaches past the area, for half damage. Left blank, a Splash written in the notes (+5ft Splash) is used; 0 means none.",
+      "AreaNeedsSize": "Give the area a size to get a Place area button on the attack's card.",
+      "AreaShape": {
+        "none": "None",
+        "Blast": "Blast (circle)",
+        "Burst": "Burst (circle)",
+        "Cone": "Cone",
+        "Line": "Line"
+      },
       "StatBudget": "{assigned} of {total} points · {remaining} left",
       "StatBudgetHint": "Every stat starts at 1 for mobs and 5 for bosses and deities. Mobs get 3 more points per level; bosses and deities get their tier's points per level.",
       "KindFeralGod": "Feral God",
@@ -3802,6 +3829,7 @@
         "amazing": "Amazing",
         "critical": "Critical"
       },
+      "Exploding": "Exploding",
       "IgnoresDr": "Ignores DR"
     },
     "AiFavor": {
@@ -5057,6 +5085,10 @@
         "Name": "Scroll chat to new cards",
         "Hint": "Jump the chat log to the bottom when a new card is posted. Off: the log stays where you are reading (your own typed messages still scroll), and for the GM a mob attack card that more attacks join is updated where it is instead of moving to the bottom."
       },
+      "AutoMobDamage": {
+        "Name": "Roll mob damage automatically",
+        "Hint": "Mob attacks roll their damage when the Mob Actions Resolution phase starts, and their cards have no Roll damage button. Anyone who hasn't answered counts as tanking. With Auto-advance combat phases on, that can be the moment the last crawler answers; turn it off to leave time to Taunt, Catch or Intervene."
+      },
       "RollsOnCard": {
         "Name": "Attack card rolls only on the card",
         "Hint": "Evade, Shield Block and Blade Clap rolls and damage rolls made from a mob attack card show only on that card, not as their own chat messages. Dice So Nice still shows the dice. Off: each roll also posts its own card."
@@ -5537,6 +5569,41 @@
       "EditJson": "Edit rule: {name}",
       "EditJsonHint": "Edit as JSON",
       "BadJson": "That is not valid JSON: {error}",
+      "More": "More options",
+      "Example": {
+        "extraDamage": "2, 1d6 or RANK_DIE",
+        "extraToHit": "2 or RANK",
+        "attackNames": "Javelin, Longsword",
+        "onlyTags": "Fire, silvered",
+        "rankOf": "The attack's own skill"
+      },
+      "Summary": {
+        "damageBonus": "Adds {amount}{types} damage to {attacks}{health}.",
+        "attackBonus": "Adds {amount} to hit to {attacks}{health}.",
+        "explodingDamage": "Damage dice explode on {attacks}{health}: a die's highest number rolls it again and adds it.",
+        "Pierces": "Makes {attacks} ignore DR{health}.",
+        "PiercesToo": "They also ignore DR.",
+        "RankOf": "RANK is the Rank of {name}.",
+        "NoAttacks": "This does nothing yet. Name some attacks, pick a kind, or type a damage type or tag.",
+        "NoDamage": "This does nothing yet. Fill in the damage to add.",
+        "NoBonus": "This does nothing yet. Fill in what it adds.",
+        "Or": "{first} or {last}",
+        "With": "attacks with {names}",
+        "KindWith": "{kind} with {names}",
+        "Tagged": "{attacks} that are {tags}",
+        "Attacks": {
+          "all": "all attacks",
+          "weapon": "weapon attacks",
+          "skills": "skill attacks",
+          "spells": "spell attacks",
+          "melee": "melee attacks",
+          "ranged": "ranged attacks"
+        },
+        "Health": {
+          "hurt": " while below full health",
+          "half": " while at half health or less"
+        }
+      },
       "Field": {
         "copies": "Copies",
         "stat": "Stat",
@@ -5584,7 +5651,15 @@
         "fastInterval": "Faster every",
         "fastStat": "Faster once Rank reaches",
         "scope": "Covers",
-        "onlyWhen": "Only when",
+        "addsTypes": "Type of the added damage",
+        "onlyTags": "Only these damage types or tags",
+        "whichAttacks": "Which attacks",
+        "attackNames": "Attack names, separated by commas",
+        "extraDamage": "Damage to add",
+        "extraToHit": "Added to hit",
+        "ignoresDr": "Ignores DR",
+        "attackerHealth": "Attacker's health",
+        "rankOf": "Use the Rank of",
         "bonus": "Bonus",
         "maxSlots": "Most slots per hit",
         "hitsFrom": "Hits from",
@@ -5657,6 +5732,7 @@
         "cleanupDamage": "Clean Up Damage",
         "armorPiercing": "Armor Piercing",
         "damageBonus": "Damage Bonus",
+        "explodingDamage": "Exploding Damage",
         "attackBonus": "Attack Bonus (to hit)",
         "slotCap": "Health Slot Cap",
         "magicDamageCap": "Magic Damage Cap",
@@ -5695,6 +5771,7 @@
       "Special": {
         "armorPiercing": "Armor piercing",
         "damageBonus": "Damage bonus",
+        "explodingDamage": "Exploding damage",
         "attackBonus": "Attack bonus",
         "slotCap": "Health slot cap",
         "magicDamageCap": "Magic damage cap",
@@ -5760,7 +5837,7 @@
         "other": "The other side (target or attacker)"
       },
       "HealthWhen": {
-        "always": "Always",
+        "always": "Any",
         "hurt": "Below full health",
         "half": "At half health or less"
       },
@@ -5974,7 +6051,7 @@
         "24": "24-hour Earth day",
         "30": "30-hour dungeon day",
         "Name": "Day length",
-        "Hint": "How many hours a day shows as on timers, cooldowns and time entry, and when \"once a day\" uses reset (grinding, Personal Space training rooms, meals, showers and the crafting boost start fresh at each new day of the game clock). Nothing lasts longer or shorter, and \"1 day\" in rules text is still a 30-hour dungeon day. With 24-hour days, 30 hours reads as 1 day 6 hours."
+        "Hint": "How many hours a day shows as on timers, cooldowns and time entry, and when \"once a day\" uses reset (grinding unless it resets on a long rest, Personal Space training rooms, meals, showers and the crafting boost start fresh at each new day of the game clock). Nothing lasts longer or shorter, and \"1 day\" in rules text is still a 30-hour dungeon day. With 24-hour days, 30 hours reads as 1 day 6 hours."
       },
       "PickDuration": "Pick a time",
       "Timed": "Timed (set below)",
@@ -5987,6 +6064,16 @@
       "Neighborhood": "Neighborhood · +1 hour after 5 hours",
       "Borough": "Borough · +2 hours after 5 hours",
       "HoursError": "Enter 1–30 whole grinding hours.",
+      "RestError": "{name} would exceed {hours} grinding hours since their last long rest. They need a long rest first.",
+      "SummaryRest": "{hours} actual hours; {productive} productive hours since the last long rest; {level} hours banked toward the next level.",
+      "Reset": {
+        "Name": "Grinding resets",
+        "Hint": "When a crawler's grinding hours, and the one check each skill gets, start again. A full rest counts as a long rest. Hours banked on skills and toward the next level are always kept. Personal Space training rooms still reset each day.",
+        "Day": "Each new day on the game clock",
+        "Rest": "After a long rest",
+        "Both": "Each new day or after a long rest",
+        "Done": "Grinding hours reset."
+      },
       "DayError": "{name} would exceed {hours} grinding hours today. Wait for the next day on the game clock.",
       "EnduranceError": "Add Endurance to {name} before overtime grinding.",
       "Overtime": "Grinding · Endurance",
@@ -6012,6 +6099,11 @@
       "Button": "Grinding hours",
       "Title": "Grinding Hours: {name}",
       "Badge": "Grinding: {hours} of {needed} hours toward the next level; {today} hours ground today. Click to view or edit.",
+      "BadgeRest": "Grinding: {hours} of {needed} hours toward the next level; {today} hours ground since the last long rest. Click to view or edit.",
+      "HoursTodayRest": "Hours ground since the last long rest",
+      "TodayHintRest": "{productive} of them productive. A long rest starts the count again.",
+      "TodayHintBoth": "{productive} of them productive. Grinding day {day}; a new day on the game clock or a long rest starts the count again.",
+      "CheckedRest": "checked since the last long rest",
       "Hint": "Grinding progress as the Grinding window keeps it. Change any number by hand; Save keeps it.",
       "ReadOnly": "Grinding progress as the Grinding window keeps it. Only this crawler's owners and the GM can change it.",
       "LevelHours": "Hours toward next level",
@@ -6299,6 +6391,10 @@
       "RankN": "Rank {rank}",
       "ChooseBackground": "Choose a background",
       "RollBackground": "Roll background",
+      "StepDone": "finished",
+      "StepMissing": "something is missing",
+      "StillMissing": "Before this crawler can be made:",
+      "RollNumber": "Random number, 500,000 to 13,000,000",
       "Taken": "already chosen",
       "Homebrew": "Homebrew",
       "CombatIntro": "You receive {attack} at Rank 3. Choose one additional combat option at Rank 3.",
@@ -6570,9 +6666,92 @@
       "Given": "{item} given to {name}.",
       "ItemLocked": "That one is locked."
     },
+    "Trade": {
+      "Title": "Trade",
+      "With": "Trade with {name}",
+      "NoOne": "Nobody else is logged in to trade with.",
+      "NoCharacter": "You have no character to trade as.",
+      "User": "Trade with",
+      "As": "Trade as",
+      "Private": "Keep it private",
+      "PrivateHint": "Only the two of you and the GMs hear about it.",
+      "Send": "Ask to trade",
+      "Waiting": "Waiting for {name} to answer.",
+      "CancelRequest": "Cancel request",
+      "AskedTitle": "Trade request",
+      "AskedText": "{actor} (played by {user}) wants to trade with you.",
+      "AskedPrivate": "{actor} (played by {user}) wants to trade with you privately.",
+      "Accept": "Accept",
+      "Decline": "Decline",
+      "Mute": "Decline and mute",
+      "MuteHint": "Turns down every trade request from this player until you reload.",
+      "Declined": "{name} declined the trade.",
+      "Withdrawn": "{name} took back the trade request.",
+      "SameCharacter": "You can't both trade as the same character.",
+      "Busy": "You two already have a trade open.",
+      "Drop": "Drag items here from your inventory",
+      "Nothing": "Nothing offered yet",
+      "Gold": "Gold",
+      "GoldMax": "of {max}",
+      "Quantity": "How many",
+      "Remove": "Take it back",
+      "AcceptTrade": "Accept trade",
+      "Unaccept": "Cancel",
+      "IsReady": "Accepted",
+      "NotReady": "Not accepted yet",
+      "Closing": "Both accepted. Trading…",
+      "WaitingGM": "Both accepted. Waiting for the GM to approve it.",
+      "Watching": "You're watching this trade.",
+      "NotYours": "You can only offer items {name} is carrying.",
+      "NotGoods": "{item} can't be traded.",
+      "Changed": "Something in the trade changed, so both of you need to accept it again.",
+      "GMDeclined": "The GM declined this trade. You can change it and try again.",
+      "CalledOff": "Changed or called off by the players",
+      "Closed": "{name} left the trade, so nothing changed hands.",
+      "Left": "{name} was disconnected, so the trade was cancelled.",
+      "Over": "That trade is over.",
+      "HostLeft": "The GM was disconnected, so the trade was cancelled.",
+      "Done": "Trade complete.",
+      "Failed": "The trade couldn't be finished. Ask your GM to check both characters.",
+      "LogStarted": "{a} and {b} started a trade.",
+      "LogDone": "{a} and {b} completed a trade.",
+      "LogCancelled": "{a} and {b} ended a trade without a deal.",
+      "Watch": "Watch trade",
+      "Gives": "{name} gives",
+      "GivesNothing": "Nothing",
+      "GoldAmount": "{gold} gold",
+      "RequestTitle": "Trade request"
+    },
     "Give": {
       "NotAllowed": "You can only hand over items of your own to someone else.",
-      "Gave": "{item} is now with {name}."
+      "Gave": "{item} is now with {name}.",
+      "Setting": "Trading between players",
+      "SettingHint": "Players offer an item by dragging it onto another character's token, or swap items and gold in the Trade window. The other player always has to accept. After that it can go through at once, or wait for a GM to approve it on a chat card. Giving gear to their own pet, mount or minion, or putting it in a loot chest, is never asked about.",
+      "SettingFree": "Freely",
+      "SettingAsk": "Ask the GM first",
+      "AmountTitle": "Give {item} to {name}",
+      "Amount": "How many (of {all})",
+      "Hand": "Hand over",
+      "Asked": "Asked the GM to let you give {item} to {name}.",
+      "Traded": "{from} gave {item} to {to}.",
+      "RequestTitle": "Trade request",
+      "Copy": "a copy",
+      "Approve": "Approve",
+      "Decline": "Decline",
+      "Approved": "Approved",
+      "Declined": "Declined",
+      "Gone": "Not enough left to hand over",
+      "Accept": "Accept",
+      "Offered": "Offered {item} to {name}. Waiting for {user} to accept.",
+      "OfferTitle": "Someone wants to give you something",
+      "OfferText": "{from} is offering this to {to}. Do you accept?",
+      "OfferAccepted": "{user} accepted {item} for {name}.",
+      "OfferDeclined": "{user} declined {item} for {name}.",
+      "OfferToGM": "{item} for {name}: accepted. Waiting for the GM to approve it.",
+      "OfferLeft": "{user} logged off before answering, so {item} stays with you.",
+      "OfferOver": "That offer is no longer open.",
+      "TellDeclined": "The GM declined giving {item} to {name}.",
+      "TellGone": "{item} couldn't go to {name}: there wasn't enough left to hand over."
     },
     "Area": {
       "OutsideArea": "{name} is outside the placed area, so takes no damage from it. Move the token or place the area again to change that.",
@@ -7886,10 +8065,11 @@
       "Taunt": "Taunt",
       "TauntHint": "Spend your Interrupt and roll Taunt (CHA, or CHA at Disadvantage without the skill) against the mob's INT Difficulty. On a success the attack turns on you, and you can still Evade; an Amazing success takes one more attack, a Critical two more. Select your own token first.",
       "TauntOutOfRange": "{mob} is {feet} ft away, beyond Taunt's {reach} ft reach. Taunt anyway?",
+      "TooLate": "It's too late to take this attack: it has been answered or its damage is rolled.",
       "TauntMoreTitle": "Taunt more attacks",
       "TauntMoreHint": "Your Taunt can take {count} more attack(s) this round. Pick them:",
       "TauntMoreChoice": "{mob}: {attack} on {target}",
-      "TauntMoreNone": "Your Taunt could take {count} more attack(s), but no other unanswered attack is in reach.",
+      "TauntMoreNone": "Your Taunt could take {count} more attack(s), but no other attack it could take is in reach.",
       "TauntFreeEvade": "Taunt: a free Evade against this attack.",
       "TauntFreeEvadeAdvantage": "Taunt: a free Evade with Advantage against this attack.",
       "TauntLabel": "Taunt {mob}",

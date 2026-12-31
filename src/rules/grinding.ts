@@ -89,6 +89,19 @@ export function grindingOnDay(state: GrindingState, clockDay: number): GrindingS
   const day = Math.max(0, Math.floor(clockDay)) + 1
   return state.day === day ? state : { ...nextGrindingDay(state), day }
 }
+
+/** When the hours and checks start again (world setting): each new day, after a long rest, or whichever comes first. */
+export type GrindingReset = 'day' | 'rest' | 'both'
+
+/** The state as it stands now. When only a long rest starts it again, the clock's day changes nothing. */
+export const currentGrindingState = (state: GrindingState, clockDay: number, reset: GrindingReset) =>
+  reset === 'rest' ? state : grindingOnDay(state, clockDay)
+
+/** After a long rest: no hours ground and no checks made; banked hours and level progress stay. */
+export const freshGrinding = (state: GrindingState): GrindingState => ({ ...state, hoursToday: 0, productiveToday: 0, bonusToday: 0, attempted: {} })
+
+/** Has the crawler ground or made a check since it last started again? */
+export const grindingUsed = (state: GrindingState) => state.hoursToday > 0 || Object.values(state.attempted).some((day) => day === state.day)
 export function grindingSkillAllowed(skill: {
   name: string
   isAttackSkill?: boolean

@@ -1,4 +1,27 @@
 {{!-- One ActiveEffect's changes as rule blocks. Context: effectId, rules, ruleTypes, editable. --}}
+{{#*inline "crawlRuleField"}}
+  <label class="rule-field" {{#if field.idle}}hidden{{/if}}>
+    <span>{{field.label}}</span>
+    {{#if field.groups}}
+    <select data-rule-field="{{field.name}}">{{#each field.groups as |group|}}{{#if group.label}}<optgroup label="{{group.label}}">{{/if}}{{#each group.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}{{#if group.label}}</optgroup>{{/if}}{{/each}}</select>
+    {{else if field.options}}
+    <select data-rule-field="{{field.name}}">{{#each field.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    {{else if field.named}}
+    <span class="rule-named">
+      <input type="text" data-rule-field="{{field.name}}" value="{{field.value}}" list="{{field.named.list}}" data-named-types="{{field.named.types}}" {{#if field.named.several}}data-named-several{{/if}} placeholder="{{#if field.hint}}{{field.hint}}{{else}}{{localize 'CRAWLSPACE.Rules.PickOrDrop'}}{{/if}}">
+      {{#if field.named.uuid}}<a data-rule-open="{{field.named.uuid}}" data-tooltip="{{localize 'CRAWLSPACE.Rules.OpenLinked'}}"><i class="fa-solid fa-link"></i></a>{{/if}}
+    </span>
+    {{else if field.duration}}
+    <span class="time-input"><input type="text" data-rule-field="{{field.name}}" value="{{field.value}}"><a class="time-picker" data-time-picker data-tooltip="{{localize 'CRAWLSPACE.Time.PickDuration'}}"><i class="fa-solid fa-clock"></i></a></span>
+    {{else if field.textarea}}
+    <textarea data-rule-field="{{field.name}}" rows="2">{{field.value}}</textarea>
+    {{else if field.damageTypes}}
+    <span class="time-input"><input type="text" data-rule-field="{{field.name}}" value="{{field.value}}" {{#if field.hint}}placeholder="{{field.hint}}"{{/if}}><a class="time-picker" data-rule-damage-types data-tooltip="{{localize 'CRAWLSPACE.Rules.PickDamageTypes'}}"><i class="fa-solid fa-list-check"></i></a></span>
+    {{else}}
+    <input type="{{#if field.isNumber}}number{{else}}text{{/if}}" data-rule-field="{{field.name}}" value="{{field.value}}" {{#if field.hint}}placeholder="{{field.hint}}"{{/if}}>
+    {{/if}}
+  </label>
+{{/inline}}
 <div class="rules-list" data-rules-effect="{{effectId}}">
   {{#each rules as |rule|}}
   <section class="rule-block {{#if rule.triggered}}triggered{{/if}}" data-rule-index="{{rule.index}}" data-rule-type="{{rule.id}}">
@@ -10,31 +33,22 @@
       <a data-rule-action="delete" data-tooltip="{{localize 'CRAWLSPACE.Rules.Delete'}}"><i class="fa-solid fa-trash"></i></a>
       {{/if}}
     </header>
+    {{#if rule.summary}}<p class="rule-summary">{{rule.summary}}</p>{{/if}}
     <div class="rule-fields">
       {{#each rule.fields as |field|}}
-      <label class="rule-field">
-        <span>{{field.label}}</span>
-        {{#if field.groups}}
-        <select data-rule-field="{{field.name}}">{{#each field.groups as |group|}}{{#if group.label}}<optgroup label="{{group.label}}">{{/if}}{{#each group.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}{{#if group.label}}</optgroup>{{/if}}{{/each}}</select>
-        {{else if field.options}}
-        <select data-rule-field="{{field.name}}">{{#each field.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-        {{else if field.named}}
-        <span class="rule-named">
-          <input type="text" data-rule-field="{{field.name}}" value="{{field.value}}" list="{{field.named.list}}" data-named-types="{{field.named.types}}" placeholder="{{localize 'CRAWLSPACE.Rules.PickOrDrop'}}">
-          {{#if field.named.uuid}}<a data-rule-open="{{field.named.uuid}}" data-tooltip="{{localize 'CRAWLSPACE.Rules.OpenLinked'}}"><i class="fa-solid fa-link"></i></a>{{/if}}
-        </span>
-        {{else if field.duration}}
-        <span class="time-input"><input type="text" data-rule-field="{{field.name}}" value="{{field.value}}"><a class="time-picker" data-time-picker data-tooltip="{{localize 'CRAWLSPACE.Time.PickDuration'}}"><i class="fa-solid fa-clock"></i></a></span>
-        {{else if field.textarea}}
-        <textarea data-rule-field="{{field.name}}" rows="2">{{field.value}}</textarea>
-        {{else if field.damageTypes}}
-        <span class="time-input"><input type="text" data-rule-field="{{field.name}}" value="{{field.value}}"><a class="time-picker" data-rule-damage-types data-tooltip="{{localize 'CRAWLSPACE.Rules.PickDamageTypes'}}"><i class="fa-solid fa-list-check"></i></a></span>
-        {{else}}
-        <input type="{{#if field.isNumber}}number{{else}}text{{/if}}" data-rule-field="{{field.name}}" value="{{field.value}}">
-        {{/if}}
-      </label>
+      {{> crawlRuleField field=field}}
       {{/each}}
     </div>
+    {{#if rule.more.length}}
+    <details class="rule-more" {{#if rule.moreOpen}}open{{/if}}>
+      <summary>{{localize "CRAWLSPACE.Rules.More"}}</summary>
+      <div class="rule-fields">
+        {{#each rule.more as |field|}}
+        {{> crawlRuleField field=field}}
+        {{/each}}
+      </div>
+    </details>
+    {{/if}}
   </section>
   {{else}}
   <p class="rules-empty">{{localize "CRAWLSPACE.Rules.None"}}</p>

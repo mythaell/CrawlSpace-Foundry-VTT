@@ -353,6 +353,8 @@ export type AttackSource = {
   atRange?: boolean
   /** HTML under the title (an attack's conditions). */
   details?: string
+  /** A mob's area attack: its damage goes by the area placed from this card. */
+  ownArea?: boolean
   /** The skill or spell the attack is made with, and its Rank, for the card's tags. */
   skills?: { name: string; rank: number }[]
   /** The item the attack is made with: animation modules key on it (tokens/animations.ts). */
@@ -524,6 +526,7 @@ export async function rollAttack(actor: any, attack: AttackSource, options: { fa
           effectDebuffs: result.modifiers.filter((modifier) => modifier.debuffs).map((modifier) => ({ label: modifier.label, debuffs: modifier.debuffs })),
           sources: attack.sources,
           itemId: attack.item?.id ?? '',
+          ...(attack.ownArea ? { ownArea: true } : {}),
         },
       },
     },
@@ -548,6 +551,7 @@ function damageTags(damage: AttackDamage, formula = '') {
     ...((damage.totalMultiplier ?? 1) !== 1 ? [game.i18n.format('CRAWLSPACE.DamageEffect.TotalTimes', { n: damage.totalMultiplier })] : []),
     ...damage.types,
     ...(damage.armorPiercing ? [tag('CRAWLSPACE.Item.ArmorPiercing')] : []),
+    ...(damage.explode ? [tag('CRAWLSPACE.Damage.Exploding')] : []),
     ...(damage.magic ? [tag('CRAWLSPACE.Item.Magic')] : []),
     ...(damage.area ? [tag('CRAWLSPACE.Item.Area')] : []),
     ...(damage.ignoreDr ? [tag('CRAWLSPACE.Damage.IgnoresDr')] : []),
@@ -575,12 +579,14 @@ export async function rollDamage(
     details?: string
     /** The attack's skills, spells and weapon (for triggered rules). */
     sources?: string[]
-    /** Per target (by actor UUID): a failed Evade's extra damage and multiplier, and the note shown on its row. */
-    targetMods?: Record<string, { bonus?: number; multiplier?: number; note?: string; dr?: number }>
+    /** Per target (by actor UUID): a failed Evade's extra damage and multiplier, and the note shown on its row; `anywhere`: hit wherever it stands. */
+    targetMods?: Record<string, { bonus?: number; multiplier?: number; note?: string; dr?: number; anywhere?: boolean }>
     /** False for damage the roller's Die Size effects don't touch (falling, explosions). */
     dieSize?: boolean
     /** The item rolled with: a Die Size rule targeting "This item" on it changes this roll. */
     itemId?: string
+    /** A mob's area attack: the card or declaration its area is placed from (effects/areas.ts splashMultiplier). */
+    areaUse?: string
     /** Shown only on the declaration card it was rolled from: the damage card is hidden from the chat log. */
     onCard?: boolean
     /** Called with the damage card once it is posted (a declaration card shows its total and apply buttons). */
@@ -659,6 +665,7 @@ export async function rollDamage(
           attacker: actor?.uuid ?? '',
           // The item that dealt it: an area's Splash halves it for tokens only in the splash (effects/areas.ts splashMultiplier).
           itemId: options.itemId ?? '',
+          ...(options.areaUse ? { areaUse: options.areaUse } : {}),
           sources: options.sources ?? [],
           targets: options.targets ?? [],
           selfOnly: !!options.selfOnly,

@@ -75,6 +75,23 @@ export function shouldPopout(players: boolean, gm: boolean, isGM: boolean, ownsT
 export const showsRedirect = (isGM: boolean, ownedCrawlerIds: string[], targetIds: string[]) =>
   isGM || ownedCrawlerIds.some((id) => !targetIds.includes(id))
 
+type TakeTarget = { response?: { kind?: string } | null; redirected?: { how?: string } | null }
+
+/**
+ * Can another crawler still Taunt or Catch this attack in its target's place: until its damage is rolled, while the target hasn't
+ * answered it or only Tanked it, which spends nothing. An attack someone Caught is Tanked too, but with their Interrupt,
+ * so it stays with them.
+ */
+export const canTakeAttack = (declaration: { damageRolled?: boolean }, target: TakeTarget) =>
+  !declaration.damageRolled && (!target.response || (target.response.kind === 'tank' && target.redirected?.how !== 'catch'))
+
+/**
+ * Mob damage that rolls itself (setting): this round's attacks still to roll. `all` when the Mob Actions Resolution
+ * phase starts, where a target who never answered counts as Tanking; after that, those every target has now answered.
+ */
+export const damageDue = (declarations: GroupedDeclaration[], round: number, all: boolean) =>
+  declarations.filter((entry) => entry.round === round && !resolved(entry) && (all || entry.targets.every((target) => !!target.response))).map((entry) => entry.id)
+
 /**
  * The card's one Roll damage button: once every crawler has answered every attack on it (or the attack is already
  * resolved), while an attack still needs its damage.

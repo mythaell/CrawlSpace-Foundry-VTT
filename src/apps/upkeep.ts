@@ -6,6 +6,7 @@ import { addToOwnStat } from '../rules/base-stats'
 import { advancementModifiers } from '../rules/build-links'
 import { meditationTimeAction, upkeepAction } from '../socket'
 import { openGrinding } from './grinding'
+import { restGrinding } from '../grinding-reset'
 import { openAwards } from './awards'
 import { openAutoLoot, openItemGenerator } from './loot-tools'
 import { isSealedBox, openingLootTogether, openLootBoxes } from '../loot/boxes'
@@ -70,6 +71,7 @@ export async function restParty(actors: any[], kind: RecoveryKind, hours = 1, op
     if (row.bonusFrom.length)
       parts.push(game.i18n.format('CRAWLSPACE.Upkeep.BonusFrom', { slots: row.bonusSlots, mana: row.bonusMana, list: esc(row.bonusFrom.join(', ')) }))
     if (cleared.length) parts.push(game.i18n.format('CRAWLSPACE.Upkeep.Cleared', { list: esc(cleared.join(', ')) }))
+    if ((kind === 'long' || kind === 'full') && (await restGrinding(actor))) parts.push(game.i18n.localize('CRAWLSPACE.Grinding.Reset.Done'))
     for (const line of await afterSpaceRest(actor, kind)) parts.push(esc(line))
     rows.push(`<b>${esc(actor.name)}</b>: ${parts.join(' ')}`)
     // The crawler's pets, mounts and minions rest with it.

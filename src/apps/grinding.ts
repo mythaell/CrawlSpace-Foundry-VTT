@@ -1,7 +1,7 @@
 /** Grinding: actual hours, overtime fatigue, daily checks and level progress (partyUpkeepActions.ts). */
-import { normalizeGrinding, creditGrindingHour, creditGrindingAid, grindingOnDay, isUniqueLowestCrawler } from '../rules/grinding'
+import { creditGrindingHour, creditGrindingAid, isUniqueLowestCrawler } from '../rules/grinding'
 import { displayDayHours } from '../rules/time'
-import { gameDay } from '../game-day'
+import { grindingNow, grindingReset } from '../grinding-reset'
 import { floorCheckDc } from '../rules/floor-checks'
 import { rankCap } from '../effects/rank-cap'
 import { rollD20, naturalD20, penaltyModifiers } from '../dice/rolls'
@@ -110,10 +110,10 @@ export async function openGrinding(actors: any[], hours = 1, policy: { advance?:
   const prepared: any[] = []
   // Validate the entire party before rolling or changing time.
   for (const actor of actors) {
-    // The grinding day is the game clock's day (the dayLength setting): a new day starts a fresh one.
-    const state = grindingOnDay(normalizeGrinding(actor.getFlag('crawlspace', 'grinding')), gameDay())
+    // Fresh at each new day of the game clock, or after a long rest (the grindingReset setting).
+    const state = grindingNow(actor)
     const endurance = actor.items.find((item: any) => item.type === 'skill' && /^endurance$/i.test(item.name.trim()))
-    if (state.hoursToday + hours > displayDayHours()) throw new Error(t('DayError', { name: actor.name, hours: displayDayHours() }))
+    if (state.hoursToday + hours > displayDayHours()) throw new Error(t(grindingReset() === 'rest' ? 'RestError' : 'DayError', { name: actor.name, hours: displayDayHours() }))
     if (state.hoursToday + hours > 5 && !endurance) throw new Error(t('EnduranceError', { name: actor.name }))
     prepared.push({ actor, base: JSON.stringify({ grinding: actor.getFlag('crawlspace', 'grinding'), level: actor.system.details.level, items: actor.items.map((item: any) => [item.id, item.system.rank?.value]) }), state, endurance, fatigue: 0, lines: [], updates: [] })
   }
@@ -199,7 +199,7 @@ export async function openGrinding(actors: any[], hours = 1, policy: { advance?:
     // A level reached through grinding levels the crawler's pets as any level-up does; the hours stay the crawler's.
     if (gained > 0) entry.lines.push(...(await levelPetsWith(entry.actor, gained)))
     for (let index = 0; index < entry.fatigue; index++) await entry.actor.addDebuff('fatigued')
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: entry.actor }), content: `<div class="crawlspace chat-card"><h3>${t('Title')}</h3><p>${t('Summary', { hours, productive: entry.state.productiveToday, level: entry.state.levelHours })}</p><ul>${entry.lines.map((line: string) => `<li>${esc(line)}</li>`).join('')}</ul></div>` })
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: entry.actor }), content: `<div class="crawlspace chat-card"><h3>${t('Title')}</h3><p>${t(grindingReset() === 'rest' ? 'SummaryRest' : 'Summary', { hours, productive: entry.state.productiveToday, level: entry.state.levelHours })}</p><ul>${entry.lines.map((line: string) => `<li>${esc(line)}</li>`).join('')}</ul></div>` })
   }
   // The session is done (a cancelled one never gets here): modules act on what their sections asked for.
   Hooks.callAll('crawlspace.grindingComplete', { actors, hours, aid: options.aid, values: options.values ?? {} })
