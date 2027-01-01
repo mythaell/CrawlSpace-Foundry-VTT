@@ -325,16 +325,17 @@ async function chosenSpells(actor: any, item: any, docs: any[], picks: BenefitPi
 
 /**
  * A race or class dropped from a compendium or the sidebar: it replaces the crawler's current one (and the
- * abilities that came with it), fills the field, and adds its abilities.
+ * abilities that came with it), fills the field, and adds its abilities. With `made` its choices were already made
+ * and the change agreed to (the character builder), so nothing is asked.
  */
-export async function applyBuildItem(actor: any, item: any) {
+export async function applyBuildItem(actor: any, item: any, made: BenefitPicks | null = null) {
   const field = item.type === 'race' ? 'system.details.race' : 'system.details.className'
   const current = actor.items.filter((owned: any) => owned.type === item.type)
   // Its choices ("+2 in a Weapon Skill of your choice") come first, so cancelling changes nothing.
-  const picks = await chooseBenefits(actor, item)
+  const picks = made ?? (await chooseBenefits(actor, item))
   if (!picks) return null
   if (current.length) {
-    const ok = await DialogV2.confirm({
+    const ok = made || await DialogV2.confirm({
       window: { title: game.i18n.localize(`TYPES.Item.${item.type}`) },
       content: `<p>${game.i18n.format('CRAWLSPACE.Build.Replace', { old: current.map((owned: any) => foundry.utils.escapeHTML(owned.name)).join(', '), new: foundry.utils.escapeHTML(item.name) })}</p>`,
       rejectClose: false,

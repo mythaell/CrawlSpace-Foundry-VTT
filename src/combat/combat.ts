@@ -1,4 +1,5 @@
-import { mobAttackSources, withMobBonuses } from '../actors/mob-attacks'
+import { mobAttackSources, mobFoeBonus, withMobBonuses } from '../actors/mob-attacks'
+import { isMobCrawler, playsAsCrawler } from '../rules/mob-crawler'
 import type { AbilityTemplateArea } from '../crawlspace-shared/shared/abilityTemplates'
 import { mobAreaButton } from '../effects/areas'
 import { isMobAreaAttack, mobAreaLabel, mobAttackAreas } from '../rules/mob-areas'
@@ -109,9 +110,9 @@ type CrawlFlags = { phase: number; done: string[]; declarations: Declaration[] }
 export function combatantSide(combatant: any): 'crawler' | 'mob' {
   const forced = combatant.flags?.crawlspace?.side
   if (forced === 'crawler' || forced === 'mob') return forced
-  // Minions (hired or raised) and companions fight for the crawlers' side.
+  // Minions (hired or raised) and companions fight for the crawlers' side, as do mobs the GM runs as crawlers.
   const actor = combatant.actor
-  return ['crawler', 'minion', 'companion'].includes(actor?.type) || actor?.system?.minion?.temporary ? 'crawler' : 'mob'
+  return playsAsCrawler(actor) || ['crawler', 'minion', 'companion'].includes(actor?.type) || actor?.system?.minion?.temporary ? 'crawler' : 'mob'
 }
 
 /**
@@ -188,7 +189,7 @@ export class CrawlCombat extends Combat {
         side: combatantSide(combatant),
         uuid: combatant.actor?.uuid,
         type: combatant.actor?.type,
-        dead: !!combatant.defeated || (combatant.actor?.type === 'mob' && Number(combatant.actor.system?.health?.value) <= 0),
+        dead: !!combatant.defeated || (combatant.actor?.type === 'mob' && !isMobCrawler(combatant.actor) && Number(combatant.actor.system?.health?.value) <= 0),
       })),
     )
     for (const [uuid, delta] of Object.entries(credit)) await addStats(fromUuidSync(uuid), delta)
@@ -438,7 +439,9 @@ export class CrawlCombat extends Combat {
     const floor = Number(mob.actor.system.floor) || 0
     const sources = attackSources(attack)
     // Debuffs' check penalties lower the Mob's to-hit as they would a crawler's roll (Minor Injury −2…).
-    const baseToHit = mobPenalized(attack.toHit ?? null, mob.actor.system.checkPenalty)
+    const aimedAt = targetCombatantIds.map((id) => this.combatants.get(id)?.actor).filter(Boolean)
+    const ownToHit = attack.toHit == null ? null : attack.toHit + mobFoeBonus(mob.actor, attack, aimedAt)
+    const baseToHit = mobPenalized(ownToHit, mob.actor.system.checkPenalty)
     // A Ranged Attack with a crawler within the mob's melee reach has Disadvantage, as a crawler's does (rules/proximity.ts).
     const reach = attack.ranged ? hostileInReach(mob.token?.object ?? mob.actor) : null
     // The GM's pick replaces the Mob's own reasons; each target's conditions still count against them.
@@ -467,7 +470,7 @@ export class CrawlCombat extends Combat {
         id: attack.id,
         name: attack.name,
         toHit: mobDifficulty(baseToHit, attackMode),
-        baseToHit: attack.toHit ?? null,
+        baseToHit: ownToHit,
         mode: attackMode,
         damage: resolveFormulaTokens(attack.damage, { floor }),
         damageTypes: attack.damageTypes ?? [],
@@ -838,7 +841,7 @@ export class CrawlCombat extends Combat {
     // The Size rule's melee damage, when every crawler hit qualifies for it.
     // The mob's Damage Bonus rules, then the Size rule's melee damage when every crawler hit qualifies for it.
     const { damage, details } = withSizeDamage<AttackDamage>(
-      withMobBonuses(mob, declaration.attack, { formula: declaration.attack.damage, types: declaration.attack.damageTypes, armorPiercing: declaration.attack.armorPiercing, magic: declaration.attack.magic, area: declaration.attack.isArea }),
+      withMobBonuses(mob, declaration.attack, { formula: declaration.attack.damage, types: declaration.attack.damageTypes, armorPiercing: declaration.attack.armorPiercing, magic: declaration.attack.magic, area: declaration.attack.isArea }, [...hit, ...unanswered].map((target) => fromUuidSync(target.actorUuid)).filter(Boolean)),
       [...hit, ...unanswered],
     )
     // A failed Evade's degree: a Major Fail adds the Floor, a Critical Fail doubles the damage (that target only).
@@ -1077,8 +1080,9 @@ export class CrawlCombat extends Combat {
         await actor.update({ 'system.health.dyingCountdown': Math.max(0, countdown) })
         if (countdown <= 0) await actor.update({ 'system.health.value': 0 })
       }
+      if (isMobCrawler(actor)) await actor.countDownDying()
       // Mana Recovery house rule: Combat Recovery for a crawler who cast no spell this round and is not Dying.
-      if (manaRecoveryHouseRuleOn() && actor.type === 'crawler' && !actor.statuses.has('dying')) {
+      if (manaRecoveryHouseRuleOn() && playsAsCrawler(actor) && !actor.statuses.has('dying')) {
         const cast = actor.getFlag('crawlspace', 'lastSpellCast')
         const castThisRound = cast?.combat === this.id && cast?.round === this.round
         const max = Number(actor.system.mana?.max) || 0

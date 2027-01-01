@@ -62,22 +62,26 @@ export type AttackDamage = {
   ignoreDr?: boolean
   fromDebuff?: string }
 
+/** Who the user is aiming at, for rules that only count against some enemies (rules/attack-foes.ts). */
+export const targetedActors = (): any[] => [...(game.user?.targets ?? [])].map((token: any) => token.actor).filter(Boolean)
+
 /**
  * Add what the actor's effects give an attack: Damage Modifier bonuses (with their damage types) and Armor
  * Piercing (conditionEffects.ts conditionDamageBonuses / passiveDamageBonuses / damageModifierPiercesArmor).
  */
-export function withEffectBonuses(actor: any, damage: AttackDamage, context: { names: string[]; itemIds: string[]; weapon: boolean; kind: DamageKind; rank?: number; ranged?: boolean; items?: any[] }): AttackDamage {
+export function withEffectBonuses(actor: any, damage: AttackDamage, context: { names: string[]; itemIds: string[]; weapon: boolean; kind: DamageKind; rank?: number; ranged?: boolean; items?: any[]; targets?: readonly any[] }): AttackDamage {
+  const targets = context.targets ?? targetedActors()
   const names = [...new Set(context.names.filter(Boolean))]
   const tags = attackTags(damage, context.items)
-  const bonuses = damage.formula ? damageBonuses(actor, names, context.weapon, context.kind, context.rank ?? 0, context.ranged, tags) : []
+  const bonuses = damage.formula ? damageBonuses(actor, names, context.weapon, context.kind, context.rank ?? 0, context.ranged, tags, targets) : []
   // Killing-blow bonuses (Soul Collector) come from triggered rules that stack a condition, read with the other
   // Damage Modifiers above. The spell's old killingBlowStacking counter no longer adds damage.
   return {
     ...damage,
     undoubled: joinFormula(damage.undoubled, ...bonuses.map((bonus) => bonus.formula)),
     types: [...new Set([...damage.types, ...bonuses.flatMap((bonus) => bonus.types)])],
-    armorPiercing: !!damage.armorPiercing || piercesArmor(actor, context.itemIds.filter(Boolean), names, context.weapon, context.kind, context.ranged, tags),
-    ...(damage.explode || explodesDamage(actor, names, context.weapon, context.kind, context.ranged, tags) ? { explode: true } : {}),
+    armorPiercing: !!damage.armorPiercing || piercesArmor(actor, context.itemIds.filter(Boolean), names, context.weapon, context.kind, context.ranged, tags, targets),
+    ...(damage.explode || explodesDamage(actor, names, context.weapon, context.kind, context.ranged, tags, targets) ? { explode: true } : {}),
     kind: context.kind,
   }
 }
@@ -102,11 +106,15 @@ export function unarmedRow(): AttackRow {
   return { id: UNARMED_ID, name: game.i18n.localize('CRAWLSPACE.Attack.Unarmed'), img: 'icons/skills/melee/unarmed-punch-fist.webp', damage: '1d4', damageTypes: ['Bludgeoning'] }
 }
 
+/** A crawler's own rows. A mob crawler's `attacks` are the GM's mob attacks, listed and rolled on their own. */
+const savedRows = (actor: any): AttackRow[] => (actor.type === 'mob' ? [] : (actor.system.attacks ?? []))
+
 /**
  * Saved rows, then items that attack but have no row yet, then Unarmed. A weapon is listed only while equipped,
  * unbroken and linked to a skill in its details, and then stands in for that skill (automaticAttackItems).
  */
 export function attackRows(actor: any): AttackRow[] {
+  const own = savedRows(actor)
   // A crawler's attack spells are the ones on their hotlist (ready to cast).
   const hotlisted = actor.system.hotlist ? new Set<string>((actor.system.hotlist.items ?? []).filter(Boolean)) : undefined
   // Rows you saved follow the same rules: no broken or unequipped weapons, and a weapon skill only through its weapon.
@@ -120,8 +128,8 @@ export function attackRows(actor: any): AttackRow[] {
     if (source.type === 'spell' && hotlisted) return hotlisted.has(source.id)
     return true
   }
-  const saved: AttackRow[] = (actor.system.attacks ?? []).filter(usable)
-  const used = new Set((actor.system.attacks ?? []).map((row: AttackRow) => row.sourceId).filter(Boolean))
+  const saved: AttackRow[] = own.filter(usable)
+  const used = new Set(own.map((row: AttackRow) => row.sourceId).filter(Boolean))
   const automatic = automaticAttackItems([...actor.items], (item: any) => item.weaponSkill(), hotlisted, (item: any) => !!scrollSpellItem(actor, item)?.system?.isAttack)
     .filter((item: any) => !used.has(item.id))
     .sort((a: any, b: any) => (a.sort || 0) - (b.sort || 0))
@@ -229,7 +237,7 @@ export function resolveAttack(actor: any, row: AttackRow, sourceItem?: any): Att
   // What rules about tags look at (rules/attack-tags.ts).
   const madeWith = [source, skill, ammunition]
   // Attack Bonus rules that cover this attack add to the roll.
-  const hitBonus = attackBonus(actor, [row.name, ...(source ? [source.name] : []), ...(skill ? [skill.name] : []), ...(spell ? [] : [ranged ? 'Ranged' : 'Melee'])], weapon, kind, Number(skill?.system?.rank?.total) || 0, spell ? undefined : ranged, attackTags({ types: [...types, ...(ammunition?.system?.damage?.types ?? [])], magic, area }, madeWith))
+  const hitBonus = attackBonus(actor, [row.name, ...(source ? [source.name] : []), ...(skill ? [skill.name] : []), ...(spell ? [] : [ranged ? 'Ranged' : 'Melee'])], weapon, kind, Number(skill?.system?.rank?.total) || 0, spell ? undefined : ranged, attackTags({ types: [...types, ...(ammunition?.system?.damage?.types ?? [])], magic, area }, madeWith), targetedActors())
   if (hitBonus) modifiers.push({ label: game.i18n.localize('CRAWLSPACE.Rules.Type.attackBonus'), value: hitBonus })
   const pay = async () => {
     if (spell && !(await spell.payMana())) return false

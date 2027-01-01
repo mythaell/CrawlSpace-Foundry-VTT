@@ -36,6 +36,7 @@
   </div>
   <hr>
 
+  {{#if editable}}<div class="char-builder">{{#if pointsToPlace}}<button type="button" data-action="openBuilder" data-page="points"><i class="fa-solid fa-circle-plus"></i> {{localize "CRAWLSPACE.Builder.PlacePoints" points=pointsToPlace}}</button>{{/if}}<button type="button" data-action="openBuilder"><i class="fa-solid fa-user-pen"></i> {{localize "CRAWLSPACE.Builder.OpenFor"}}</button></div>{{/if}}
   <div class="char-background">
     <label><span>{{localize "CRAWLSPACE.Crawler.Childhood"}}</span><span class="field-with-pack"><textarea name="system.background.childhood" rows="1">{{systemSource.background.childhood}}</textarea>{{#if editable}}<a class="field-pack" data-browse="build" data-browse-filter="type:background;stage:childhood" data-tooltip="{{localize 'CRAWLSPACE.Build.Browse'}}"><i class="fa-solid fa-magnifying-glass"></i></a>{{/if}}</span></label>
     <label><span>{{localize "CRAWLSPACE.Crawler.Career"}}</span><span class="field-with-pack"><textarea name="system.background.career" rows="1">{{systemSource.background.career}}</textarea>{{#if editable}}<a class="field-pack" data-browse="build" data-browse-filter="type:background;stage:career" data-tooltip="{{localize 'CRAWLSPACE.Build.Browse'}}"><i class="fa-solid fa-magnifying-glass"></i></a>{{/if}}</span></label>

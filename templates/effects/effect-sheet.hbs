@@ -43,6 +43,10 @@
     </div>
   </div>
 
+  {{#if rulesOn}}
+  <p class="hint"><a data-action="showRules" role="button" tabindex="0">{{rulesOn}}</a></p>
+  {{else}}
   <h3 class="pf-section">{{localize "CRAWLSPACE.Rules.Title"}}</h3>
   {{> "systems/crawlspace/templates/effects/rules.hbs" effectId=effect.id rules=rules ruleTypes=ruleTypes editable=editable datalists=datalists}}
+  {{/if}}
 </div>

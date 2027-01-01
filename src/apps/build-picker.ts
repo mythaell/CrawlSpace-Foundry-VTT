@@ -15,6 +15,28 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
 type Kind = 'race' | 'class'
 type Row = { uuid: string; name: string; img: string; source: string; detail: string; search: string }
 
+/** A race or class to pick, with what the character builder lists about it. */
+export type BuildEntry = Omit<Row, 'search'> & { origin: string; earthClass: boolean; prerequisites: string }
+
+/** Every race or class: world items, then each Item compendium, A to Z. */
+export async function buildEntries(kind: Kind): Promise<BuildEntry[]> {
+  const rows: BuildEntry[] = []
+  const add = (entry: any, uuid: string, where: string) => {
+    // The compendium, and the book when it's a name ("Crawler Catalogue — Races", not an id like "carl-core-081226").
+    const book = String(entry.system?.source?.book ?? '').trim()
+    const readable = /\s/.test(book) && book !== where ? book : ''
+    const text = (key: string) => String(entry.system?.[key] ?? '').trim()
+    rows.push({ uuid, name: entry.name, img: entry.img || 'icons/svg/item-bag.svg', source: [where, readable].filter(Boolean).join(' · '), detail: kind === 'class' ? text('classTypes') : '', origin: text('origin'), earthClass: !!entry.system?.earthClass, prerequisites: text('prerequisites') })
+  }
+  for (const item of game.items ?? []) if (item.type === kind) add(item, item.uuid, game.i18n.localize('CRAWLSPACE.BuildPicker.World'))
+  for (const pack of game.packs ?? []) {
+    if (pack.documentName !== 'Item' || !pack.visible) continue
+    const index = await pack.getIndex({ fields: ['img', 'system.source.book', 'system.classTypes', 'system.origin', 'system.earthClass', 'system.prerequisites'] })
+    for (const entry of index) if (entry.type === kind) add(entry, entry.uuid ?? `Compendium.${pack.collection}.Item.${entry._id}`, pack.metadata.label)
+  }
+  return rows.sort((a, b) => a.name.localeCompare(b.name))
+}
+
 export type PickerOptions = {
   kind: Kind
   /** Window title; defaults to "Race for <name>" / "Class for <name>". */
@@ -69,25 +91,10 @@ export class BuildPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.settings.title ?? game.i18n.format(`CRAWLSPACE.BuildPicker.Title${this.settings.kind === 'race' ? 'Race' : 'Class'}`, { name: this.actor.name })
   }
 
-  /** Every entry of this kind: world items, then each Item compendium, A to Z; or just the ones offered. */
+  /** Every entry of this kind, or just the ones offered. */
   async #rows(): Promise<Row[]> {
     const { kind, entries } = this.settings
-    const rows: Row[] = []
-    const add = (entry: any, uuid: string, where: string) => {
-      // The compendium, and the book when it's a name ("Crawler Catalogue — Races", not an id like "carl-core-081226").
-      const book = String(entry.system?.source?.book ?? '').trim()
-      const readable = /\s/.test(book) && book !== where ? book : ''
-      const detail = kind === 'class' ? String(entry.system?.classTypes ?? '').trim() : ''
-      const source = [where, readable].filter(Boolean).join(' · ')
-      rows.push({ uuid, name: entry.name, img: entry.img || 'icons/svg/item-bag.svg', source, detail, search: `${entry.name} ${source} ${detail}`.toLowerCase() })
-    }
-    for (const item of game.items ?? []) if (item.type === kind) add(item, item.uuid, game.i18n.localize('CRAWLSPACE.BuildPicker.World'))
-    for (const pack of game.packs ?? []) {
-      if (pack.documentName !== 'Item' || !pack.visible) continue
-      const index = await pack.getIndex({ fields: ['img', 'system.source.book', 'system.classTypes'] })
-      for (const entry of index) if (entry.type === kind) add(entry, entry.uuid ?? `Compendium.${pack.collection}.Item.${entry._id}`, pack.metadata.label)
-    }
-    rows.sort((a, b) => a.name.localeCompare(b.name))
+    const rows: Row[] = (await buildEntries(kind)).map((entry) => ({ ...entry, search: `${entry.name} ${entry.source} ${entry.detail}`.toLowerCase() }))
     if (!entries) return rows
     // The ones offered, in their order; one found nowhere (a crawler's own copy) still gets a plain row.
     return entries.map((entry) => rows.find((row) => row.uuid === entry.uuid) ?? { uuid: entry.uuid, name: entry.name, img: 'icons/svg/item-bag.svg', source: '', detail: '', search: entry.name.toLowerCase() })

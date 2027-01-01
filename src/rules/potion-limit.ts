@@ -26,6 +26,8 @@ export function potionKindFromName(name: string): PotionLimitKind | null {
   if (SKILL_NAMES.some((pattern) => pattern.test(text))) return 'skill'
   const named = NAMED_RANK_POTION.exec(text)
   if (named) return STAT_WORDS.test(named[1]!) ? 'stat' : 'skill'
+  // "+2 Stat Potion": it asks which stat when it's drunk.
+  if (/\bstat\s+potion\b/i.test(text)) return 'stat'
   // "Strength Potion", "Potion of +1 DEX", "Elixir of Charisma".
   if (/\b(?:potion|elixir)\b/i.test(text) && STAT_WORDS.test(text)) return 'stat'
   return null

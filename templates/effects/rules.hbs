@@ -1,4 +1,4 @@
-{{!-- One ActiveEffect's changes as rule blocks. Context: effectId, rules, ruleTypes, editable. --}}
+{{!-- One ActiveEffect's changes as rule blocks. Context: effectId, rules, ruleTypes, editable; `example` draws them as in a guide (apps/rule-guide.ts). --}}
 {{#*inline "crawlRuleField"}}
   <label class="rule-field" {{#if field.idle}}hidden{{/if}}>
     <span>{{field.label}}</span>
@@ -18,7 +18,7 @@
     {{else if field.damageTypes}}
     <span class="time-input"><input type="text" data-rule-field="{{field.name}}" value="{{field.value}}" {{#if field.hint}}placeholder="{{field.hint}}"{{/if}}><a class="time-picker" data-rule-damage-types data-tooltip="{{localize 'CRAWLSPACE.Rules.PickDamageTypes'}}"><i class="fa-solid fa-list-check"></i></a></span>
     {{else}}
-    <input type="{{#if field.isNumber}}number{{else}}text{{/if}}" data-rule-field="{{field.name}}" value="{{field.value}}" {{#if field.hint}}placeholder="{{field.hint}}"{{/if}}>
+    <input type="{{#if field.isNumber}}number{{else}}text{{/if}}" data-rule-field="{{field.name}}" value="{{field.value}}" {{#if field.list}}list="{{field.list}}"{{/if}} {{#if field.hint}}placeholder="{{field.hint}}"{{/if}}>
     {{/if}}
   </label>
 {{/inline}}
@@ -31,10 +31,13 @@
       {{#if ../editable}}
       <a data-rule-action="json" data-tooltip="{{localize 'CRAWLSPACE.Rules.EditJsonHint'}}"><i class="fa-solid fa-code"></i></a>
       <a data-rule-action="delete" data-tooltip="{{localize 'CRAWLSPACE.Rules.Delete'}}"><i class="fa-solid fa-trash"></i></a>
+      {{else if ../example}}
+      <a data-action="json" data-tooltip="{{localize 'CRAWLSPACE.RuleGuide.SeeJson'}}" role="button" tabindex="0"><i class="fa-solid fa-code"></i></a>
+      <a class="rule-example-off"><i class="fa-solid fa-trash"></i></a>
       {{/if}}
     </header>
     {{#if rule.summary}}<p class="rule-summary">{{rule.summary}}</p>{{/if}}
-    <div class="rule-fields">
+    <div class="rule-fields" {{#if @root.example}}inert{{/if}}>
       {{#each rule.fields as |field|}}
       {{> crawlRuleField field=field}}
       {{/each}}
@@ -42,7 +45,7 @@
     {{#if rule.more.length}}
     <details class="rule-more" {{#if rule.moreOpen}}open{{/if}}>
       <summary>{{localize "CRAWLSPACE.Rules.More"}}</summary>
-      <div class="rule-fields">
+      <div class="rule-fields" {{#if @root.example}}inert{{/if}}>
         {{#each rule.more as |field|}}
         {{> crawlRuleField field=field}}
         {{/each}}

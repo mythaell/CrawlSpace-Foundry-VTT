@@ -34,6 +34,21 @@ export function targetModOf(flags: any, uuid: string): { bonus?: number; multipl
   return (uuid && (mods[uuid] ?? foundry.utils.getProperty(mods, uuid))) || {}
 }
 
+/**
+ * "Apply to the target" (a setting, off by default): a button for each creature the attack was made against, giving it
+ * this damage whatever is selected. Always on the card; the body class of declaration-popout.ts shows it.
+ */
+export function targetButtons(uuids: string[]): string {
+  const esc = foundry.utils.escapeHTML
+  const buttons = [...new Set(uuids)].flatMap((uuid) => {
+    const actor: any = fromUuidSync(uuid)
+    if (!actor) return []
+    const hint = game.i18n.format('CRAWLSPACE.Damage.ApplyTargetHint', { name: actor.name })
+    return [`<button type="button" data-crawl-action="apply-target-damage" data-target="${esc(uuid)}" data-tooltip="${esc(hint)}"><i class="fa-solid fa-crosshairs"></i> <span>${esc(game.i18n.format('CRAWLSPACE.Damage.ApplyTarget', { name: actor.name }))}</span></button>`]
+  })
+  return buttons.length ? `<div class="apply-targets">${buttons.join('')}</div>` : ''
+}
+
 /** The apply row's HTML for a damage or healing card's flags. */
 export const renderApplyRow = (flags: any) =>
   foundry.applications.handlebars.renderTemplate('systems/crawlspace/templates/chat/card-footer.hbs', {

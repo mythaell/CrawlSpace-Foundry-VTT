@@ -20,7 +20,8 @@ export function advancementCap(
   return Math.max(15, ...caps.map((effect) => Math.min(20, Math.floor(Number(effect.value)) || 0)))
 
   function names(target?: string) {
-    return target?.trim() === '*' || (target ?? '').split(/[,;\n]/).some((entry) => entry.trim().toLowerCase() === normalized)
+    // The field's list offers All.
+    return ['*', 'all'].includes((target ?? '').trim().toLowerCase()) || (target ?? '').split(/[,;\n]/).some((entry) => entry.trim().toLowerCase() === normalized)
   }
   function allowsTwenty(ability: (typeof abilities)[number]) {
     if (

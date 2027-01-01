@@ -4,6 +4,7 @@
  * the distance moved this round is Foundry's own token movement history, which core clears when a round starts. The
  * active GM's client writes the flags (players go through the socket's `combatAction`). Nothing is ever blocked.
  */
+import { crawlType } from '../rules/mob-crawler'
 import { COMBAT_PHASES } from '../config'
 import {
   actionPips,
@@ -104,7 +105,7 @@ export function movedThisRound(token: any) {
 function profile(combat: any, combatant: any) {
   const actor = combatant.actor
   const system = actor?.system ?? {}
-  const type = actor?.type ?? 'mob'
+  const type = crawlType(actor)
   const extra = Math.floor(Number(system.actions?.extra) || 0)
   const base =
     type === 'crawler'

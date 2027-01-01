@@ -179,7 +179,9 @@ export async function prepareRankPotion(actor: any, item: any): Promise<(() => P
     const points = amount === 'max' ? 1 : amount
     return async () => {
       const before = Math.floor(Number(actor.system.attributes?.[stat]?.value) || 0)
-      await actor.update({ [`system.attributes.${stat}.value`]: addToOwnStat(actor, stat, points) })
+      // Counted too, so the character builder can say where the score comes from.
+      const drunk = Math.floor(Number(actor.flags?.crawlspace?.builder?.potions?.[stat]) || 0)
+      await actor.update({ [`system.attributes.${stat}.value`]: addToOwnStat(actor, stat, points), [`flags.crawlspace.builder.potions.${stat}`]: drunk + points })
       await announce(actor, t('StatRaised', { actor: actor.name, stat: statLabel(stat), from: before, to: before + points }))
     }
   }

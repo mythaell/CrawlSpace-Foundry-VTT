@@ -5,7 +5,7 @@
 export const SETTING_GROUPS: readonly { id: string; keys: readonly string[] }[] = [
   { id: 'theme', keys: ['theme', 'themeMenu', 'themeDefault'] },
   { id: 'frames', keys: ['crawlerFramePlayers', 'crawlerMarks'] },
-  { id: 'combat', keys: ['autoAdvancePhase', 'chatAutoScroll', 'attackPopout', 'attackPopoutGm', 'rollsOnCard', 'autoMobDamage', 'actionEconomy', 'actionEconomyRuler', 'actionEconomyWarn', 'sizeRuleThreshold', 'spellCastOptions', 'encounterTuner', 'critHighlight'] },
+  { id: 'combat', keys: ['autoAdvancePhase', 'chatAutoScroll', 'attackPopout', 'attackPopoutGm', 'rollsOnCard', 'autoMobDamage', 'targetDamageButton', 'actionEconomy', 'actionEconomyRuler', 'actionEconomyWarn', 'sizeRuleThreshold', 'spellCastOptions', 'encounterTuner', 'critHighlight'] },
   { id: 'bosses', keys: ['autoBossBattle', 'bossHealthBar', 'bossBattleSound', 'achievementSound', 'questSound', 'soundBites'] },
   { id: 'upkeep', keys: ['upkeepAutomation', 'playerUpkeepRequests', 'playerUpkeep', 'dayLength', 'grindingReset', 'worshipReminders'] },
   { id: 'crafting', keys: ['craftApproval', 'craftRules', 'craftCategories'] },

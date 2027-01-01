@@ -198,8 +198,11 @@
       "Group": {
         "player": "Players",
         "create": "Making Things",
-        "gm": "Game Master"
+        "gm": "Game Master",
+        "effects": "Rule Effects"
       },
+      "HideCompleted": "Hide Completed",
+      "AllCompleted": "You’ve finished every tutorial here.",
       "NoMatch": "No tutorials match.",
       "Start": "Start",
       "Resume": "Resume",
@@ -406,6 +409,10 @@
           "Stats": {
             "Title": "Stats",
             "Text": "Click a stat's name to roll a check. Hold <b>Shift</b> to skip the roll window. <b>Unenhanced</b> is the score you type. <b>Enhanced</b> adds gear and effects, and sets the modifier below."
+          },
+          "Builder": {
+            "Title": "The character builder",
+            "Text": "Opens the character builder for this crawler, to change what it was built with. From floor 3, you place stat points and pick a race and class there too."
           },
           "Background": {
             "Title": "Background",
@@ -815,9 +822,9 @@
       },
       "Builder": {
         "Title": "Build a Crawler",
-        "Summary": "The six steps of the character builder, or a whole crawler in one click.",
+        "Summary": "The steps of the character builder, or a whole crawler in one click.",
         "start": {
-          "Title": "Background",
+          "Title": "Backgrounds",
           "Actors": {
             "Title": "Open the Actors tab",
             "Text": "The builder starts here."
@@ -828,26 +835,38 @@
           },
           "Window": {
             "Title": "The character builder",
-            "Text": "Six steps, in any order you like. This is a practice copy, so nothing here is kept."
+            "Text": "Your choices are on the left, the options in the middle, and details on the right. This is a practice copy, so nothing here is kept."
           },
           "Steps": {
-            "Title": "The steps",
-            "Text": "Press one to jump to it, in any order. A check mark means it is finished. The last step lists anything still missing."
+            "Title": "Your choices",
+            "Text": "Press any of these to jump to it, in any order. A check mark means it’s done, and a red mark means something is missing."
           },
           "Name": {
             "Title": "Name and number",
-            "Text": "Your crawler’s name and number, and human or animal. The dice roll a number for you. An animal needs your GM’s agreement."
+            "Text": "Your crawler’s name and number. The dice roll a number for you. Pick human or animal in the middle. An animal needs your GM’s agreement."
           },
           "Stage": {
-            "Title": "A stage of life",
-            "Text": "Pick a background for each of the four stages, then two of its skills. No skill can be picked twice. The dice pick one for you."
+            "Title": "A background",
+            "Text": "Pick one for each of the four stages of your life. <b>Roll</b> picks one for you."
+          },
+          "Skills": {
+            "Title": "Its skills",
+            "Text": "Tick two of the three. Press a skill’s name to open it and read more. You can’t pick the same skill twice."
+          },
+          "Custom": {
+            "Title": "Make your own",
+            "Text": "At the bottom of the list. Give it a name and three skills, then tick two. It’s saved to the Items tab when you make your crawler."
           }
         },
         "choices": {
           "Title": "Combat, stats and story",
           "Combat": {
             "Title": "Combat",
-            "Text": "You start with one attack. Choose another: a weapon skill, a hand-to-hand skill or an attack spell. A spell needs Intelligence 4 or more, and comes with five mana potions."
+            "Text": "You start with one attack. Pick another here: a weapon skill, a hand-to-hand skill or an attack spell. A spell needs INT 4 or more."
+          },
+          "Details": {
+            "Title": "What it does",
+            "Text": "The option you picked, with its damage, cooldown and what it gains as it ranks up."
           },
           "Method": {
             "Title": "How to set your stats",
@@ -855,15 +874,26 @@
           },
           "Stats": {
             "Title": "Your five stats",
-            "Text": "With the standard numbers, give 2, 3, 4, 5 and 6 to one stat each. Your GM can help you choose."
+            "Text": "With the standard numbers, give 2, 3, 4, 5 and 6 to one stat each. Picking a number swaps it with the stat that had it."
           },
           "Story": {
             "Title": "Story",
-            "Text": "Past trauma, a loose end and a regret. Write your own, roll them, or leave them for later."
+            "Text": "Past trauma, a loose end and a regret. Pick one, roll it, write your own, or leave it for later."
           },
           "Gear": {
             "Title": "Starting gear",
-            "Text": "What you had on you when the world ended: clothes, something useful and something weird."
+            "Text": "The weapon for your combat skill is already here. Add clothes, something useful and something weird. <b>Add an item</b> is for anything more your GM allows."
+          }
+        },
+        "floor3": {
+          "Title": "Race and class",
+          "Race": {
+            "Title": "Race and class",
+            "Text": "You pick these when your crawler reaches floor 3. Until then you can look through them here."
+          },
+          "Details": {
+            "Title": "What it gives you",
+            "Text": "Its stats, skills, spells and benefits. Press a skill or spell to open it and read more."
           }
         },
         "finish": {
@@ -2021,7 +2051,7 @@
       },
       "GmMobs": {
         "Title": "Bestiary and Encounters",
-        "Summary": "Find a creature, build a fair fight, and meet the NPCs. Make an Actor covers a mob’s own sheet.",
+        "Summary": "Find a creature, build a fair fight, meet the NPCs, and run a mob as a crawler. Make an Actor covers a mob’s own sheet.",
         "bestiary": {
           "Title": "The Bestiary",
           "Tab": {
@@ -2066,6 +2096,29 @@
           "Npc": {
             "Title": "NPCs",
             "Text": "<b>Create Actor</b> makes these too. People have a simpler sheet. Drop a mob on it to use that mob’s stats if a fight breaks out."
+          }
+        },
+        "crawler": {
+          "Title": "Mob crawlers",
+          "Tick": {
+            "Title": "A crawler you run",
+            "Text": "Tick <b>Crawler</b> on a mob, and pick its party beside it. In combat it acts when the crawlers do, with 2 actions."
+          },
+          "Side": {
+            "Title": "Health and Mana",
+            "Text": "It has 10 health slots, and its max Mana is its INT. At 0 health it is Dying, as a crawler is."
+          },
+          "Attacks": {
+            "Title": "Attacks",
+            "Text": "Attacks you make come first. Its equipped weapons, attack skills and hotlisted attack spells follow on their own."
+          },
+          "Skills": {
+            "Title": "Skills and spells",
+            "Text": "Drag them here, or find them with the buttons on this heading. A Rank that something raises shows blue. Click it to type the base Rank."
+          },
+          "Hotlist": {
+            "Title": "Its hotlist",
+            "Text": "The bolt opens it. Drag spells and items onto a slot to have them ready."
           }
         }
       },
@@ -2787,8 +2840,8 @@
             "Text": "Effects on an item work on whoever has it equipped. Press this button."
           },
           "Window": {
-            "Title": "The effect",
-            "Text": "What it does while it’s on. The same window makes buffs, debuffs and conditions."
+            "Title": "The effect’s settings",
+            "Text": "How the whole effect behaves: how long it lasts, whether it stacks, and which Rank it needs. The rules stay on the item."
           },
           "Kind": {
             "Title": "Kind and stacks",
@@ -2813,6 +2866,14 @@
           "Explode": {
             "Title": "Exploding damage",
             "Text": "This rule picks attacks the same way. Each damage die that rolls its highest number is rolled again and added."
+          },
+          "Header": {
+            "Title": "The effect",
+            "Text": "Its rules go below this bar. <b>On self</b> means whoever has the item gets them. Press it to switch to <b>On target</b> or <b>In area</b>."
+          },
+          "Open": {
+            "Title": "The effect’s settings",
+            "Text": "Press the effect’s name."
           }
         },
         "use": {
@@ -2862,6 +2923,10 @@
           "Kind": {
             "Title": "What it is",
             "Text": "Its kind and boss tier. <b>Elite</b> makes it act as often as a boss does."
+          },
+          "Crawler": {
+            "Title": "A GM-run crawler",
+            "Text": "Tick <b>Crawler</b> to run it as a crawler. It gets 10 health slots, Mana, a hotlist, a Skills &amp; Spells table, and attacks from its gear and skills. In combat it acts in the crawlers’ phases."
           },
           "Level": {
             "Title": "Level and stats",
@@ -3118,12 +3183,34 @@
       "DeepestFloor": "Deepest floor",
       "DeepestFloorHint": "The deepest floor reached.",
       "Rolls": "Rolls",
-      "Group": { "checks": "Checks", "attacks": "Attacks", "defenses": "Defenses" },
-      "Tier": { "critFail": "Crit Fail", "majorFail": "Major Fail", "fail": "Fail", "success": "Success", "amazing": "Amazing", "crit": "Crit" },
-      "Answer": { "evade": "Evade", "block": "Shield Block", "clap": "Blade Clap", "tank": "Tank", "catch": "Catch", "taunt": "Taunt", "intervene": "Intervene" },
+      "Group": {
+        "checks": "Checks",
+        "attacks": "Attacks",
+        "defenses": "Defenses"
+      },
+      "Tier": {
+        "critFail": "Crit Fail",
+        "majorFail": "Major Fail",
+        "fail": "Fail",
+        "success": "Success",
+        "amazing": "Amazing",
+        "crit": "Crit"
+      },
+      "Answer": {
+        "evade": "Evade",
+        "block": "Shield Block",
+        "clap": "Blade Clap",
+        "tank": "Tank",
+        "catch": "Catch",
+        "taunt": "Taunt",
+        "intervene": "Intervene"
+      },
       "Answers": "Answers to attacks",
       "Uses": "Skills and spells used",
-      "Type": { "skill": "Skill", "spell": "Spell" },
+      "Type": {
+        "skill": "Skill",
+        "spell": "Spell"
+      },
       "NoUses": "None used yet."
     },
     "Sheet": {
@@ -3440,7 +3527,7 @@
       "CleanUp": "Clean Up damage",
       "Conditions": "Conditions",
       "Delete": "Delete effect",
-      "Edit": "Edit effect",
+      "Edit": "Effect settings",
       "Duration": "Duration",
       "Effect": "Effect",
       "Kind": "Kind",
@@ -3475,7 +3562,11 @@
         "cast": "When cast"
       },
       "OnCast": "On self when cast",
-      "Cooldowns": "Cooldowns"
+      "Cooldowns": "Cooldowns",
+      "Settings": "Effect settings",
+      "RulesOn": "This effect’s rules are on the Rules tab of {item}.",
+      "StacksTag": "{stacks} stacks",
+      "MaxStacksTag": "Up to {stacks} stacks"
     },
     "RankPotion": {
       "SkillAsk": "What does {item} raise?",
@@ -3486,11 +3577,22 @@
       "Save": "Save",
       "Drink": "Drink",
       "Configure": "What it raises",
-      "Mode": { "listed": "The listed skills", "atUse": "Any skill, chosen when drunk", "random": "A random skill (from all skills)", "randomOwn": "A random skill the crawler already has" },
+      "Mode": {
+        "listed": "The listed skills",
+        "atUse": "Any skill, chosen when drunk",
+        "random": "A random skill (from all skills)",
+        "randomOwn": "A random skill the crawler already has"
+      },
       "ModeLabel": "Raises",
       "Skills": "Skills",
       "SkillsHint": "Skill names, separated by commas. One: it raises that one; several: choose when drunk.",
-      "Stat": { "str": "Strength", "int": "Intelligence", "con": "Constitution", "dex": "Dexterity", "cha": "Charisma" },
+      "Stat": {
+        "str": "Strength",
+        "int": "Intelligence",
+        "con": "Constitution",
+        "dex": "Dexterity",
+        "cha": "Charisma"
+      },
       "StatLabel": "Stat",
       "Amount": "Ranks / points",
       "AmountHint": "Blank: the +N in its name (a Max potion takes a skill to Rank 15), else 1.",
@@ -3519,8 +3621,14 @@
       "Waiting": "Asking the GM about {actor}'s {nth} {kind}…",
       "Refused": "The GM refused {item}: {actor} has had {limit} {kinds}. It isn't used.",
       "Allowed": "The GM allowed {actor}'s {nth} {kind}.",
-      "kind": { "skill": "skill potion", "stat": "stat potion" },
-      "kinds": { "skill": "skill potions", "stat": "stat potions" },
+      "kind": {
+        "skill": "skill potion",
+        "stat": "stat potion"
+      },
+      "kinds": {
+        "skill": "skill potions",
+        "stat": "stat potions"
+      },
       "SettingName": "Potion limit",
       "SettingHint": "Count the skill and stat potions each crawler drinks (two of each over the crawl) on the Inventory tab, and ask the GM before a third. Off: no counters and no prompt."
     },
@@ -3702,7 +3810,16 @@
       "LootMultiplyBoth": "Gold and junk",
       "GoldHint": "Gold its body carries, for crawlers to loot. Blank: rolled for its floor when it dies, along with 1d6 Misc. Junk.",
       "Crawler": "Crawler",
-      "CrawlerHint": "A GM-run crawler on the mob sheet: it joins a party and stands with it on the boss battle splash.",
+      "CrawlerHint": "A GM-run crawler on the mob sheet. It gets 10 health slots, Mana, a hotlist, Unarmed Combat and Heal, attacks from its gear, skills and spells, and plays in the crawlers' phases in combat. It can join a party.",
+      "DyingRounds": "Dying: {rounds} rounds left",
+      "ManaHint": "Mana it has now. Blank is full. Its max is its INT.",
+      "EvadeDifficulty": "Attacks rolled against it need {value} or more.",
+      "OpenHotlist": "Open the hotlist to add items, skills and spells to it",
+      "EditAutoAttack": "This attack comes from an item. Open that item.",
+      "FindSkills": "Skills",
+      "FindSpells": "Spells",
+      "RankHint": "Rank with its bonuses. Click to type the base Rank ({base}).",
+      "NoSkills": "No skills or spells yet. Drag them here, or search the compendium.",
       "BossTier": "Boss tier",
       "Type": "Type",
       "PerSlot": "{value} per slot",
@@ -3810,6 +3927,9 @@
       "ApplyHeal": "Heal",
       "HealHint": "Heal by this many slots",
       "ApplyHint": "Apply this damage",
+      "ApplyTarget": "Apply to {name}",
+      "ApplyTargetHint": "Apply this damage to {name}, whatever is selected",
+      "TargetGone": "That creature is no longer in the game.",
       "HalfHint": "Apply half damage",
       "DoubleHint": "Apply double damage",
       "Selected": "Selected tokens",
@@ -3886,9 +4006,18 @@
       "ResetMovement": "Reset this round's movement",
       "OutOfActions": "{name} has no Actions left this round (used {used} of {total}).",
       "Settings": {
-        "Tracker": { "Name": "Action economy tracker", "Hint": "Track each combatant's Actions, Interrupts, Steps and Moves every round and show them on the combat tracker, crawler frames and Action HUD. Nothing is ever blocked." },
-        "Ruler": { "Name": "Step and Move ruler colours", "Hint": "Colour the movement ruler and drag highlight: yellow for a Step, green for a Move, red for movement the combatant can't afford this round." },
-        "Warn": { "Name": "Warn when out of Actions", "Hint": "Show a notification when someone uses an Action with none left. It is never blocked." }
+        "Tracker": {
+          "Name": "Action economy tracker",
+          "Hint": "Track each combatant's Actions, Interrupts, Steps and Moves every round and show them on the combat tracker, crawler frames and Action HUD. Nothing is ever blocked."
+        },
+        "Ruler": {
+          "Name": "Step and Move ruler colours",
+          "Hint": "Colour the movement ruler and drag highlight: yellow for a Step, green for a Move, red for movement the combatant can't afford this round."
+        },
+        "Warn": {
+          "Name": "Warn when out of Actions",
+          "Hint": "Show a notification when someone uses an Action with none left. It is never blocked."
+        }
       }
     },
     "Combat": {
@@ -3942,7 +4071,12 @@
         "ApplyHint": "Apply the damage rolled on this card to the selected tokens: each attack's damage that was rolled against them (all of it, for a token none of them hit), with its own damage types.",
         "Resolved": "Resolved: damage rolled, or every target avoided it",
         "RollAllHint": "Roll damage for every attack on this card that hit someone. Shown once every attack has been answered.",
-        "All": { "evade": "Evade all", "freeEvade": "Roll free Evades", "block": "Block all", "tank": "Tank all" },
+        "All": {
+          "evade": "Evade all",
+          "freeEvade": "Roll free Evades",
+          "block": "Block all",
+          "tank": "Tank all"
+        },
         "AllHint": {
           "evade": "Roll an Evade against each of the {count} attacks on this card you haven't answered, and again against those whose free Evade failed (that uses your Evade Action). The roll dialog opens for the first only.",
           "freeEvade": "Roll your free Evade against each of the {count} attacks on this card that give one (Disadvantaged attacks, and those you Taunted at Taunt Rank 5). The roll dialog opens for the first only.",
@@ -5035,7 +5169,13 @@
       "CharacterHint": "Import a CrawlSpace character (.json), account export (.json or .zip) or party backup (.zip)",
       "Done": "Imported {count} characters.",
       "Failed": "Import failed: {error}",
-      "Source": { "content": "Game content", "homebrew": "Homebrew", "system": "CrawlSpace", "compendium": "Compendium", "world": "World items" },
+      "Source": {
+        "content": "Game content",
+        "homebrew": "Homebrew",
+        "system": "CrawlSpace",
+        "compendium": "Compendium",
+        "world": "World items"
+      },
       "Summary": {
         "Speaker": "CrawlSpace Import",
         "Title": "Imported {name}",
@@ -5088,6 +5228,10 @@
       "AutoMobDamage": {
         "Name": "Roll mob damage automatically",
         "Hint": "Mob attacks roll their damage when the Mob Actions Resolution phase starts, and their cards have no Roll damage button. Anyone who hasn't answered counts as tanking. With Auto-advance combat phases on, that can be the moment the last crawler answers; turn it off to leave time to Taunt, Catch or Intervene."
+      },
+      "TargetDamageButton": {
+        "Name": "Damage button for the attack's target",
+        "Hint": "Damage cards and mob attack cards get a button for each creature the damage was rolled against. It applies the damage to that creature, whatever is selected. The buttons for the selected tokens stay."
       },
       "RollsOnCard": {
         "Name": "Attack card rolls only on the card",
@@ -5575,7 +5719,11 @@
         "extraToHit": "2 or RANK",
         "attackNames": "Javelin, Longsword",
         "onlyTags": "Fire, silvered",
-        "rankOf": "The attack's own skill"
+        "rankOf": "The attack's own skill",
+        "foeType": "Undead, Beast",
+        "foeRace": "Goblin, Elf",
+        "foeSize": "Large, Huge",
+        "foeTags": "Flying, Armored"
       },
       "Summary": {
         "damageBonus": "Adds {amount}{types} damage to {attacks}{health}.",
@@ -5591,6 +5739,16 @@
         "With": "attacks with {names}",
         "KindWith": "{kind} with {names}",
         "Tagged": "{attacks} that are {tags}",
+        "And": "{first} and {last}",
+        "Against": " against {foes}",
+        "Foe": {
+          "any": "enemies",
+          "boss": "bosses",
+          "elite": "Elites",
+          "bossOrElite": "bosses and Elites",
+          "nonResident": "non-residents",
+          "crawler": "crawlers"
+        },
         "Attacks": {
           "all": "all attacks",
           "weapon": "weapon attacks",
@@ -5659,6 +5817,12 @@
         "extraToHit": "Added to hit",
         "ignoresDr": "Ignores DR",
         "attackerHealth": "Attacker's health",
+        "against": "Against",
+        "foeKind": "Kind of enemy",
+        "foeType": "Enemy type",
+        "foeRace": "Enemy race",
+        "foeSize": "Enemy size",
+        "foeTags": "Enemy tags",
         "rankOf": "Use the Rank of",
         "bonus": "Bonus",
         "maxSlots": "Most slots per hit",
@@ -5841,6 +6005,18 @@
         "hurt": "Below full health",
         "half": "At half health or less"
       },
+      "Against": {
+        "anyone": "Any enemy",
+        "some": "Only certain enemies"
+      },
+      "FoeKind": {
+        "any": "Any",
+        "boss": "Boss",
+        "elite": "Elite",
+        "bossOrElite": "Boss or Elite",
+        "nonResident": "Non-resident",
+        "crawler": "Crawler"
+      },
       "SlotCapScope": {
         "melee": "Melee attacks",
         "ranged": "Ranged attacks",
@@ -5924,7 +6100,9 @@
       "AddHint": "Add to {name}",
       "StopAdding": "Stop adding to that window",
       "OpenerGone": "The window the browser was opened from is closed; drag the entry instead.",
-      "Sort": { "name": "Name" },
+      "Sort": {
+        "name": "Name"
+      },
       "Tab": {
         "skills": "Skills",
         "spells": "Spells",
@@ -5978,14 +6156,48 @@
         "Condition": "Buff or Debuff"
       },
       "Value": {
-        "book": { "none": "No book" },
-        "use": { "attack": "Attack", "action": "Action", "interrupt": "Interrupt", "healing": "Healing" },
-        "hands": { "one": "One-handed", "two": "Two-handed" },
-        "shield": { "yes": "Shield", "no": "Not a shield" },
-        "rewards": { "yes": "Gives rewards", "no": "No rewards" },
-        "category": { "petRole": "Pet Role", "petSpecial": "Pet Special", "petMature": "Pet Level 15", "mountUpgrade": "Mount Upgrade" },
-        "kind": { "mob": "Mob", "boss": "Boss", "feralGod": "Feral God", "god": "God", "pet": "Pet", "mount": "Mount", "vehicle": "Vehicle", "action": "Action", "interrupt": "Interrupt" },
-        "condition": { "buff": "Buff", "debuff": "Debuff" }
+        "book": {
+          "none": "No book"
+        },
+        "use": {
+          "attack": "Attack",
+          "action": "Action",
+          "interrupt": "Interrupt",
+          "healing": "Healing"
+        },
+        "hands": {
+          "one": "One-handed",
+          "two": "Two-handed"
+        },
+        "shield": {
+          "yes": "Shield",
+          "no": "Not a shield"
+        },
+        "rewards": {
+          "yes": "Gives rewards",
+          "no": "No rewards"
+        },
+        "category": {
+          "petRole": "Pet Role",
+          "petSpecial": "Pet Special",
+          "petMature": "Pet Level 15",
+          "mountUpgrade": "Mount Upgrade"
+        },
+        "kind": {
+          "mob": "Mob",
+          "boss": "Boss",
+          "feralGod": "Feral God",
+          "god": "God",
+          "pet": "Pet",
+          "mount": "Mount",
+          "vehicle": "Vehicle",
+          "action": "Action",
+          "interrupt": "Interrupt"
+        },
+        "condition": {
+          "buff": "Buff",
+          "debuff": "Debuff"
+        }
       }
     },
     "Table": {
@@ -6368,11 +6580,10 @@
         "Stats": "Stats",
         "Story": "Story",
         "Gear": "Starting gear",
+        "Floor3": "Floor 3",
         "Recap": "Recap & confirmation"
       },
-      "StepOf": "Step {number} of {count}",
       "Back": "Back",
-      "Next": "Next",
       "Create": "Create crawler",
       "Randomize": "Randomize everything",
       "Name": "Crawler name",
@@ -6387,65 +6598,224 @@
       "Size2": "Small (2)",
       "Size3": "Petite (3)",
       "Size4": "Medium (4)",
-      "BackgroundHint": "Choose one background per stage, then two different skills from each. Skills cannot repeat across backgrounds. Animal crawlers require your GM's agreement.",
       "RankN": "Rank {rank}",
-      "ChooseBackground": "Choose a background",
-      "RollBackground": "Roll background",
+      "ChooseBackground": "Pick a background to see its skills.",
       "StepDone": "finished",
       "StepMissing": "something is missing",
       "StillMissing": "Before this crawler can be made:",
       "RollNumber": "Random number, 500,000 to 13,000,000",
-      "Taken": "already chosen",
       "Homebrew": "Homebrew",
-      "CombatIntro": "You receive {attack} at Rank 3. Choose one additional combat option at Rank 3.",
-      "CombatOption": "Starting combat option",
-      "ChooseOption": "Choose an option",
+      "CombatIntro": "You start with {attack} at Rank 3. Pick one more option, also at Rank 3.",
       "Combat": {
         "weapon": "Weapon skills",
         "unarmed": "Hand-to-hand skills",
         "spell": "Attack spells"
       },
-      "EffectHint": "Also grants the {effect} damage-effect skill at Rank 3 and the Unarmed Combat achievement with a Bronze Weapon Box reward.",
-      "SpellHint": "Requires INT 4 or higher. Includes five Standard Mana Potions and adds the spell and potions to the hotlist.",
-      "MatchHint": "Matching skills, spells and weapons copy their compendium properties. A missing match creates an entry with only its name and starting rank.",
-      "StatMethod": "Stat method",
-      "MethodArray": "Standard array: assign 2, 3, 4, 5, 6 once each",
-      "MethodRoll": "Roll 1d6 per stat, rerolling 1s",
+      "EffectHint": "Also gives the Unarmed Combat achievement, a Bronze Weapon Box, and this damage effect at Rank 3:",
+      "SpellHint": "Needs INT 4 or higher. Comes with five Mana Potions. The spell and potions go on your hotlist.",
+      "MethodArray": "Give 2, 3, 4, 5 and 6 to one stat each.",
+      "MethodRoll": "Roll a d6 for each stat. Ones are rolled again.",
       "RollAll": "Roll all stats",
       "Roll": "Roll",
       "Reroll": "Reroll",
-      "StatHint": "Roll all five stats or each stat on its own; you may reroll any stat. Every roll is posted to chat. Only unenhanced scores are set; the sheet works out the rest.",
+      "StatHint": "Your five starting stats. Rolls are posted to chat, and you can reroll any stat.",
       "StatRoll": "{name} rolls builder stats",
       "RollMismatch": "{stat} does not match your latest stat roll in chat. Roll it again.",
-      "StoryLater": "Fill out story details later",
-      "WriteOwn": "Write your own, or choose…",
-      "RollStory": "Roll story",
+      "StoryLater": "You can leave this blank and fill it in on your sheet later.",
+      "WriteOwn": "Write your own",
       "Story": {
         "PastTrauma": "Past trauma",
         "LooseEnd": "Loose end",
         "Regret": "Regret"
       },
-      "GearLater": "Fill out starting gear later",
       "Clothing": "Starting clothing",
       "Useful": "Useful item",
       "Weird": "Something weird",
-      "WeaponAdded": "Your starting weapon will be added: {name}.",
-      "GearHint": "Useful and weird items are created exactly as named, with blank properties. Starting clothing and weapons use a matching compendium entry when there is one.",
+      "WeaponAdded": "Comes with this weapon:",
+      "GearHint": "What you had on you when the world ended. You can leave any of these blank.",
       "CrawlerN": "Crawler #{number}",
       "Basics": "Level 1 · Floor 1 · Size {size} · AI Favor {favor}",
-      "Attribute": "Attribute",
       "Unenhanced": "Unenhanced",
       "Modifier": "Modifier",
       "Derived": "Evade modifier +{evade}. Health: full (10 slots), {perSlot} per slot. Mana {mana}. Base Move 20 feet, Step 10 feet. Skill and equipment modifiers apply on the sheet.",
       "SkillsSpells": "Skills and spells",
-      "StoryDeferred": "Deferred; fill this out on the sheet later.",
       "NoGear": "No starting items selected.",
       "Hotlist": "Hotlist: {items}",
       "NotSupplied": "Not supplied",
       "StatArray": "Standard array",
       "StatRolled": "Rolled",
       "SentToGM": "Your crawler has gone to the GM to be created.",
-      "NoUser": "That user is no longer in this world."
+      "NoUser": "That user is no longer in this world.",
+      "Crawler": "Crawler",
+      "CrawlerHint": "Who you are. Your GM has to agree to an animal.",
+      "HumanHint": "Size 4, and an AI Favor of 1.",
+      "AnimalHint": "Has its own backgrounds, and starts with Slice Attack.",
+      "Stage": {
+        "human": {
+          "childhood": "Childhood",
+          "adolescence": "Adolescence",
+          "career": "Career",
+          "hobby": "Hobby"
+        },
+        "animal": {
+          "childhood": "Youth",
+          "adolescence": "Training",
+          "career": "Adult",
+          "hobby": "Quirk"
+        }
+      },
+      "StageHint": "Pick a background, then two of its three skills. You can't pick the same skill twice.",
+      "PickTwo": "{count} of 2 picked",
+      "ChooseCombat": "Pick an option to see what it does.",
+      "MakeOwn": "Make your own",
+      "Custom": "Custom background",
+      "CustomHint": "A name and three skills to pick from.",
+      "CustomName": "Background name",
+      "CustomSkill": "Type or pick a skill",
+      "CustomSaved": "Saved to the Items tab: {names}.",
+      "CustomNotSaved": "Your custom background is on your crawler, but it wasn't saved for others to use. A GM has to be online for that.",
+      "SkillMissing": "No skill has this name, so it will be blank.",
+      "BaseAttack": "your starting attack",
+      "TakenBy": "Already picked: {from}",
+      "TakenBackground": "Already picked in your backgrounds",
+      "AlsoGet": "You also get, at Rank 3:",
+      "Filter": "Filter the list",
+      "OpenItem": "Open its sheet",
+      "CantOpen": "You don't have permission to open that.",
+      "NoDetails": "There are no details to show. Your GM may have hidden it, or it isn't in this game and will be added with only its name.",
+      "StatRoll6": "Roll for them",
+      "SwapHint": "Picking a number swaps it with the stat that had it.",
+      "StatAbout": {
+        "STR": "Brute force and heavy weapons.",
+        "INT": "Knowledge, and how much mana you have.",
+        "CON": "How much each health slot holds.",
+        "DEX": "Quick, careful work, and Evade.",
+        "CHA": "Talking, performing and dealing with others."
+      },
+      "StoryHint": {
+        "pastTrauma": "Something from your past that still affects you.",
+        "looseEnds": "Something you never got to finish.",
+        "regrets": "Something you wish you had done differently."
+      },
+      "StartingWeapon": "Weapon",
+      "LeftOut": "Left out",
+      "ExtraItem": "Added item",
+      "AddItem": "Add an item",
+      "NoWeaponYet": "Pick a weapon skill under Combat, and its weapon is added here.",
+      "NoWeaponKind": "{combat} doesn't use a weapon.",
+      "NoWeaponFound": "No weapon in this game uses {combat}. You can add one with Add an item.",
+      "WeaponIn": "You start with this weapon equipped.",
+      "WeaponOut": "You start without this weapon.",
+      "WeaponLeave": "Leave it out",
+      "WeaponBack": "Put it back",
+      "GearSlot": {
+        "clothing": "If an item in this game has this name, you get that item.",
+        "usefulItem": "Added with just this name.",
+        "weirdItem": "Added with just this name."
+      },
+      "SearchItems": "Search for an item",
+      "SearchFirst": "Check with your GM first if you can start with more. Search this game's items, or type a name of your own.",
+      "NoResults": "No items found.",
+      "MoreResults": "Showing {shown} of {count}. Type more to narrow it down.",
+      "AddNamed": "Add “{name}” as a plain item",
+      "Remove": "Remove",
+      "ExtrasNotice": "{name} also starts with: {items}.",
+      "RecapHint": "Check everything over. You can go back and change any of it.",
+      "LookOver": "Look it over",
+      "Left": "{count} things left to do",
+      "LeftOne": "1 thing left to do",
+      "Ready": "Ready to create",
+      "ReadyToSave": "Ready to save",
+      "NoChanges": "Nothing has changed",
+      "TitleFor": "Character Builder: {name}",
+      "OpenFor": "Open in the character builder",
+      "Save": "Save changes",
+      "Saved": "{name} is updated.",
+      "SaveCancelled": "Nothing was saved.",
+      "NotYours": "You can only change your own crawlers.",
+      "SaveHint": "What saving does to the sheet. Untick any item you don't want to change.",
+      "StillMissingEdit": "Before you can save:",
+      "YourChoices": "Your choices",
+      "FromBuilder": "These are the choices this crawler was built with.",
+      "FromSheet": "The builder has no saved choices for this crawler, so they were read from its sheet. Check that they're right.",
+      "NotFound": "Couldn't tell from the sheet: {pages}. You can leave these blank.",
+      "Difference": "Nothing changes until you save. Ranks and stat points earned in play are kept.",
+      "StatSheetHint": "Unenhanced stats, as they are on the sheet.",
+      "StatNow": "Now {value} on the sheet",
+      "StartingStats": "Starting stats",
+      "StatPoints": "Stat points",
+      "PlacePoints": "Assign stat points ({points})",
+      "PointsLeft": "{points} points left to place",
+      "PointsLeftOne": "1 point left to place",
+      "PointsHint": "You get 3 points for each level after the first. Place them here, or keep some for later.",
+      "PointsLocked": "You get 3 points for each level after the first. You can place them from floor {floor}.",
+      "PointsUnknown": "{points} points were placed before this page kept track, so it doesn't know where they went. They're in your starting stats or under Other. Take them out there to place them here.",
+      "NoPoints": "No stat points yet.",
+      "Points": "Points",
+      "Other": "Other",
+      "OtherHint": "Other is any change that isn't a stat point or a potion, such as a score typed on the sheet.",
+      "OtherChanges": "Other",
+      "Potions": "Potions",
+      "Rule": "Bonus",
+      "Factor": "Multiplier",
+      "Source": "Source",
+      "LedgerHint": "Unenhanced stats. Temporary bonuses aren't counted here.",
+      "BaseNow": "Unenhanced {value}, modifier {mod}",
+      "Change": {
+        "Details": "Details",
+        "Items": "Items",
+        "Crawler": "{name}, crawler number {number}",
+        "Points": "Stat points: {value} ({points} left)",
+        "Field": "{label}: {old} → {value}",
+        "Story": "{label} is rewritten",
+        "Add": "Add {name} at Rank {to}",
+        "Rank": "{name}: Rank {from} → {to}",
+        "Remove": "Remove {name}",
+        "ItemAdd": "Add {name}",
+        "ItemRemove": "Remove {name}"
+      },
+      "RaceHint": "Pick a race to see what it gives you. It replaces the one you have when you save.",
+      "ClassHint": "Pick a class to see what it gives you. It replaces the one you have when you save.",
+      "BuildLocked": "You pick this when your crawler reaches floor {floor}. Until then you can look through them.",
+      "BuildEarly": "Players pick this on floor {floor}. As the GM, you can pick it early.",
+      "ChooseRace": "Pick a race to see its details.",
+      "ChooseClass": "Pick a class to see its details.",
+      "NoBuilds": "This game has none to pick from.",
+      "Current": "Current",
+      "HasRequirements": "Has requirements",
+      "Requirements": "Requirements:",
+      "EarthOnly": "Earth races only",
+      "Origin": {
+        "Earth": "Earth races",
+        "Alien": "Alien races",
+        "Other": "Other races"
+      },
+      "OriginLabel": "Origin",
+      "GivesSkills": "Skills",
+      "GivesSpells": "Spells",
+      "YouPick": "You also pick",
+      "Penalties": "Penalties",
+      "AllSkills": "All {stat} skills",
+      "Ranks": "{ranks} ranks",
+      "RanksOne": "{ranks} rank",
+      "Passive": "Passive",
+      "ChoiceLater": "you choose when you save",
+      "Issue": {
+        "Name": "Enter a name.",
+        "Number": "Enter a crawler number, a whole number of 1 or more.",
+        "Animal": "Enter an animal species and pick its size.",
+        "Background": "Pick a background.",
+        "TwoSkills": "Pick two skills.",
+        "Twice": "{skill} is picked twice. Pick a different skill.",
+        "CustomName": "Name your custom background.",
+        "CustomTaken": "There is already a background called {name}. Use another name.",
+        "CustomSkills": "Add three skills to your custom background.",
+        "CustomSame": "Your custom background needs three different skills.",
+        "WholeStats": "Every stat must be a whole number.",
+        "SpellInt": "A starting attack spell needs INT 4 or higher.",
+        "WholePoints": "Use whole numbers. Stat points can't be below 0.",
+        "TooManyPoints": "Too many points placed. Take {points} back."
+      }
     },
     "Todo": {
       "Title": "To Do",
@@ -6501,9 +6871,20 @@
       "AddedTodo": "Added to the To Do list.",
       "TodoGone": "The crawler or the mob for this task no longer exists.",
       "LastsFloor": "Until the next floor",
-      "Pool": { "library": "Its library (learned forms)", "random": "A random few", "any": "Any" },
-      "Part": { "yes": "Always", "no": "Never", "roll": "On a roll" },
-      "Lasts": { "revert": "Until changed back", "floor": "Until the next floor" }
+      "Pool": {
+        "library": "Its library (learned forms)",
+        "random": "A random few",
+        "any": "Any"
+      },
+      "Part": {
+        "yes": "Always",
+        "no": "Never",
+        "roll": "On a roll"
+      },
+      "Lasts": {
+        "revert": "Until changed back",
+        "floor": "Until the next floor"
+      }
     },
     "Build": {
       "WholeBuild": "The whole race or class",
@@ -6517,7 +6898,13 @@
       "ChoiceOptionsHint": "Comma-separated names to pick from, instead of the whole list.",
       "ChoiceCount": "Picks",
       "ChoicePrompt": "Question",
-      "ChoiceKind": { "skill": "A skill", "spell": "A spell", "stat": "A stat", "damageType": "A damage type", "option": "One of a list" },
+      "ChoiceKind": {
+        "skill": "A skill",
+        "spell": "A spell",
+        "stat": "A stat",
+        "damageType": "A damage type",
+        "option": "One of a list"
+      },
       "Chosen": "Chosen",
       "ChoicesTitle": "{name}: your choices",
       "ChoicesHint": "Some of these benefits let you choose. Pick each one; the rules use your picks.",
@@ -7911,7 +8298,11 @@
       "PriceAllTitle": "Price the world's items?",
       "PriceAllContent": "{count} items in the world and on actors have no gold value. Price them now by the Item Economy rules? Items the rules can't price (no rarity) are left at 0.",
       "PricedCount": "Item Economy: priced {count} items.",
-      "Kind": { "attack": "attack or healing ×1.5", "utility": "utility", "rare": "rare ×5" },
+      "Kind": {
+        "attack": "attack or healing ×1.5",
+        "utility": "utility",
+        "rare": "rare ×5"
+      },
       "Basis": {
         "NotForSale": "not for sale",
         "Table": "crafting table, 1,000 × tier {level}²",
@@ -8238,6 +8629,1574 @@
       "ExtinguishHint": "Put the flames out: a DEX Stat Check against 10 + Floor. Success ends Burned.",
       "Escape": "Escape: {name}",
       "EscapeHint": "Break free: Escape Artist (or STR without it) against the targeted holder's STR Difficulty, or 10 + Floor with no target. Success ends Held."
+    },
+    "RuleGuide": {
+      "Title": "Rule Effect: {rule}",
+      "Inputs": "What to fill in",
+      "NoInputs": "This rule has no inputs of its own.",
+      "TriggerInputs": "More inputs that appear once you pick a trigger",
+      "Examples": "Examples",
+      "ShowOptions": "Show all {count} options",
+      "OtherOption": "Added by a module.",
+      "SeeJson": "See the JSON",
+      "Json": "JSON: {name}",
+      "JsonHint": "To use this example, open the JSON button on a rule of your own and paste it in.",
+      "Copy": "Copy",
+      "Copied": "Copied. Open the JSON button on a rule of your own and paste it in.",
+      "Header": "The effect it is on",
+      "HeaderText": "The bar at the top of each example is the header of the effect that holds the rule. It shows who gets the effect, and any setting changed from normal, such as a Duration or a Required Rank. Click it to see what each setting does.",
+      "OpenSettings": "What the effect settings do",
+      "Settings": {
+        "Title": "Effect Settings",
+        "Summary": "What the window behind an effect’s name is for: how long it lasts, who gets it, and when it works.",
+        "About": "An effect is a box of rules on an item. The rules say what changes. The effect’s settings say how the whole box behaves: who gets it, for how long, from which Rank, and whether it stacks. Click the effect’s header on the item’s Rules tab to open them. Anything you change there shows on the header.",
+        "When": "When to open it",
+        "WhenText": "A bonus that works all the time you wear or know something needs none of these settings. Open them when:",
+        "WhenList": {
+          "1": "The effect should end. Without a Duration, a debuff, a potion or a buff from a trigger stays until someone removes it.",
+          "2": "A skill or spell should gain or lose something at a Rank.",
+          "3": "The same debuff should be able to build up on one target.",
+          "4": "It should count as a buff or a debuff.",
+          "5": "You want your own words for what it does."
+        },
+        "Also": "Every rule inside follows the same settings. If two rules need different ones, such as a bonus for you and a debuff for your target, make two effects on the item.",
+        "Inputs": "The settings",
+        "Field": {
+          "applies": "Who gets the effect. You can also change it by clicking the tag on the header.",
+          "affects": "Shows only for In area. Who inside the area gets it.",
+          "kind": "How it is listed on whoever has it. It does not change what the rules do.",
+          "duration": "How long each copy lasts once someone gets it: a target, a caster, whoever drinks it, or you when a trigger gives you a buff. Type a time such as 1 round or 10 minutes, pick one with the clock, or type an event such as Until the end of combat. The effect on the item itself never runs out, except a light, which burns while it is lit. A spell’s effect with no Duration uses the spell’s own.",
+          "stacks": "How many stacks it starts with. Stacks multiply Damage Bonus, Attack Bonus and Clean Up Damage. The other rules count once.",
+          "maxStacks": "The most stacks one copy can build up to. It needs to be 2 or more for the effect to stack.",
+          "requiredRank": "For skills and spells. The effect does nothing until the skill or spell reaches this Rank.",
+          "untilRank": "For skills and spells. The effect stops once the skill or spell reaches this Rank. Use both to make a stronger version replace a weaker one.",
+          "castRank": "The Rank a spell was cast at. It is filled in when the spell is cast, so leave it blank.",
+          "benefit": "Shows only on a race or class. Which of its benefits this effect belongs to, and below it, a choice the player makes when they take it.",
+          "description": "Your own words for what it does. It does not change the rules."
+        },
+        "Option": {
+          "applies": {
+            "OnSelf": "Whoever has the item. Weapons, equipment and tattoos must be equipped. Rules with a trigger need this one.",
+            "OnCast": "What On self is called on a spell. Casting it puts a copy on the caster.",
+            "OnTarget": "The item’s card lists it, to give to your target. On something you use up, such as a potion, whoever uses it gets it.",
+            "InArea": "Everyone inside the item’s placed area, until they leave it."
+          },
+          "affects": {
+            "friendly": "Crawlers and others with a friendly token.",
+            "hostile": "Mobs and others with a hostile token.",
+            "neutral": "Anyone with a neutral token.",
+            "all": "Everyone inside."
+          },
+          "kind": {
+            "Plain": "Neither good nor bad.",
+            "Buff": "Something good.",
+            "Debuff": "Something bad."
+          }
+        },
+        "Example": {
+          "1": {
+            "Title": "A curse that wears off",
+            "Text": "On a weapon or spell. The target has 3 less DEX. The Duration makes the debuff end by itself after 10 minutes."
+          },
+          "2": {
+            "Title": "A quick reaction",
+            "Text": "On armor. Being hit gives the wearer 2 more Evade. The Duration is how long that buff lasts, here 1 round. The armor keeps the effect, so it works again on the next hit."
+          },
+          "3": {
+            "Title": "A skill that grows",
+            "Text": "On a skill. It gives 1 DR from Rank 5, and stops at Rank 10. A second effect with Required Rank 10 could then give 2 DR in its place."
+          },
+          "4": {
+            "Title": "A sting that builds up",
+            "Text": "On a weapon. One copy of the debuff can hold up to 3 stacks. Each stack deals 1d4 Poison damage at Clean Up."
+          },
+          "5": {
+            "Title": "Holy ground",
+            "Text": "On a spell with an area. Friendly tokens heal 1 slot a round while they stay inside. Mobs get nothing."
+          }
+        }
+      },
+      "Field": {
+        "stat": "Which stat to change.",
+        "lossScope": "Which rolls the modifier stops counting for.",
+        "movementLimit": "Which kind of movement is taken away.",
+        "damageType": "Which type of damage.",
+        "debuff": "Which debuff cannot land.",
+        "skill": "The skill’s name. Pick it from the list, type it, or drop a skill on the box. Use commas for several.",
+        "spell": "The spell’s name. Pick it from the list, type it, or drop a spell on the box.",
+        "rollKind": "Which kind of roll changes.",
+        "mode": "Whether the roll gets better or worse.",
+        "shieldSlots": "How many shield slots it gives: a number, or a stat code such as CON for that stat’s modifier.",
+        "perSlot": "How much damage one slot soaks up: a number or a stat code.",
+        "blocks": "Which damage the shield stops.",
+        "extraDamage": "The damage to add: a number, dice such as 1d6, or RANK_DIE for a skill’s Rank die.",
+        "extraToHit": "How much to add to the attack roll: a number, RANK for a skill’s Rank, or F for the floor.",
+        "addsTypes": "The type of the added damage. Type it, or tick types in the list. Blank adds damage with no type of its own.",
+        "rankOf": "Shows only when the amount uses RANK or RANK_DIE. Name the skill or spell whose Rank to use. Blank uses the skill or spell this effect is on, or else the one making the attack.",
+        "whichAttacks": "Which attacks the rule covers.",
+        "attackNames": "Names of skills, spells or weapons, separated by commas. Type them, pick them, or drop items on the box. It is hidden for All attacks and Weapon attacks, which do not need names.",
+        "onlyTags": "Leave it blank for every attack chosen above. Otherwise the attack needs at least one of these: a damage type such as Fire, a tag you typed on the weapon, skill or spell, or Magic or Area.",
+        "ignoresDr": "Under More options. Whether the chosen attacks skip the target’s DR.",
+        "attackerHealth": "Under More options. The rule counts only while the attacker’s own health is in this state.",
+        "against": "Who the attack has to be aimed at. Only certain enemies shows boxes to say which. The attacker must have the enemy targeted. With several targets, every one of them has to match.",
+        "foeKind": "Whether the enemy has to be a boss, an Elite, a non-resident or a crawler. Feral gods and gods count as bosses.",
+        "foeType": "The enemy’s Type, such as Undead. Use commas for several: any one of them will do. Blank is any.",
+        "foeRace": "The enemy’s race, such as Goblin. Use commas for several: any one of them will do. Blank is any.",
+        "foeSize": "The enemy’s size, by name or by number from 1 to 8. Use commas for several: any one of them will do. Blank is any.",
+        "foeTags": "Tags from the enemy’s sheet. Use commas for several: any one of them will do. Blank is any.",
+        "maxSlots": "The most health slots one hit can take.",
+        "hitsFrom": "Which hits the limit covers.",
+        "unlessResult": "How good an attack has to be to get past the limit.",
+        "from": "Which kind of magic is limited.",
+        "condition": "What to look for or give. Pick one of the standard debuffs below, or drop a condition of your own on the box.",
+        "stacksOrAll": "How many stacks to take off. 0 removes the condition completely.",
+        "stackUpTo": "What happens when it goes off again. Blank gives another copy of the condition each time. A number, or RANK for the Rank of the item, adds stacks to the first copy instead, up to that many. It is for conditions of your own, not the standard debuffs.",
+        "atLeast": "How good the roll has to be.",
+        "award": "What to give.",
+        "text": "The text to show in chat.",
+        "formKind": "Whether the owner borrows a race or a class.",
+        "formPool": "Where the choices come from.",
+        "formOffer": "How many random choices are offered. It is only used with A random few.",
+        "formAnyFromRank": "From this Rank of the skill or item, the owner can pick any form. 0 means never.",
+        "formStats": "Whether the form’s stat changes come along.",
+        "formSkills": "Whether the form’s skills and Ranks come along.",
+        "formAbilities": "Whether the form’s benefits and drawbacks come along. On a roll, each one is rolled separately.",
+        "formRoll": "The die to roll for each part set to On a roll, such as 1d2 or 1d6.",
+        "formNeed": "The lowest result that lets the part come along.",
+        "formLasts": "When the form ends.",
+        "formKeepRanks": "From this Rank, skills that were ranked up while in a form stay when it ends. 0 means never.",
+        "when": "What the rule waits for. On Always, it works for as long as the effect does. With a trigger, it does nothing until that happens. Then you get a buff that holds this rule. The buff uses the Duration on the effect, so fill that in, or the buff stays until someone removes it.",
+        "whenForced": "What sets the rule off. This rule always needs a trigger.",
+        "timing": "For an attack that hits, whether the rule goes off at the roll or once the damage has been applied. For everything else, there is only one moment, so it makes no difference.",
+        "limit": "How often the rule can go off.",
+        "uses": "How many times it can go off within that limit. Normally 1.",
+        "with": "Only go off for attacks made with these, separated by commas: the name of a weapon, skill or spell, or Weapon, Melee, Ranged or Unarmed. Blank means any.",
+        "foe": "Only go off when the other side is strong enough."
+      },
+      "Option": {
+        "stat": {
+          "STR": "Strength: brute force and heavy weapons.",
+          "INT": "Intelligence: knowledge, and max mana.",
+          "CON": "Constitution: how much each health slot holds.",
+          "DEX": "Dexterity: quick, careful work, and Evade.",
+          "CHA": "Charisma: talking, performing and dealing with others."
+        },
+        "damageType": {
+          "All": "Every type of damage.",
+          "Acid": "Things that burn or dissolve, such as acid and slime.",
+          "Bludgeoning": "Blunt blows, such as fists, hammers and falls.",
+          "Electric": "Lightning and shocks.",
+          "Fire": "Flames and heat.",
+          "Force": "Pure magical force.",
+          "Holy": "Divine power.",
+          "Ice": "Cold and frost.",
+          "Necrotic": "Death and decay.",
+          "Piercing": "Points, such as arrows, spears and teeth.",
+          "Poison": "Toxins and venom.",
+          "Psychic": "Attacks on the mind.",
+          "Slashing": "Blades and claws.",
+          "Sonic": "Loud, damaging sound."
+        },
+        "lossScope": {
+          "all": "It counts for nothing at all.",
+          "attack,evade": "It stops counting for attack rolls and Evade.",
+          "attack": "It stops counting for attack rolls only.",
+          "evade": "It stops counting for Evade only.",
+          "check": "It stops counting for skill and stat checks only."
+        },
+        "movementLimit": {
+          "noStep": "No Step comes with an Action.",
+          "noMove": "An Action cannot be used to Move.",
+          "noStepNextAction": "The next Action has no Step and cannot be a Move.",
+          "prone": "The first Step is used up by standing."
+        },
+        "rollKind": {
+          "attackMode": "The owner’s own attacks.",
+          "checkMode": "The owner’s skill and stat checks.",
+          "evadeMode": "The owner’s Evade rolls.",
+          "incomingAttackMode": "Attacks other people make against the owner."
+        },
+        "rollValue": {
+          "advantage": "Roll two d20s and keep the higher.",
+          "disadvantage": "Roll two d20s and keep the lower."
+        },
+        "dieTarget": {
+          "This_item": "Only the damage and healing of the item this rule is on.",
+          "All": "Every roll this rule can change.",
+          "Damage": "All damage dice.",
+          "Healing": "All healing dice.",
+          "Intervene": "The die rolled to Intervene.",
+          "Call_a_Play": "The dice rolled for Call a Play.",
+          "Help": "The die rolled to Help someone."
+        },
+        "dieValue": {
+          "step": "A {from} becomes a {to}.",
+          "set": "Every die becomes a {die}."
+        },
+        "shieldScope": {
+          "all": "The shield stops everything.",
+          "nonMagic": "Magic goes straight past the shield."
+        },
+        "damageScope": {
+          "none": "Only attacks that use a skill, spell or weapon you name.",
+          "all": "Everything the owner attacks with.",
+          "weapon": "Attacks made with a weapon.",
+          "skills": "Attacks made with a skill and no weapon.",
+          "spells": "Attacks made with a spell.",
+          "melee": "Up-close attacks, except spells. Add names to cover only some of them.",
+          "ranged": "Attacks from a distance, except spells. Add names to cover only some of them."
+        },
+        "yesNo": {
+          "no": "DR works as usual.",
+          "yes": "DR is skipped."
+        },
+        "healthWhen": {
+          "none": "It always counts.",
+          "hurt": "It counts once any health is lost.",
+          "half": "It counts at half health or less."
+        },
+        "against": {
+          "none": "It counts against everyone.",
+          "some": "It counts only against the enemies you describe."
+        },
+        "foeKind": {
+          "none": "Any kind of enemy.",
+          "boss": "Bosses, feral gods and gods.",
+          "elite": "Enemies marked Elite.",
+          "bossOrElite": "Either a boss or an Elite.",
+          "nonResident": "Enemies marked Non-resident, such as hunters and tourists.",
+          "crawler": "Crawlers, and mobs marked as crawlers."
+        },
+        "slotCapScope": {
+          "melee": "Only hits from up close.",
+          "ranged": "Only hits from a distance.",
+          "all": "Every hit."
+        },
+        "slotCapUnless": {
+          "amazing": "An Amazing or Critical Success gets past the limit.",
+          "critical": "Only a Critical Success gets past the limit.",
+          "never": "Nothing gets past the limit."
+        },
+        "magicKind": {
+          "none": "Any magic is limited.",
+          "Skills": "Only magic from skills is limited.",
+          "Spells": "Only spells are limited."
+        },
+        "statOrNone": {
+          "none": "The faster time is never used.",
+          "STR": "Compare the Rank with the STR modifier.",
+          "INT": "Compare the Rank with the INT modifier.",
+          "CON": "Compare the Rank with the CON modifier.",
+          "DEX": "Compare the Rank with the DEX modifier.",
+          "CHA": "Compare the Rank with the CHA modifier."
+        },
+        "applyTarget": {
+          "self": "The owner of the effect.",
+          "other": "Your target when you attack, or your attacker when you are attacked."
+        },
+        "checkTier": {
+          "success": "Any success wins the reward.",
+          "amazing": "An Amazing or Critical Success wins it.",
+          "critical": "Only a Critical Success wins it."
+        },
+        "rewardKind": {
+          "popularity": "Adds to Popularity.",
+          "gold": "Adds gold.",
+          "aiFavor": "Adds AI Favor.",
+          "heal": "Heals whole Health Bar slots.",
+          "loseSlots": "Takes Health Bar slots from the owner, past DR and shields.",
+          "mana": "Gives back mana, up to the maximum."
+        },
+        "formKind": {
+          "race": "The owner borrows a race.",
+          "class": "The owner borrows a class."
+        },
+        "formPool": {
+          "library": "The owner picks from forms they have learned.",
+          "random": "The owner picks from a few chosen at random.",
+          "any": "The owner picks any form there is."
+        },
+        "formPart": {
+          "yes": "It always comes along.",
+          "no": "It never comes along.",
+          "roll": "A roll decides, using the Roll and Needs at least boxes."
+        },
+        "formLasts": {
+          "revert": "It lasts until the owner ends it.",
+          "floor": "It lasts until the owner reaches another floor, and then they choose again."
+        },
+        "timing": {
+          "before": "As soon as the attack is rolled, before its damage.",
+          "after": "Once the damage has been applied."
+        },
+        "limit": {
+          "none": "It goes off every time.",
+          "round": "It is ready again each round.",
+          "combat": "It is ready again in the next fight.",
+          "day": "It is ready again the next day on the game clock.",
+          "floor": "It is ready again on the next floor."
+        },
+        "foe": {
+          "none": "It does not matter who.",
+          "halfLevel": "Weaklings under half your level do not count.",
+          "level": "Only a foe of your level or higher counts."
+        },
+        "changeType": {
+          "add": "Adds the value.",
+          "subtract": "Takes the value away.",
+          "multiply": "Multiplies by the value.",
+          "override": "Replaces whatever was there.",
+          "upgrade": "Uses the value only if it is higher.",
+          "downgrade": "Uses the value only if it is lower.",
+          "custom": "Left for a module or macro to handle.",
+          "crawlspace_skillRank": "Adds enhanced Ranks to the skills named in the key.",
+          "crawlspace_spellRank": "Adds enhanced Ranks to the spells named in the key.",
+          "crawlspace_baseSkillRank": "Adds base Ranks to the skills named in the key.",
+          "crawlspace_baseSpellRank": "Adds base Ranks to the spells named in the key.",
+          "crawlspace_healthBonus": "Adds health to the slots numbered in the key.",
+          "crawlspace_statPercent": "Adds a percentage to the stat in the key.",
+          "crawlspace_modLoss": "Stops the modifier of the stat in the key from counting.",
+          "crawlspace_rollMode": "Gives Advantage or Disadvantage to the rolls in the key.",
+          "crawlspace_dieSize": "Changes the dice of the rolls in the key.",
+          "crawlspace_special": "Holds a rule with several inputs, named in the key.",
+          "crawlspace_triggered": "Holds another rule and the trigger it waits for.",
+          "crawlspace_movement": "Takes away a kind of movement.",
+          "crawlspace_range": "Adds feet to the range of the skills or spells in the key."
+        },
+        "trigger": {
+          "always": "It works for as long as the effect does.",
+          "rollCritSuccess": "Your check or attack is a Critical Success.",
+          "rollAmazing": "Your check or attack is an Amazing Success.",
+          "rollSuccess": "Your check or attack is a plain Success.",
+          "rollAnySuccess": "Your check or attack succeeds, however well.",
+          "rollFail": "Your check or attack is a plain Fail.",
+          "rollMajorFail": "Your check or attack is a Major Fail.",
+          "rollCritFail": "Your check or attack is a Critical Fail.",
+          "rollAnyFail": "Your check or attack fails, however badly.",
+          "targeted": "Someone attacks you, whether or not they hit.",
+          "hitAny": "An attack hits you, however well.",
+          "hit": "An attack hits you with a plain Success.",
+          "hitAmazing": "An attack hits you with an Amazing Success.",
+          "hitCrit": "An attack hits you with a Critical Success.",
+          "missAny": "An attack misses you, however badly.",
+          "miss": "An attack misses you with a plain Fail.",
+          "missMajor": "An attack misses you with a Major Fail.",
+          "missCrit": "An attack misses you with a Critical Fail.",
+          "onUse": "You use the item this rule is on.",
+          "kill": "You bring a foe down to 0 health.",
+          "markedDies": "Someone with a condition from this item drops to 0 health, whoever did it.",
+          "markedSurvives": "A condition from this item runs out, and whoever had it is still alive.",
+          "damaged": "You lose at least one health slot.",
+          "healed": "You get health back.",
+          "dying": "You drop to 0 and start Dying.",
+          "cleanUp": "Clean Up comes around at the end of the round."
+        }
+      },
+      "Rule": {
+        "statBonus": {
+          "Title": "Enhanced Stat Bonus",
+          "Summary": "Raise or lower a stat, the way gear and buffs do.",
+          "About": "Adds to a stat’s enhanced score, on top of what the crawler earned. Everything that uses the stat follows along: its modifier, the rolls and damage that add it, and max mana for INT. This is the right rule for most gear, potions and buffs. The bonus goes away when the effect stops, and the base stat is never touched.",
+          "Field": {
+            "value": "How much to add to the stat. A minus sign lowers it."
+          },
+          "Example": {
+            "1": {
+              "Title": "A belt of strength",
+              "Text": "On a belt. While the belt is equipped, the wearer has 2 more STR."
+            },
+            "2": {
+              "Title": "A weakening curse",
+              "Text": "A debuff for the target. The cursed crawler has 3 less DEX, which also lowers Evade if the modifier drops."
+            },
+            "3": {
+              "Title": "Fighting back harder",
+              "Text": "Each time you are hit, you get a buff with 2 more STR. The effect’s Duration is how long the buff lasts, here 1 round."
+            },
+            "4": {
+              "Title": "A scholar’s drink",
+              "Text": "On a potion. The drinker has 4 more INT for an hour. On something you use up, On target means whoever uses it. Max mana goes up as well, because it is based on INT."
+            }
+          }
+        },
+        "baseStatBonus": {
+          "Title": "Base Stat Bonus",
+          "Summary": "Raise a stat’s own base score.",
+          "About": "Adds to the stat’s base score itself, so it shows in the sheet’s Unenhanced number. Use it for changes that are part of who the crawler is, such as a race, a class or a permanent reward. It matters for anything that works from the base score, such as a Stat Percent rule. For gear and short buffs, use Enhanced Stat Bonus.",
+          "Field": {
+            "value": "How much to add to the base score. A minus sign lowers it."
+          },
+          "Example": {
+            "1": {
+              "Title": "A hardy race",
+              "Text": "On a race. Everyone of that race has 2 more base CON."
+            },
+            "2": {
+              "Title": "The cost of a gift",
+              "Text": "On a race or class that pays for its strengths. Base CHA is 1 lower."
+            },
+            "3": {
+              "Title": "A lasting blessing",
+              "Text": "On an ability the crawler has been given. Their base INT is 1 higher for as long as they have it."
+            }
+          }
+        },
+        "statModifier": {
+          "Title": "Stat Modifier",
+          "Summary": "Change a stat’s modifier without changing the stat.",
+          "About": "Adds straight to a stat’s modifier, the number that goes into rolls, and leaves the stat’s score alone. Use it for a small, exact bonus: 2 more STR may not change the modifier at all, but 1 here always does. It counts everywhere that modifier is used, including damage.",
+          "Field": {
+            "value": "How much to add to the stat’s modifier. A minus sign lowers it."
+          },
+          "Example": {
+            "1": {
+              "Title": "Nimble gloves",
+              "Text": "On gloves. The wearer adds 1 more to every roll that uses DEX, and to Evade."
+            },
+            "2": {
+              "Title": "A lucky streak",
+              "Text": "After a Critical Success on any roll, you get a buff with 1 more on CHA rolls for 1 minute."
+            },
+            "3": {
+              "Title": "Sore arms",
+              "Text": "A debuff for the target. Every roll that uses STR is 2 lower, but nothing that needs a STR score is affected."
+            }
+          }
+        },
+        "statPercent": {
+          "Title": "Stat Percent",
+          "Summary": "Raise a stat by a share of its base score.",
+          "About": "Adds a percentage of the stat’s base score, rounded down. The bonus grows with the crawler, so it stays useful on later floors. It works from the base score only, so other enhanced bonuses do not make it bigger.",
+          "Field": {
+            "value": "A percentage of the stat’s base score: 10 means 10%. A minus sign takes that much away."
+          },
+          "Example": {
+            "1": {
+              "Title": "A tenth more",
+              "Text": "With a base STR of 25, the wearer gets 2 more STR (10% of 25 is 2.5, rounded down)."
+            },
+            "2": {
+              "Title": "A brief surge",
+              "Text": "On a spell. Casting it puts this buff on you for 1 minute. DEX is half as high again while it lasts: a base DEX of 14 gets 7 more."
+            },
+            "3": {
+              "Title": "Drained",
+              "Text": "A debuff for the target. The target loses a quarter of its base CON: a base CON of 20 loses 5."
+            }
+          }
+        },
+        "modLoss": {
+          "Title": "Modifier Loss",
+          "Summary": "Stop a stat’s modifier from counting.",
+          "About": "The stat’s modifier counts as 0 for the rolls you choose, whatever else adds to it. The stat’s score stays the same. Use it for debuffs that take away a talent for a while. It works on mobs too: they do not roll, so the modifier comes off their Evade or their to-hit number.",
+          "Field": {
+            "stat": "The stat whose modifier stops counting."
+          },
+          "Example": {
+            "1": {
+              "Title": "Off balance",
+              "Text": "A debuff for the target. DEX no longer helps attacks or Evade, but still helps other checks."
+            },
+            "2": {
+              "Title": "Numb hands",
+              "Text": "A debuff for the target. STR adds nothing to anything."
+            },
+            "3": {
+              "Title": "Tongue-tied",
+              "Text": "A debuff for the target. Skill and stat checks that use CHA lose the modifier, while attacks keep it."
+            }
+          }
+        },
+        "evade": {
+          "Title": "Evade",
+          "Summary": "Make someone easier or harder to hit.",
+          "About": "Adds to Evade. A crawler adds it to every Evade roll, and a mob’s Evade is the number crawlers have to beat. Use it for light armor, defensive spells and anything that makes a target hard to pin down.",
+          "Field": {
+            "value": "How much to add to Evade. A minus sign lowers it instead."
+          },
+          "Example": {
+            "1": {
+              "Title": "A light cloak",
+              "Text": "On a cloak. The wearer has 1 more Evade while it is equipped."
+            },
+            "2": {
+              "Title": "Wary after a hit",
+              "Text": "Each time you are hit, you get a buff with 2 more Evade for 1 round, once the damage lands."
+            },
+            "3": {
+              "Title": "Slowed reflexes",
+              "Text": "A debuff for the target. The target has 2 less Evade."
+            },
+            "4": {
+              "Title": "Dance of blades",
+              "Text": "On a weapon. An Amazing Success with that weapon gives 3 more Evade for 1 round."
+            }
+          }
+        },
+        "move": {
+          "Title": "Move",
+          "Summary": "Change how far a Move Action goes.",
+          "About": "Adds feet to Move, which is 20 ft for a crawler before bonuses. The ruler and the Action HUD use the new distance. Debuffs that halve Move halve the total, bonus included.",
+          "Field": {
+            "value": "Feet to add to Move, such as 5 or 10. A minus sign takes feet away."
+          },
+          "Example": {
+            "1": {
+              "Title": "Running shoes",
+              "Text": "On shoes. A Move Action covers 30 ft instead of 20."
+            },
+            "2": {
+              "Title": "Heavy boots",
+              "Text": "On heavy armor. The wearer moves 5 ft less with each Move."
+            },
+            "3": {
+              "Title": "Adrenaline",
+              "Text": "Taking health slot damage gives a buff with 10 more feet of Move for 2 rounds."
+            }
+          }
+        },
+        "step": {
+          "Title": "Step",
+          "Summary": "Change the short Step that comes with an Action.",
+          "About": "Adds feet to Step, the short move that comes with an Action. It is 10 ft for a crawler before bonuses. Use it for footwork rather than speed: for long distances, raise Move instead.",
+          "Field": {
+            "value": "Feet to add to Step, such as 5. A minus sign takes feet away."
+          },
+          "Example": {
+            "1": {
+              "Title": "Light on your feet",
+              "Text": "On shoes. Each Step covers 15 ft instead of 10."
+            },
+            "2": {
+              "Title": "Stuck in mud",
+              "Text": "On a spell or item that makes a patch of mud. Anyone inside can only Step 5 ft."
+            },
+            "3": {
+              "Title": "Press the advantage",
+              "Text": "A Critical Success with a weapon attack gives 10 more feet of Step for 1 round."
+            }
+          }
+        },
+        "movementLimit": {
+          "Title": "Movement Limit",
+          "Summary": "Stop someone from Stepping or Moving.",
+          "About": "Takes away a kind of movement while the effect lasts. The combat tracker and the ruler follow it, so the player sees what is left. Use it for webs, roots, traps and anything else that pins a target down. The standard debuffs that limit movement already have this built in.",
+          "Example": {
+            "1": {
+              "Title": "Rooted",
+              "Text": "A debuff for the target. The target cannot use Move Actions, but can still Step."
+            },
+            "2": {
+              "Title": "Cramped legs",
+              "Text": "A debuff for the target. The target cannot Step, but can still use Move Actions."
+            },
+            "3": {
+              "Title": "Off guard",
+              "Text": "A debuff that ends with the target’s next Action. That Action has no Step, and it cannot be a Move."
+            },
+            "4": {
+              "Title": "Swept off your feet",
+              "Text": "A debuff for the target. The target is on the ground, and spends the first Step standing up."
+            }
+          }
+        },
+        "skillRank": {
+          "Title": "Enhanced Skill Rank",
+          "Summary": "Add Ranks to a skill, the way gear and buffs do.",
+          "About": "Adds enhanced Ranks to the skills you name, on top of the Rank the crawler earned. The higher Rank counts for the roll, the Rank die and the skill’s Rank upgrades, up to the skill’s Rank cap. If the crawler does not have the skill, a positive bonus adds it to the sheet, so a weapon can teach the skill needed to use it.",
+          "Field": {
+            "value": "How many Ranks to add. A minus sign takes Ranks away."
+          },
+          "Example": {
+            "1": {
+              "Title": "A burglar’s kit",
+              "Text": "On a set of tools. The wearer has 2 more Ranks in Lockpicking."
+            },
+            "2": {
+              "Title": "One charm, two skills",
+              "Text": "Separate names with commas. Both skills get 1 more Rank."
+            },
+            "3": {
+              "Title": "Shaky hands",
+              "Text": "A debuff for the target. Lockpicking is 3 Ranks lower while it lasts."
+            },
+            "4": {
+              "Title": "Hunting mood",
+              "Text": "Killing a foe gives 2 more Ranks in Javelin for 1 minute."
+            }
+          }
+        },
+        "baseSkillRank": {
+          "Title": "Base Skill Rank",
+          "Summary": "Add Ranks that count as the skill’s own.",
+          "About": "Adds to a skill’s base Rank, as if the crawler had learned it. Use it on a race, a class or a background, where the Ranks are part of the character. Gear and short buffs should use Enhanced Skill Rank. If the crawler does not have the skill, a positive bonus adds it to the sheet.",
+          "Field": {
+            "value": "How many Ranks to add to the base Rank. A minus sign takes Ranks away."
+          },
+          "Example": {
+            "1": {
+              "Title": "A former soldier",
+              "Text": "On a background. The crawler starts with 3 Ranks in Swordsmanship."
+            },
+            "2": {
+              "Title": "Born climbers",
+              "Text": "On a race. Everyone of that race has 2 Ranks in Climbing."
+            },
+            "3": {
+              "Title": "A rounded training",
+              "Text": "On a class. Both named skills get 1 base Rank."
+            }
+          }
+        },
+        "spellRank": {
+          "Title": "Enhanced Spell Rank",
+          "Summary": "Add Ranks to a spell, the way gear and buffs do.",
+          "About": "Adds enhanced Ranks to the spells you name, on top of the Rank the crawler earned. The spell is cast at the higher Rank, so its damage, range and Rank upgrades all improve, up to its Rank cap. Naming a spell the crawler does not know does not teach it: use Inherent Spell for that.",
+          "Field": {
+            "value": "How many Ranks to add. A minus sign takes Ranks away."
+          },
+          "Example": {
+            "1": {
+              "Title": "An apprentice’s wand",
+              "Text": "On a wand. Fireball is cast 1 Rank higher while it is equipped."
+            },
+            "2": {
+              "Title": "A focus for two spells",
+              "Text": "Separate names with commas. Both spells get 2 more Ranks."
+            },
+            "3": {
+              "Title": "Riding the high",
+              "Text": "A Critical Success with Magic Missile gives it 1 more Rank for 1 minute."
+            },
+            "4": {
+              "Title": "Clouded mind",
+              "Text": "A debuff for the target. Fireball is 2 Ranks lower while it lasts."
+            }
+          }
+        },
+        "baseSpellRank": {
+          "Title": "Base Spell Rank",
+          "Summary": "Add Ranks that count as the spell’s own.",
+          "About": "Adds to a spell’s base Rank, as if the crawler had learned it. Use it on a race, a class or a background. Gear and short buffs should use Enhanced Spell Rank. The crawler still has to know the spell.",
+          "Field": {
+            "value": "How many Ranks to add to the base Rank. A minus sign takes Ranks away."
+          },
+          "Example": {
+            "1": {
+              "Title": "A gifted bloodline",
+              "Text": "On a race. Magic Missile has 1 more base Rank for everyone who knows it."
+            },
+            "2": {
+              "Title": "A class that burns things",
+              "Text": "On a class. Fireball has 3 more base Ranks."
+            },
+            "3": {
+              "Title": "Two schools",
+              "Text": "On a background. Both spells get 1 more base Rank."
+            }
+          }
+        },
+        "range": {
+          "Title": "Range",
+          "Summary": "Make skills and spells reach further.",
+          "About": "Adds feet to the range of the skills or spells you name. The new range shows on the item, the spell table and the Action HUD. Only ranges that start with a distance grow: 60 ft becomes 90 ft with 30 more, while Touch, Self, Melee and Sight stay as they are. Several of these rules add up.",
+          "Field": {
+            "target": "The skill or spell to change. Use commas for several, or All for every skill and spell.",
+            "value": "Feet to add to the range. A minus sign shortens it."
+          },
+          "Example": {
+            "1": {
+              "Title": "A long scope",
+              "Text": "On a scope. Everything with a range in feet reaches 30 ft further."
+            },
+            "2": {
+              "Title": "A focused lens",
+              "Text": "Only Fireball reaches 20 ft further."
+            },
+            "3": {
+              "Title": "Thick fog",
+              "Text": "On a spell or item that makes fog. Anyone inside has 30 ft less range on everything. A range never goes below 0."
+            }
+          }
+        },
+        "rankCap": {
+          "Title": "Rank Cap",
+          "Summary": "Let skills or spells go past Rank 15.",
+          "About": "Raises the highest Rank a skill or spell can be advanced to. The normal cap is 15, and this can lift it as far as 20. It only works on a race, a class, a god, or one of their abilities. On gear or a buff it does nothing. The crawler still has to earn the Ranks, and what Ranks past 15 give only starts to count on the Sixth Floor.",
+          "When": "Leave this on Always. A Rank cap comes from who the crawler is, so a buff given by a trigger cannot raise one.",
+          "Field": {
+            "target": "The skill or spell to change. Use commas for several, or All for every skill and spell.",
+            "value": "The new highest Rank, from 16 to 20."
+          },
+          "Example": {
+            "1": {
+              "Title": "A master of one weapon",
+              "Text": "On a class. Swordsmanship can be advanced to Rank 20."
+            },
+            "2": {
+              "Title": "Limitless",
+              "Text": "On a race. Every skill and spell can be advanced to Rank 20."
+            },
+            "3": {
+              "Title": "A small step further",
+              "Text": "On an ability from a class. Both named skills can reach Rank 16."
+            }
+          }
+        },
+        "rollMode": {
+          "Title": "Advantage / Disadvantage",
+          "Summary": "Give Advantage or Disadvantage on rolls.",
+          "About": "Rolls two d20s and keeps the higher (Advantage) or the lower (Disadvantage) on the rolls you choose. It can cover everything of one kind, or only certain skills, spells and weapons. Advantage and Disadvantage cancel each other out, however many there are of each. It can also change the rolls other people make against you.",
+          "Field": {
+            "target": "Which rolls of that kind. All covers every one. Otherwise type skill, spell or weapon names, separated by commas. Attack rolls also understand Ranged, for ranged attacks, and Spells, for magic attacks."
+          },
+          "Example": {
+            "1": {
+              "Title": "Eagle eye",
+              "Text": "On a scope. Ranged attack rolls have Advantage."
+            },
+            "2": {
+              "Title": "Silent shoes",
+              "Text": "On shoes. Stealth checks have Advantage. Other checks are not changed."
+            },
+            "3": {
+              "Title": "Hard to see",
+              "Text": "On a spell. While its buff lasts, anyone attacking you has Disadvantage. When you roll Evade against a mob, you get Advantage instead."
+            },
+            "4": {
+              "Title": "Rattled",
+              "Text": "A Critical Fail on any roll gives you Disadvantage on checks for 1 round."
+            },
+            "5": {
+              "Title": "Second wind",
+              "Text": "When you take health slot damage, you get Advantage on Evade rolls for 1 round. The limit keeps it to once per combat."
+            }
+          }
+        },
+        "dieSize": {
+          "Title": "Die Size",
+          "Summary": "Swap dice for bigger or smaller ones.",
+          "About": "Changes the size of the dice in the rolls you choose, along the line d2, d4, d6, d8, d10, d12, d20. It can move them up or down a number of sizes, or set them all to one size. Every die in the roll changes, so 2d6 becomes 2d8. If several of these rules cover one roll, the largest set size is used first and then the steps are added.",
+          "Field": {
+            "target": "Which rolls to change. Use one of the names below, or the name of a skill, a spell or a weapon. Separate several with commas.",
+            "value": "How the dice change."
+          },
+          "Example": {
+            "1": {
+              "Title": "A sharpened blade",
+              "Text": "On a weapon. Only that weapon’s damage dice go up one size: a d6 becomes a d8."
+            },
+            "2": {
+              "Title": "A helping hand",
+              "Text": "On a charm. When the wearer Intervenes, they roll a d8."
+            },
+            "3": {
+              "Title": "Gentle hands",
+              "Text": "On gloves. Healing dice go up two sizes: a d6 becomes a d10."
+            },
+            "4": {
+              "Title": "Brittle weapons",
+              "Text": "A debuff for the target. All damage dice go down one size."
+            },
+            "5": {
+              "Title": "A favorite spell",
+              "Text": "Name a skill, spell or weapon to change only its dice."
+            }
+          }
+        },
+        "inherentSpell": {
+          "Title": "Inherent Spell",
+          "Summary": "Let someone cast a spell they have not learned.",
+          "About": "Gives a spell the crawler can cast without knowing it, at a Rank you choose. It appears with their inherent spells on the sheet and never costs mana. After it is cast it goes on cooldown. The spell has to exist in the world or in a compendium, because it is looked up by name.",
+          "Field": {
+            "value": "The Rank the spell is cast at.",
+            "cooldown": "How long until it can be cast again, such as 1 hour or 1 day. Type it or pick it with the clock. Blank uses the spell’s own cooldown."
+          },
+          "Example": {
+            "1": {
+              "Title": "A ring with a trick",
+              "Text": "On a ring. The wearer can cast Magic Missile at Rank 3, once an hour."
+            },
+            "2": {
+              "Title": "A natural talent",
+              "Text": "On a race. Everyone of that race can cast Light at Rank 1. The cooldown is blank, so the spell’s own cooldown is used."
+            },
+            "3": {
+              "Title": "Borrowed fire",
+              "Text": "Killing a foe lets you cast Fireball at Rank 5 for 1 round."
+            }
+          }
+        },
+        "attackBonus": {
+          "Title": "Attack Bonus (to hit)",
+          "Summary": "Make attacks more likely to hit.",
+          "About": "Adds to the attack roll of the attacks you choose. You can cover every attack, one kind, only certain skills, spells or weapons, or only attacks with a damage type or tag. It can count only against certain enemies. The line at the top of the box says in plain words what the rule does. On a mob it raises the number crawlers have to Evade. Stacks multiply it.",
+          "Example": {
+            "1": {
+              "Title": "A balanced grip",
+              "Text": "On a weapon or gloves. Every weapon attack gets 1 more to hit."
+            },
+            "2": {
+              "Title": "Trained with javelins",
+              "Text": "Only attacks that use Javelin get 2 more to hit."
+            },
+            "3": {
+              "Title": "A giant slayer",
+              "Text": "All attacks get 3 more to hit against enemies that are Huge, Colossal or Gargantuan. Target the enemy before you attack."
+            },
+            "4": {
+              "Title": "A steady aim",
+              "Text": "Ranged attacks add the Rank of Stealth to hit. When the bonus uses RANK, Use the Rank of says whose Rank it is."
+            },
+            "5": {
+              "Title": "Building momentum",
+              "Text": "Each successful attack gives 1 more to hit with all attacks for 2 rounds. Hitting again starts the time over."
+            }
+          }
+        },
+        "damageBonus": {
+          "Title": "Damage Bonus",
+          "Summary": "Add damage to the attacks you choose.",
+          "About": "Adds damage to every attack it covers. The damage can be a number, dice, or a skill’s Rank die, and can have its own damage type. You can cover every attack, one kind, only certain skills, spells or weapons, or only attacks with a damage type or tag. It can count only against certain enemies, such as bosses or Undead. It can also make those attacks ignore DR. The line at the top of the box says in plain words what the rule does. Stacks multiply the damage.",
+          "Example": {
+            "1": {
+              "Title": "A flaming oil",
+              "Text": "On an oil you use up. For 10 minutes, your weapon attacks deal an extra 1d6 Fire damage."
+            },
+            "2": {
+              "Title": "A ring for javelins",
+              "Text": "Only attacks that use Javelin deal 1d6 more. You can drop a skill, spell or weapon on the names field to add it."
+            },
+            "3": {
+              "Title": "A pyromancer’s ring",
+              "Text": "Spells that deal Fire damage deal 2 more. Other spells are not changed."
+            },
+            "4": {
+              "Title": "A hunter’s blade",
+              "Text": "Weapon attacks deal 1d8 more Holy damage, but only against bosses and Elites that are Undead. Every box you fill in has to match."
+            },
+            "5": {
+              "Title": "A desperate strike",
+              "Text": "While at half health or less, melee attacks deal 1d8 more and ignore DR."
+            }
+          }
+        },
+        "explodingDamage": {
+          "Title": "Exploding Damage",
+          "Summary": "Let damage dice roll again on their highest number.",
+          "About": "Every damage die of the attacks you choose can explode: when it lands on its highest number, it is rolled again and added, and the new die can explode too. That covers the attack’s own dice, the dice a Critical adds, Rank dice and dice from Damage Bonuses. The rule can count only against certain enemies. Healing never explodes. To explode one attack’s dice without a rule, put ! after them in its formula, such as 2d6!.",
+          "Example": {
+            "1": {
+              "Title": "A ring of wild fire",
+              "Text": "Spells that deal Fire damage explode."
+            },
+            "2": {
+              "Title": "A volatile hammer",
+              "Text": "Every weapon attack explodes."
+            },
+            "3": {
+              "Title": "A favorite skill",
+              "Text": "Only attacks that use Javelin explode."
+            },
+            "4": {
+              "Title": "Nothing to lose",
+              "Text": "All attacks explode while the attacker is at half health or less."
+            },
+            "5": {
+              "Title": "On a roll",
+              "Text": "After a Critical Success, all your attacks explode for 1 round."
+            }
+          }
+        },
+        "armorPiercing": {
+          "Title": "Armor Piercing",
+          "Summary": "Make one weapon, skill or spell ignore DR.",
+          "About": "Attacks made with the item this rule is on ignore the target’s DR. It has nothing to fill in: where you put it is what matters. On a weapon, only that weapon pierces. On a skill, every attack that uses the skill pierces. On anything else, such as a ring or a buff, it does nothing: there, use a Damage Bonus with Ignores DR set to Yes. The effect has to be On self, and a weapon has to be equipped.",
+          "When": "Leave this on Always. The rule marks the item it is on, and a buff given by a trigger is not on any item. To pierce for a while, use a Damage Bonus with Ignores DR set to Yes.",
+          "Example": {
+            "1": {
+              "Title": "A piercing spear",
+              "Text": "On a spear. Only attacks made with that spear ignore DR."
+            },
+            "2": {
+              "Title": "A skill that learns to pierce",
+              "Text": "On a skill. The effect needs Rank 10, so from then on, every attack that uses the skill ignores DR."
+            },
+            "3": {
+              "Title": "A fine needle",
+              "Text": "On a weapon. Its attacks ignore DR. The second rule makes its damage dice one size smaller, as the price."
+            }
+          }
+        },
+        "dr": {
+          "Title": "Damage Reduction",
+          "Summary": "Take less damage from every hit.",
+          "About": "Adds to Damage Reduction, which is taken off each hit before it reaches health. Use it for buffs, trinkets and tough skin. Armor has its own DR box, so armor does not need this rule. Attacks with Armor Piercing skip DR, and so does the damage debuffs deal at Clean Up.",
+          "Field": {
+            "value": "How much DR to add. A minus sign lowers it."
+          },
+          "Example": {
+            "1": {
+              "Title": "Stone skin",
+              "Text": "On a spell cast on yourself. The caster has 3 more DR while it lasts."
+            },
+            "2": {
+              "Title": "Rusted through",
+              "Text": "A debuff for the target. The target has 2 less DR."
+            },
+            "3": {
+              "Title": "Bracing",
+              "Text": "When you are hit, you get 2 more DR for 1 round. With the timing before it resolves, it already counts against that hit."
+            },
+            "4": {
+              "Title": "Thick hide",
+              "Text": "On a race. Everyone of that race has 1 more DR."
+            }
+          }
+        },
+        "resistance": {
+          "Title": "Damage Type Resistance",
+          "Summary": "Take half damage from a damage type.",
+          "About": "Halves damage of the type you pick, after DR. If a hit has several types, only this type’s share is halved. Two resistances to the same type do not add up. Resistance and vulnerability to the same type cancel out.",
+          "Example": {
+            "1": {
+              "Title": "A fireproof coat",
+              "Text": "On a coat. The wearer takes half damage from Fire."
+            },
+            "2": {
+              "Title": "Tough all over",
+              "Text": "On a powerful spell. Damage of every type is halved for 1 round."
+            },
+            "3": {
+              "Title": "Quick to adapt",
+              "Text": "After you take health slot damage, you take half damage from Ice for 1 minute."
+            },
+            "4": {
+              "Title": "Fire and ice",
+              "Text": "A rule covers one type. For two types, add the rule twice."
+            }
+          }
+        },
+        "vulnerability": {
+          "Title": "Damage Type Vulnerability",
+          "Summary": "Take double damage from a damage type.",
+          "About": "Doubles damage of the type you pick, after DR. If a hit has several types, only this type’s share is doubled. Use it for a mob’s weak spot, or as the price of something good. Resistance and vulnerability to the same type cancel out.",
+          "Example": {
+            "1": {
+              "Title": "Dry as paper",
+              "Text": "On an ability a mob has. It takes double damage from Fire."
+            },
+            "2": {
+              "Title": "Soaked",
+              "Text": "On a water spell. Its target takes double damage from Electric while the debuff lasts."
+            },
+            "3": {
+              "Title": "Off guard",
+              "Text": "A Critical Fail on any roll makes you take double damage from everything for 1 round."
+            }
+          }
+        },
+        "immunity": {
+          "Title": "Damage Type Immunity",
+          "Summary": "Take no damage from a damage type.",
+          "About": "Damage of the type you pick does nothing. If a hit has several types, the other types still count. It beats both resistance and vulnerability to the same type.",
+          "Example": {
+            "1": {
+              "Title": "Born of fire",
+              "Text": "On a race, or on an ability a mob has. Fire never hurts it."
+            },
+            "2": {
+              "Title": "A sealed mask",
+              "Text": "On a mask. The wearer takes no Poison damage while it is equipped."
+            },
+            "3": {
+              "Title": "A moment untouched",
+              "Text": "After a critical hit lands on you, nothing can damage you for 1 round. The limit keeps it to once per floor."
+            }
+          }
+        },
+        "conditionImmunity": {
+          "Title": "Condition Immunity",
+          "Summary": "Stop a debuff from ever landing.",
+          "About": "The owner cannot get the debuff you pick. If they already have it, it is removed at once, and the System AI says so in chat. Each rule covers one debuff, so add it again for another.",
+          "Example": {
+            "1": {
+              "Title": "An iron stomach",
+              "Text": "On a race or a charm. The crawler cannot be Poisoned."
+            },
+            "2": {
+              "Title": "A steady helmet",
+              "Text": "On a helmet. The wearer cannot be Stunned while it is equipped."
+            },
+            "3": {
+              "Title": "Fearless for now",
+              "Text": "Killing a foe removes Terrified and keeps it off for 1 minute."
+            }
+          }
+        },
+        "magicDamageCap": {
+          "Title": "Magic Damage Cap",
+          "Summary": "Keep strong magic from hitting any harder than weak magic.",
+          "About": "Limits damage from magic to what the attack would deal at Rank 1. The card rolls that smaller damage beside the real one, and the owner takes whichever is lower. It is strongest against high-Rank spells and does nothing against weapons.",
+          "Example": {
+            "1": {
+              "Title": "Spell-worn armor",
+              "Text": "On armor. Spells deal no more than their Rank 1 damage to the wearer."
+            },
+            "2": {
+              "Title": "A null field",
+              "Text": "On a spell or item with an area. Everyone inside is protected from strong skills and spells alike."
+            },
+            "3": {
+              "Title": "Bracing for more",
+              "Text": "When you take health slot damage, magic damage from skills is capped for 1 round."
+            }
+          }
+        },
+        "areaDamageHalf": {
+          "Title": "Half Area Damage",
+          "Summary": "Take half damage from area attacks.",
+          "About": "Halves the damage of any attack that hits an area, such as an explosion or a cone of fire. The damage is halved first, before shields, DR and resistances. It has nothing to fill in.",
+          "Example": {
+            "1": {
+              "Title": "A blast coat",
+              "Text": "On a coat. The wearer takes half damage from every area attack."
+            },
+            "2": {
+              "Title": "Duck!",
+              "Text": "Being targeted by an attack halves area damage for 1 round. The limit keeps it to once per round."
+            },
+            "3": {
+              "Title": "A demolition suit",
+              "Text": "On a suit. The damage is halved for hitting an area, and what is left of any Fire damage is halved again."
+            }
+          }
+        },
+        "evadeFailGuard": {
+          "Title": "No Extra Damage on Failed Evades",
+          "Summary": "Take no extra damage for a bad Evade roll.",
+          "About": "A Major or Critical Fail on an Evade roll normally makes the hit worse. With this rule, the owner just takes the normal damage. A Critical Fail can still cause its injury after the fight. It has nothing to fill in.",
+          "Example": {
+            "1": {
+              "Title": "Nothing to bruise",
+              "Text": "On a race. A bad Evade roll never makes a hit worse."
+            },
+            "2": {
+              "Title": "A padded vest",
+              "Text": "On a vest. It works while the vest is equipped."
+            },
+            "3": {
+              "Title": "Learning the hard way",
+              "Text": "After you take health slot damage, your bad Evade rolls stop making hits worse for 1 minute."
+            }
+          }
+        },
+        "slotCap": {
+          "Title": "Health Slot Cap",
+          "Summary": "Limit how much one hit can take.",
+          "About": "One hit can take no more than this many health slots, whatever its damage. You choose which hits it covers and how good an attack has to be to get past it. The damage card says when the cap held. It makes small creatures tougher than they look, because they have to be worn down.",
+          "Example": {
+            "1": {
+              "Title": "Slippery",
+              "Text": "On an ability a small mob has. A melee hit takes at most 1 slot, unless it is an Amazing Success or better."
+            },
+            "2": {
+              "Title": "A stubborn boss",
+              "Text": "On an ability a boss has. No hit ever takes more than 3 slots, not even a Critical Success."
+            },
+            "3": {
+              "Title": "Hard to pin down",
+              "Text": "On a cloak. Ranged hits take at most 2 slots, unless they are a Critical Success."
+            },
+            "4": {
+              "Title": "A last stand",
+              "Text": "When you start Dying, hits take at most 1 slot for 1 round. The limit keeps it to once per floor."
+            }
+          }
+        },
+        "healthBonus": {
+          "Title": "Health Bonus",
+          "Summary": "Make health slots harder to lose.",
+          "About": "Adds health to the health slots you name. Each slot normally holds as much as the CON modifier, and a hit has to deal that much to take the slot. A crawler has 10 slots, numbered 1 to 10: slot 10 is lost first, and slot 1 last. Naming only some of them lets you make a crawler tough at the start of a fight or hard to finish off.",
+          "Field": {
+            "target": "The slots to change, from 1 to 10, separated by commas. Slot 10 is lost first and slot 1 last.",
+            "value": "How much more each of those slots holds: a number, or a formula with F for the floor, such as F or F+1."
+          },
+          "Example": {
+            "1": {
+              "Title": "A sturdy build",
+              "Text": "On a race. Every slot holds 1 more."
+            },
+            "2": {
+              "Title": "Hard to finish off",
+              "Text": "On a charm. The last three slots each hold 5 more."
+            },
+            "3": {
+              "Title": "Growing with the dungeon",
+              "Text": "The first slot to go holds as much more as the floor number: 4 more on the fourth floor."
+            },
+            "4": {
+              "Title": "Bled thin",
+              "Text": "A debuff for the target. The first five slots to go each hold 2 less."
+            }
+          }
+        },
+        "conditionShield": {
+          "Title": "Shield",
+          "Summary": "Give a shield that soaks up damage.",
+          "About": "Gives temporary shield slots that take damage before health does. Each slot soaks up to a set amount. When the last one is used up, the effect ends by itself. The effect sheet shows how many are left. The rule has to be on an effect that lands on the actor, such as a spell cast on yourself, a potion or a buff from a trigger. On gear that is only worn, it does nothing without a trigger.",
+          "Example": {
+            "1": {
+              "Title": "A ward",
+              "Text": "On a spell. Casting it gives you 3 slots that each soak up 10 damage. What is left of them ends after 10 minutes."
+            },
+            "2": {
+              "Title": "As strong as its caster",
+              "Text": "A stat code uses that stat’s modifier. This gives one slot for each point of INT modifier, and each soaks as much as the CON modifier."
+            },
+            "3": {
+              "Title": "A bark shell",
+              "Text": "It gives 2 slots of 15. Magic goes straight through them."
+            },
+            "4": {
+              "Title": "A cloak that reacts",
+              "Text": "On a cloak. Being critically hit gives 1 slot of 20, no more than once per combat."
+            }
+          }
+        },
+        "regenPerRound": {
+          "Title": "Health Regeneration",
+          "Summary": "Heal a little, again and again.",
+          "About": "Heals health slots every so often, for as long as the effect lasts. It counts game time, so it works in a fight, while exploring and during a rest. Healing is in whole slots out of 10. A skill or spell can heal faster once its Rank is high enough.",
+          "Field": {
+            "value": "How many health slots each time: a whole number, or a percentage of the 10 slots, such as 20% for 2.",
+            "interval": "How often it happens, such as 1 round, 10 minutes or 1 hour. Blank means every round.",
+            "fastInterval": "A shorter time, used once the Rank in the next box is reached. Leave it blank for none.",
+            "fastStat": "When the Rank of the skill or spell this effect is on reaches this stat’s modifier, the faster time is used. A dash means never."
+          },
+          "Example": {
+            "1": {
+              "Title": "A slow mend",
+              "Text": "On a race. It heals 1 slot every 10 minutes."
+            },
+            "2": {
+              "Title": "A good meal",
+              "Text": "On a meal. Whoever eats it heals 2 slots every hour for 4 hours."
+            },
+            "3": {
+              "Title": "A healing trance",
+              "Text": "On a spell cast on yourself. It heals a fifth of the health bar (2 slots) every round for 3 rounds."
+            },
+            "4": {
+              "Title": "A gift that grows",
+              "Text": "On a skill. It heals 1 slot an hour, or 1 every 10 minutes once the skill’s Rank reaches the CON modifier."
+            }
+          }
+        },
+        "mana": {
+          "Title": "Mana",
+          "Summary": "Raise or lower max mana.",
+          "About": "Adds to max mana, which is normally the same as INT. It gives room for more mana but does not fill it: the crawler still has to get the mana back. When the effect ends, max mana goes back to what it was. To restore mana, use Mana Regeneration or a Reward.",
+          "Field": {
+            "value": "How much to add to max mana. A minus sign lowers it."
+          },
+          "Example": {
+            "1": {
+              "Title": "A crystal pendant",
+              "Text": "On a pendant. The wearer has 5 more max mana."
+            },
+            "2": {
+              "Title": "Drained",
+              "Text": "A debuff for the target. The target has 10 less max mana while it lasts."
+            },
+            "3": {
+              "Title": "A born caster",
+              "Text": "On a race. Everyone of that race has 3 more max mana."
+            }
+          }
+        },
+        "manaPerRound": {
+          "Title": "Mana Regeneration",
+          "Summary": "Get mana back, again and again.",
+          "About": "Restores mana every so often, for as long as the effect lasts. It counts game time, so it works in a fight, while exploring and during a rest, and stops at max mana. The amount can be a number, a stat’s modifier or a share of max mana. A skill or spell can restore faster once its Rank is high enough.",
+          "Field": {
+            "value": "How much mana each time: a number, a stat code such as INT for that stat’s modifier, or a percentage of max mana, such as 10%.",
+            "interval": "How often it happens, such as 1 round, 10 minutes or 1 hour. Blank means every round.",
+            "fastInterval": "A shorter time, used once the Rank in the next box is reached. Leave it blank for none.",
+            "fastStat": "When the Rank of the skill or spell this effect is on reaches this stat’s modifier, the faster time is used. A dash means never."
+          },
+          "Example": {
+            "1": {
+              "Title": "A steady drip",
+              "Text": "On a ring. It restores 1 mana every minute."
+            },
+            "2": {
+              "Title": "A clear mind",
+              "Text": "On a spell cast on yourself. For an hour, it restores as much mana as the INT modifier every 10 minutes."
+            },
+            "3": {
+              "Title": "A battle draught",
+              "Text": "On a potion. It restores a tenth of max mana each round for 3 rounds."
+            },
+            "4": {
+              "Title": "A gift that grows",
+              "Text": "On a skill. It restores 2 mana every 10 minutes, or every minute once the skill’s Rank reaches the INT modifier."
+            }
+          }
+        },
+        "applyCondition": {
+          "Title": "Apply Condition",
+          "Summary": "Give someone a debuff or a buff when something happens.",
+          "About": "Puts a condition on you or on the other side when the trigger you pick goes off. Use it for swords that set people on fire, armor that poisons whoever touches it, and buffs you earn by doing something well. The condition can be a standard debuff or one you made yourself. The effect that holds this rule must work for its owner, so leave its Applies on On self, even when the condition is for your target. Immunities still count.",
+          "Field": {
+            "stacks": "How many stacks to give. It only matters for conditions that stack, such as Poisoned.",
+            "target": "Who gets the condition."
+          },
+          "Example": {
+            "1": {
+              "Title": "A burning sword",
+              "Text": "On a sword. A Critical Success with it sets the target on fire once the damage lands."
+            },
+            "2": {
+              "Title": "Poisoned spines",
+              "Text": "On armor. Whoever hits the wearer is Poisoned once the damage lands."
+            },
+            "3": {
+              "Title": "Swinging too hard",
+              "Text": "On a heavy weapon. A Critical Fail with it leaves you Staggered."
+            },
+            "4": {
+              "Title": "A deep wound",
+              "Text": "On a dagger. A successful hit gives 2 stacks of Blood Trail, no more than once per round."
+            },
+            "5": {
+              "Title": "Worthy prey",
+              "Text": "Killing a foe of at least your level makes you Enraged."
+            }
+          }
+        },
+        "reduceCondition": {
+          "Title": "Reduce Condition",
+          "Summary": "Cure a condition, or take stacks off it.",
+          "About": "The opposite of Apply Condition. It takes stacks off a condition, and removes it when the last one goes. With When on Always, it acts once, as soon as the effect is given: that is how an antidote or a healing skill works. With a trigger, it acts each time the trigger goes off.",
+          "When": "On Always, it acts once, when the effect is given or the item is used. With a trigger, it acts each time the trigger goes off.",
+          "Field": {
+            "target": "Whose condition it is. With no trigger, Yourself is whoever gets the effect, and The other side is whoever gave it."
+          },
+          "Example": {
+            "1": {
+              "Title": "An antidote",
+              "Text": "On a consumable. Using it takes 1 stack of Poisoned off the one who drinks it."
+            },
+            "2": {
+              "Title": "Put out the flames",
+              "Text": "On a spell. Whoever it is given to stops burning, whatever the stacks."
+            },
+            "3": {
+              "Title": "Back in the fight",
+              "Text": "An Amazing Success on any roll clears Terrified from you."
+            },
+            "4": {
+              "Title": "Closing up",
+              "Text": "At each Clean Up, 1 stack of Blood Trail comes off you."
+            }
+          }
+        },
+        "rollCheck": {
+          "Title": "Roll Check for a Reward",
+          "Summary": "Roll a skill when something happens, and win something for doing well.",
+          "About": "When the trigger goes off, the system rolls a skill for the owner against the floor’s difficulty and posts it in chat. If the result is good enough, the reward is given. Use it when a reward should not be certain, such as showing off for the crowd after a kill. If the crawler does not have the skill, it is a plain d20 with nothing added.",
+          "Field": {
+            "skill": "The skill or spell to roll. The crawler should have it on their sheet.",
+            "amount": "How much to give: a number, or simple math with F for the floor, such as 5*F."
+          },
+          "Example": {
+            "1": {
+              "Title": "Playing to the crowd",
+              "Text": "After a kill, roll Performance. An Amazing Success or better gives 1 Popularity."
+            },
+            "2": {
+              "Title": "Light fingers",
+              "Text": "After a kill, roll Pickpocket. Any success finds gold: 10 for each floor."
+            },
+            "3": {
+              "Title": "A deep breath",
+              "Text": "When you take health slot damage, roll Meditation. An Amazing Success heals 1 slot, no more than once per combat."
+            }
+          }
+        },
+        "reward": {
+          "Title": "Reward",
+          "Summary": "Give gold, mana, healing or fame when something happens.",
+          "About": "Gives something each time the trigger goes off, with no roll. It can also be a cost: Lose Health Bar slots takes health from the owner, past DR and shields. Use the limit to keep a good reward from being given over and over. Mana stops at max mana, and healing stops at full health.",
+          "Field": {
+            "amount": "How much to give: a number, or simple math with F for the floor, such as 5*F. Health is counted in Health Bar slots."
+          },
+          "Example": {
+            "1": {
+              "Title": "Bounty hunter",
+              "Text": "Each kill gives gold: 5 for each floor."
+            },
+            "2": {
+              "Title": "Vampire blade",
+              "Text": "On a sword. A Critical Success with it heals 1 Health Bar slot once the damage lands."
+            },
+            "3": {
+              "Title": "Reckless power",
+              "Text": "On a skill. Every successful attack with it costs you 1 Health Bar slot."
+            },
+            "4": {
+              "Title": "Eat the spark",
+              "Text": "Each foe you kill with a spell called Fireball gives back 3 mana."
+            },
+            "5": {
+              "Title": "Crowd favorite",
+              "Text": "The first kill each day gives 1 AI Favor."
+            }
+          }
+        },
+        "note": {
+          "Title": "Note",
+          "Summary": "Put a reminder in chat when something happens.",
+          "About": "Adds your text to the chat card when the trigger goes off, or posts it as a new message if there is no card. Nothing else happens. Use it for anything the system cannot do by itself, such as rolling on a table, making the GM choose something, or telling a joke at the right moment.",
+          "Example": {
+            "1": {
+              "Title": "A cracked amulet",
+              "Text": "A critical hit on the wearer reminds the table to roll for a curse."
+            },
+            "2": {
+              "Title": "A talking sword",
+              "Text": "On a sword. It has something to say after every Critical Fail made with it."
+            },
+            "3": {
+              "Title": "Ticking down",
+              "Text": "Each Clean Up reminds everyone what is about to happen."
+            },
+            "4": {
+              "Title": "A one-time offer",
+              "Text": "The first time each floor that you start Dying, the text tells the GM to offer a deal."
+            }
+          }
+        },
+        "adoptForm": {
+          "Title": "Adopt a race or class",
+          "Summary": "Take on another race or class for a while.",
+          "About": "Lets the owner borrow the abilities of another race or class: a shapeshifter, a mimic, or an actor who plays a new role each floor. The owner picks and ends forms in the Forms section of the Abilities tab. The inputs decide where the choices come from, which parts come along, and how long a form lasts.",
+          "When": "Leave this on Always for an item, a skill, a race or a class. The owner decides when to change.",
+          "Example": {
+            "1": {
+              "Title": "A shapeshifter",
+              "Text": "On a skill. The owner turns into races they have learned, with everything included, until they change back."
+            },
+            "2": {
+              "Title": "A new role each floor",
+              "Text": "On a class. Each floor, the owner picks one of 3 random classes and keeps it until the next floor."
+            },
+            "3": {
+              "Title": "A shaky disguise",
+              "Text": "On a skill. The stats and skills never change, and each benefit comes along only on a 4 or more on a d6."
+            },
+            "4": {
+              "Title": "A master of masks",
+              "Text": "On a skill. It starts with learned races only. From Rank 10 any race will do, and from Rank 15 skills ranked up in a form are kept."
+            }
+          }
+        },
+        "hotlist": {
+          "Title": "Hotlist Slots",
+          "Summary": "Give a crawler more or fewer hotlist slots.",
+          "About": "Adds to the number of items a crawler can keep on their hotlist, which is 10 to start with. Only crawlers have a hotlist.",
+          "Field": {
+            "value": "How many slots to add. A minus sign takes slots away."
+          },
+          "Example": {
+            "1": {
+              "Title": "A bandolier",
+              "Text": "On a belt. The wearer has 2 more hotlist slots."
+            },
+            "2": {
+              "Title": "Heavy mittens",
+              "Text": "On gloves. The wearer has 3 fewer hotlist slots."
+            },
+            "3": {
+              "Title": "A tidy mind",
+              "Text": "On a class. Its crawlers have 1 more hotlist slot."
+            }
+          }
+        },
+        "extraActions": {
+          "Title": "Extra Actions",
+          "Summary": "Give more or fewer Actions each round.",
+          "About": "Adds Actions each round, on top of the usual 2 for a crawler. It also works for mobs, pets and minions. A crawler can never lose more than one. An extra Action is one of the strongest things an effect can give, so it is best kept short or rare.",
+          "Field": {
+            "value": "How many Actions to add. A minus sign takes Actions away."
+          },
+          "Example": {
+            "1": {
+              "Title": "A burst of speed",
+              "Text": "On a spell cast on yourself. The caster has 1 more Action for 1 round."
+            },
+            "2": {
+              "Title": "Weighed down",
+              "Text": "A debuff for the target. The target has 1 Action fewer."
+            },
+            "3": {
+              "Title": "Blood in the air",
+              "Text": "A kill gives 1 more Action for 1 round, no more than once per combat."
+            }
+          }
+        },
+        "cleanupDamage": {
+          "Title": "Clean Up Damage",
+          "Summary": "Hurt someone at the end of every round.",
+          "About": "Deals damage to whoever has the effect at each Clean Up, for as long as it lasts. Stacks multiply it, and DR does not lower it. The rule has to be on a condition that lands on someone, such as an effect set to On target. The standard debuffs that hurt over time, such as Burned, already have this built in.",
+          "Field": {
+            "formula": "The damage each round: a number or dice, with F for the floor, such as 1d6+F.",
+            "types": "The type of the damage. Type it, or tick types in the list. Use commas for several, or leave it blank for none."
+          },
+          "Example": {
+            "1": {
+              "Title": "Acid",
+              "Text": "On an acid spell. Its target takes 1d6 plus the floor number in Acid damage each round, for 3 rounds."
+            },
+            "2": {
+              "Title": "Swarmed",
+              "Text": "A debuff that stacks, up to 5 times. Each stack deals 1d4 Piercing damage a round, so 3 stacks deal 3 times as much."
+            },
+            "3": {
+              "Title": "A burning toxin",
+              "Text": "Damage with two types is split evenly between them, so a resistance to one only halves that half."
+            },
+            "4": {
+              "Title": "The price of power",
+              "Text": "On a spell that gives you a strong buff. It costs you 5 damage each round it lasts."
+            }
+          }
+        },
+        "lightOrb": {
+          "Title": "Light",
+          "Summary": "Make a token shine.",
+          "About": "The token gives off light while the effect lasts, and its own light comes back afterwards. On gear, the light is on while the item is equipped. Give the effect a Duration to make a torch: it starts unlit, burns down on the game clock while it is lit, and is used up when the time runs out. If there are several lights, the brightest one is used.",
+          "Field": {
+            "bright": "How far the bright light reaches, in feet.",
+            "dim": "How far the outer light reaches, in feet, measured from the token. It is never less than the first number.",
+            "range": "Only for a light orb you can move around: how far it can go from its caster, in feet. It does not change the light. Leave it at 0 for anything else."
+          },
+          "Example": {
+            "1": {
+              "Title": "A lantern",
+              "Text": "On a lantern. While it is equipped, it gives 20 ft of bright light and dim light out to 40 ft."
+            },
+            "2": {
+              "Title": "A torch",
+              "Text": "On a torch. Light it from the token HUD, and it burns for an hour. A torch comes unlit."
+            },
+            "3": {
+              "Title": "A floating light",
+              "Text": "On a spell that makes a light orb. It can be moved up to 30 ft from its caster."
+            },
+            "4": {
+              "Title": "Glowing with pride",
+              "Text": "A Critical Success makes you glow for 1 minute."
+            }
+          }
+        },
+        "darkOrb": {
+          "Title": "Dark",
+          "Summary": "Make a token give off darkness.",
+          "About": "Works like Light, but the token gives off darkness, which dims or blacks out the light around it. The token’s own light comes back when the effect ends. If someone has both a Light and a Dark rule, the darkness wins.",
+          "Field": {
+            "bright": "How far the full darkness reaches, in feet.",
+            "dim": "How far the outer gloom reaches, in feet, measured from the token. It is never less than the first number.",
+            "range": "Only for a dark orb you can move around: how far it can go from its caster, in feet. Leave it at 0 for anything else."
+          },
+          "Example": {
+            "1": {
+              "Title": "A shadow cloak",
+              "Text": "On a cloak. The wearer is surrounded by 10 ft of darkness."
+            },
+            "2": {
+              "Title": "A floating shadow",
+              "Text": "On a spell that makes a dark orb. It can be moved up to 40 ft from its caster."
+            },
+            "3": {
+              "Title": "Lights out",
+              "Text": "When you are hit, darkness spreads 15 ft around you for 1 round."
+            }
+          }
+        },
+        "raiseMinion": {
+          "Title": "Raise as Minion",
+          "Summary": "Raise a fallen mob to fight for you.",
+          "About": "Turns a mob, usually a dead one, into its caster’s minion. It gets up with half its health slots and fights on the crawlers’ side, and the caster’s players can move it and roll for it. When it dies again or the effect ends, it goes back to being the mob it was. Put the rule on an effect set to On target, and apply that to the mob. It has nothing to fill in.",
+          "When": "Leave this on Always. The mob rises as soon as the condition lands on it.",
+          "Example": {
+            "1": {
+              "Title": "Raise the dead",
+              "Text": "On a spell. Give it to a dead mob, and it gets up as your minion. It serves you for 10 minutes."
+            },
+            "2": {
+              "Title": "An angry servant",
+              "Text": "On a spell. The minion deals 1d6 more Necrotic damage with its attacks while it serves you."
+            },
+            "3": {
+              "Title": "A glowing thrall",
+              "Text": "On a spell. The minion lights up the room as it walks."
+            }
+          }
+        },
+        "clockworkCopies": {
+          "Title": "Copies of a pet or minion",
+          "Summary": "Split a pet or minion into several.",
+          "About": "When the effect lands on a pet or a minion, copies of its token appear beside it and join the fight. Each copy needs its own command. A copy that runs out of health explodes, and all of them explode when the effect ends. It works only on pets and minions, so put it on a spell’s effect set to On target.",
+          "When": "Leave this on Always. The copies appear as soon as the effect lands on a pet or minion.",
+          "Field": {
+            "copies": "How many extra tokens appear, not counting the pet or minion itself. At least 1."
+          },
+          "Example": {
+            "1": {
+              "Title": "Two of a kind",
+              "Text": "On a spell. The pet it lands on gets 1 copy."
+            },
+            "2": {
+              "Title": "A small army",
+              "Text": "On a spell. The pet it lands on gets 2 copies, so there are 3 in all."
+            },
+            "3": {
+              "Title": "Far too many",
+              "Text": "On a rare spell. The minion it lands on gets 5 copies. The Duration is short, because each of them explodes at the end."
+            }
+          }
+        },
+        "custom": {
+          "Title": "Custom",
+          "Summary": "Change anything else, if you know its key.",
+          "About": "Changes a value on the actor directly, for anything the other rules do not cover. You need to know the key: the path to the value in the actor’s data. It is also a handy way to paste a rule: add a Custom rule, click its JSON button, and paste an example from one of these guides over what is there. If the JSON is one of the other rules, the box turns into that rule.",
+          "Field": {
+            "key": "What to change: a path in the actor’s data, such as system.dr.bonus, or a name for one of the crawlspace types.",
+            "type": "How the value is used.",
+            "value": "The value to use. What fits depends on the key and the type."
+          },
+          "Example": {
+            "1": {
+              "Title": "Twice as tough",
+              "Text": "On a spell cast on yourself. The factor multiplies all of your DR, armor included, so DR is doubled."
+            },
+            "2": {
+              "Title": "No help from gear",
+              "Text": "A debuff for the target. Every bonus to Evade from gear and effects is ignored. The DEX modifier still counts, and so do Evade Buffs typed on the sheet."
+            },
+            "3": {
+              "Title": "At least this fast",
+              "Text": "On boots. If the wearer’s bonus to Move is under 10 ft, it becomes 10 ft. If it is already higher, nothing changes."
+            },
+            "4": {
+              "Title": "A limit on speed",
+              "Text": "On a spell or item with an area. Nobody inside gets any bonus to Step, but a penalty still counts."
+            }
+          }
+        }
+      }
     }
   }
 }

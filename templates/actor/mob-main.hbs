@@ -43,7 +43,7 @@
   <section class="crawl-table">
     <div class="table-head plain-head pf-bar">
       <span class="head-name">{{localize "CRAWLSPACE.Section.Attacks"}}</span>
-      <span class="head-controls">{{#if (and editable canAddAttack)}}<a data-action="addAttack"><i class="fa-solid fa-plus"></i> {{localize "CRAWLSPACE.Attack.Add"}}</a>{{/if}}</span>
+      <span class="head-controls">{{#if mobCrawler}}<a data-action="openHotlist" data-tooltip="{{localize 'CRAWLSPACE.Mob.OpenHotlist'}}" aria-label="{{localize 'CRAWLSPACE.Mob.OpenHotlist'}}"><i class="fa-solid fa-bolt"></i></a> {{/if}}{{#if (and editable canAddAttack)}}<a data-action="addAttack"><i class="fa-solid fa-plus"></i> {{localize "CRAWLSPACE.Attack.Add"}}</a>{{/if}}</span>
     </div>
     <ol class="table-rows">
       {{#each attacks as |attack|}}
@@ -75,7 +75,29 @@
           <div class="row-description">{{{attack.notesHtml}}}</div>
         </div>
       </li>
-      {{else}}<li class="empty">—</li>{{/each}}
+      {{else}}{{#unless mobCrawler}}<li class="empty">—</li>{{/unless}}{{/each}}
+      {{#if mobCrawler}}
+      {{!-- From its equipped weapons, attack skills, hotlist and Unarmed Combat, as on a crawler's sheet (actors/attacks.ts attackRows). --}}
+      {{#each autoAttacks as |attack|}}
+      <li class="pf-strike auto-attack" data-attack-id="{{attack.id}}">
+        <div class="strike-main">
+          <img class="strike-icon row-img" src="{{attack.img}}" alt="">
+          <div class="strike-body">
+            <div class="strike-title">
+              <span class="row-name">{{attack.name}}{{> "systems/crawlspace/templates/actor/cooldown-badge.hbs" cooldown=attack.cooldown}}</span>
+              {{#if attack.tags.length}}<span class="pf-tags">{{#each attack.tags}}<span class="pf-tag">{{this}}</span>{{/each}}</span>{{/if}}
+            </div>
+            <div class="strike-buttons">
+              <button type="button" class="strike-attack" data-action="attackRoll" data-tooltip="{{attack.modifiers}}">{{localize "CRAWLSPACE.Attack.Attack"}} {{attack.toHit}}</button>
+              <button type="button" data-action="attackDamage" data-tier="normal" data-tooltip="{{attack.types}}"><i class="fa-solid fa-burst"></i> {{#if attack.damage}}{{attack.damage}}{{else}}{{localize "CRAWLSPACE.Attack.Damage"}}{{/if}}</button>
+              <button type="button" data-action="attackDamage" data-tier="critical"><i class="fa-solid fa-star"></i> {{localize "CRAWLSPACE.Attack.Critical"}}</button>
+            </div>
+          </div>
+          {{#if @root.editable}}<span class="row-controls"><a data-action="editAutoAttack" data-tooltip="{{localize 'CRAWLSPACE.Mob.EditAutoAttack'}}"><i class="fa-solid fa-pen-to-square"></i></a></span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+      {{/if}}
     </ol>
   </section>
   {{/if}}
@@ -133,6 +155,57 @@
       </li>
       {{else}}<li class="empty">—</li>{{/each}}
     </ol>
+  </section>
+  {{/if}}
+
+  {{#if mobCrawler}}
+  <section class="mob-skills">
+    {{> "systems/crawlspace/templates/actor/filter-bar.hbs" table="mobSkills" categories=skillKinds stats=false checks=false}}
+    <div class="crawl-table mob-skill-table" data-filter-scope="mobSkills">
+      <div class="mob-skill-title">
+        <span>{{localize "CRAWLSPACE.Pet.Skills"}}</span>
+        <span class="head-controls">
+          <a data-action="openHotlist" data-tooltip="{{localize 'CRAWLSPACE.Mob.OpenHotlist'}}" aria-label="{{localize 'CRAWLSPACE.Mob.OpenHotlist'}}"><i class="fa-solid fa-bolt"></i></a>
+          {{#if editable}}<a class="crawl-browse" data-browse="skills" data-tooltip="{{localize 'CRAWLSPACE.Pet.SkillsFromDatabase'}}"><i class="fa-solid fa-magnifying-glass"></i> {{localize "CRAWLSPACE.Mob.FindSkills"}}</a>
+          <a class="crawl-browse" data-browse="spells" data-tooltip="{{localize 'CRAWLSPACE.Pet.SpellsFromDatabase'}}"><i class="fa-solid fa-magnifying-glass"></i> {{localize "CRAWLSPACE.Mob.FindSpells"}}</a>{{/if}}
+        </span>
+      </div>
+      <div class="table-head">
+        <span></span>
+        <span>{{localize "CRAWLSPACE.Table.Name"}}</span>
+        <span>{{localize "CRAWLSPACE.Mob.Type"}}</span>
+        <span>{{localize "CRAWLSPACE.Item.Rank"}}</span>
+        <span>{{localize "CRAWLSPACE.Item.Cooldown"}}</span>
+        <span>{{localize "CRAWLSPACE.Stat.Mana"}}</span>
+        <span class="head-controls"></span>
+      </div>
+      <ol class="table-rows">
+        {{#each knownSkills as |item|}}
+        <li class="crawl-row draggable {{item.type}} {{#if item.expanded}}expanded{{/if}}" data-item-id="{{item.id}}" data-uuid="{{item.uuid}}" data-expand-key="{{item.id}}"
+            data-filter-row data-f-name="{{crawlLower item.name}}" data-f-category="{{item.type}}">
+          <div class="row-main">
+            <img class="row-img" src="{{item.img}}" alt="" data-action="useItem" data-tooltip="{{localize 'CRAWLSPACE.Item.Use'}}">
+            <a class="row-name" data-action="toggleExpand">{{item.name}}{{> "systems/crawlspace/templates/actor/cooldown-badge.hbs" cooldown=item.cooldown}}</a>
+            <span class="col">{{item.typeLabel}}</span>
+            {{!-- Shows the Rank in use; clicking it shows the base Rank to type. --}}
+            <span class="col {{#if (ne item.system.rank.total item.system.rank.value)}}boosted{{/if}}" data-tooltip="{{localize 'CRAWLSPACE.Mob.RankHint' base=item.system.rank.value}}">{{#if @root.editable}}<input type="number" min="0" value="{{item.system.rank.total}}" data-written="{{item.system.rank.value}}" data-item-field="system.rank.value" aria-label="{{localize 'CRAWLSPACE.Item.Rank'}}">{{else}}{{item.system.rank.total}}{{/if}}</span>
+            <span class="col">{{#if item.system.cooldownAtRank}}{{item.system.cooldownAtRank}}{{else}}—{{/if}}</span>
+            <span class="col{{#if (and (eq item.type "spell") (ne item.system.manaNow item.system.mana))}} boosted{{/if}}">{{#if (and (eq item.type "spell") item.system.manaNow)}}{{item.system.manaNow}}{{else}}—{{/if}}</span>
+            <span class="row-controls">
+              <a data-action="itemToChat" data-tooltip="{{localize 'CRAWLSPACE.Item.ToChat'}}"><i class="fa-solid fa-comment"></i></a>
+              <a data-action="editItem" data-tooltip="{{localize 'CRAWLSPACE.Item.Edit'}}"><i class="fa-solid fa-pen-to-square"></i></a>
+              {{#if @root.editable}}<a data-action="deleteItem" data-tooltip="{{localize 'CRAWLSPACE.Item.Delete'}}"><i class="fa-solid fa-trash"></i></a>{{/if}}
+            </span>
+          </div>
+          <div class="row-details">
+            {{#if item.tags.length}}<div class="pf-tags">{{#each item.tags}}<span class="pf-tag">{{this}}</span>{{/each}}</div>{{/if}}
+            {{#if item.upgrades.length}}<ul class="row-upgrades">{{#each item.upgrades}}<li><b>{{label}}:</b> {{text}}</li>{{/each}}</ul>{{/if}}
+            <div class="row-description">{{{item.details}}}</div>
+          </div>
+        </li>
+        {{else}}<li class="empty">{{localize "CRAWLSPACE.Mob.NoSkills"}}</li>{{/each}}
+      </ol>
+    </div>
   </section>
   {{/if}}
 

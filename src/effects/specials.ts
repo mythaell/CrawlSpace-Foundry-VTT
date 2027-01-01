@@ -4,6 +4,7 @@
  */
 import { resolveFormulaTokens } from '../rules/core.ts'
 import { namedRank, tagsCover } from '../rules/attack-tags.ts'
+import { foesMatch, type Against } from '../rules/attack-foes.ts'
 import { healthAllows, slotCapFor } from '../rules/hit-limits.ts'
 import { durationSeconds } from '../rules/time.ts'
 export { durationSeconds } from '../rules/time.ts'
@@ -29,6 +30,8 @@ export type Special = {
   when?: string
   /** A Damage or Attack Bonus's "Only with tags": damage types or item tags, any of which will do (rules/attack-tags.ts). */
   tags?: string
+  /** A Damage or Attack Bonus's or Exploding Damage's "Only against": the enemies it counts against (rules/attack-foes.ts). */
+  against?: Against
   /** The skill or spell whose Rank RANK and RANK_DIE mean, in place of the attack's. */
   rankOf?: string
   /** Health Slot Cap: which hits it covers (melee, ranged, all) and what result gets past it. */
@@ -52,9 +55,10 @@ export const specialsOf = (actor: any, type: string): Special[] =>
  * `Weapon` matches any weapon attack, and other targets match the skill or spell the attack uses. The melee and
  * ranged scopes take any attack of that kind that isn't a spell (Rage: your melee attacks), narrowed to the named
  * skills or weapons when the rule names any. Tags narrow all of that, or pick the attacks on their own when the rule
- * names nothing else.
+ * names nothing else. A rule that only counts against some enemies needs every target to be one (none picked: no).
  */
-function damageModifierApplies(special: Special, sources: string[], weapon: boolean, kind: DamageKind, ranged?: boolean, tags: readonly string[] = []) {
+function damageModifierApplies(special: Special, sources: string[], weapon: boolean, kind: DamageKind, ranged?: boolean, tags: readonly string[] = [], targets: readonly any[] = []) {
+  if (!foesMatch(special.against, targets)) return false
   if (!tagsCover(special.tags, tags)) return false
   const list = names(special.target)
   if (!list.length && !special.damageScope && String(special.tags ?? '').trim()) return true
@@ -85,9 +89,9 @@ const ownerRank = (actor: any, special: Special, attackRank: number) => {
 }
 
 /** Damage Modifier bonuses that cover an attack. Stacks multiply a condition's bonus. */
-export function damageBonuses(actor: any, sources: string[], weapon: boolean, kind: DamageKind, attackRank = 0, ranged?: boolean, tags: readonly string[] = []): DamageBonus[] {
+export function damageBonuses(actor: any, sources: string[], weapon: boolean, kind: DamageKind, attackRank = 0, ranged?: boolean, tags: readonly string[] = [], targets: readonly any[] = []): DamageBonus[] {
   return specialsOf(actor, 'damageBonus')
-    .filter((special) => String(special.value ?? '').trim() && damageModifierApplies(special, sources, weapon, kind, ranged, tags) && healthWhen(actor, special.when))
+    .filter((special) => String(special.value ?? '').trim() && damageModifierApplies(special, sources, weapon, kind, ranged, tags, targets) && healthWhen(actor, special.when))
     .map((special) => {
       const formula = resolveFormulaTokens(String(special.value), { rank: ownerRank(actor, special, attackRank), floor: Number(actor?.system?.details?.floor ?? actor?.system?.floor) || 0 }).replace(/^\+/, '')
       const stacks = Math.max(1, Number(special.stacks) || 1)
@@ -95,9 +99,12 @@ export function damageBonuses(actor: any, sources: string[], weapon: boolean, ki
     })
 }
 
+/** Whether any rule of theirs counts only against some enemies, so the numbers shown follow who is targeted. */
+export const hasFoeRules = (actor: any) => ['damageBonus', 'attackBonus', 'explodingDamage'].some((key) => specialsOf(actor, key).some((special) => !!special.against))
+
 /** Whether an Exploding Damage rule covers an attack: every die of its damage explodes. */
-export const explodesDamage = (actor: any, sources: string[], weapon: boolean, kind: DamageKind, ranged?: boolean, tags: readonly string[] = []) =>
-  specialsOf(actor, 'explodingDamage').some((special) => damageModifierApplies(special, sources, weapon, kind, ranged, tags) && healthWhen(actor, special.when))
+export const explodesDamage = (actor: any, sources: string[], weapon: boolean, kind: DamageKind, ranged?: boolean, tags: readonly string[] = [], targets: readonly any[] = []) =>
+  specialsOf(actor, 'explodingDamage').some((special) => damageModifierApplies(special, sources, weapon, kind, ranged, tags, targets) && healthWhen(actor, special.when))
 
 /** The bearer's health against a rule's "Only when" (a crawler's points, anyone else's slots). */
 export function healthWhen(actor: any, when: unknown) {
@@ -110,10 +117,10 @@ export function healthWhen(actor: any, when: unknown) {
  * Attack Bonus rules that cover an attack, added up: to-hit for a crawler's roll, or a mob's attack to-hit.
  * Its value may use F (the floor) and RANK, as damage formulas do.
  */
-export function attackBonus(actor: any, sources: string[], weapon: boolean, kind: DamageKind, attackRank = 0, ranged?: boolean, tags: readonly string[] = []): number {
+export function attackBonus(actor: any, sources: string[], weapon: boolean, kind: DamageKind, attackRank = 0, ranged?: boolean, tags: readonly string[] = [], targets: readonly any[] = []): number {
   let total = 0
   for (const special of specialsOf(actor, 'attackBonus')) {
-    if (!String(special.value ?? '').trim() || !damageModifierApplies(special, sources, weapon, kind, ranged, tags) || !healthWhen(actor, special.when)) continue
+    if (!String(special.value ?? '').trim() || !damageModifierApplies(special, sources, weapon, kind, ranged, tags, targets) || !healthWhen(actor, special.when)) continue
     const formula = resolveFormulaTokens(String(special.value), { rank: ownerRank(actor, special, attackRank), floor: Number(actor?.system?.details?.floor ?? actor?.system?.floor) || 0 })
     let value = Number(formula)
     if (!Number.isFinite(value)) {
@@ -137,11 +144,11 @@ export function healthSlotCap(actor: any, hit: { sources?: string[]; tier?: stri
  * An attack ignores DR when an Armor Piercing effect sits on the weapon, skill or spell it uses, or when a
  * Damage Modifier that covers it is marked Armor Piercing (rollDamage.ts attackArmorPiercing).
  */
-export function piercesArmor(actor: any, itemIds: string[], sources: string[], weapon: boolean, kind: DamageKind, ranged?: boolean, tags: readonly string[] = []) {
+export function piercesArmor(actor: any, itemIds: string[], sources: string[], weapon: boolean, kind: DamageKind, ranged?: boolean, tags: readonly string[] = [], targets: readonly any[] = []) {
   return (actor?.system?.specials ?? []).some(
     (special: Special) =>
       (special.type === 'armorPiercing' && !!special.itemId && itemIds.includes(special.itemId)) ||
-      (special.type === 'damageBonus' && special.armorPiercing === true && damageModifierApplies(special, sources, weapon, kind, ranged, tags)),
+      (special.type === 'damageBonus' && special.armorPiercing === true && damageModifierApplies(special, sources, weapon, kind, ranged, tags, targets)),
   )
 }
 

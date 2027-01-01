@@ -46,8 +46,9 @@ export function followerSlotsAfterRest(kind: RecoveryKind, slotsLost: number, ho
   return Math.max(0, lost - slots)
 }
 
-export const pendingStatPoints = (level: number, allocatedThroughLevel: number) =>
-  Math.max(0, Math.max(1, level) - Math.max(1, allocatedThroughLevel)) * 3
+/** `banked`: points from levels already gone through that were left unplaced. */
+export const pendingStatPoints = (level: number, allocatedThroughLevel: number, banked = 0) =>
+  Math.max(0, Math.max(1, level) - Math.max(1, allocatedThroughLevel)) * 3 + Math.max(0, banked)
 
 export const canAssignStats = (floor: number) => floor >= 3
 

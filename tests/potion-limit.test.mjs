@@ -10,7 +10,7 @@ test('skill potions are known by their names, database and generated', () => {
 })
 
 test('stat potions are known by a stat in the name', () => {
-  for (const name of ['Strength Potion', 'Potion of +1 DEX', 'Potion of +2 Constitution', 'Elixir of Charisma', 'Intelligence Potion', 'potion of +1 str'])
+  for (const name of ['Strength Potion', 'Potion of +1 DEX', 'Potion of +2 Constitution', 'Elixir of Charisma', 'Intelligence Potion', 'potion of +1 str', '+2 Stat Potion'])
     assert.equal(potionKindFromName(name), 'stat', name)
 })
 

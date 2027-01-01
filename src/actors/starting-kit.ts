@@ -6,7 +6,8 @@
  */
 import { KIT_PACKS, STARTING_KIT, bareKitItem, wantsStartingKit } from '../rules/starting-kit'
 
-async function kitItem(entry: (typeof STARTING_KIT)[number]) {
+/** A kit entry as item data, from the first place that has it. */
+export async function kitItem(entry: (typeof STARTING_KIT)[number]) {
   const same = (name: string) => name.trim().toLowerCase() === entry.name.toLowerCase()
   for (const id of KIT_PACKS[entry.type]) {
     const pack = game.packs.get(id)

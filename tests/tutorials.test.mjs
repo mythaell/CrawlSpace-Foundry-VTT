@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { chapterSeconds, chapterStart, cleanProgress, clip, flatSteps, isFinished, maskPath, matchesSearch, placeCard, tutorialKeys, union, visibleTutorials } from '../src/rules/tutorials.ts'
+import { chapterSeconds, chapterStart, cleanProgress, clip, finishedLast, flatSteps, isFinished, maskPath, matchesSearch, placeCard, tutorialKeys, union, visibleTutorials } from '../src/rules/tutorials.ts'
 import { CRAWLER_SHEET_STEPS as SHEET } from '../src/tutorials/crawler-sheet-steps.ts'
 import { PLAYER_STEPS } from '../src/tutorials/player-steps.ts'
 import { CREATE_STEPS } from '../src/tutorials/create-steps.ts'
@@ -49,6 +49,12 @@ test('progress keeps only chapters that still exist', () => {
   assert.deepEqual(cleanProgress(null, DEMO), { done: [], at: null })
   assert.equal(isFinished({ done: ['a', 'b'], at: null }, DEMO), true)
   assert.equal(isFinished({ done: ['a'], at: 'b' }, DEMO), false)
+})
+
+test('finished tutorials go last in the same order, and a card with nothing to play is never finished', () => {
+  assert.equal(isFinished({ done: [], at: null }, { ...DEMO, chapters: [], open: () => null }), false)
+  const list = ['1', '2', '3', '4', '5'].map((id) => ({ ...DEMO, id }))
+  assert.deepEqual(finishedLast(list, (entry) => ['1', '4'].includes(entry.id)).map((entry) => entry.id), ['2', '3', '5', '1', '4'])
 })
 
 test('players do not see GM tutorials', () => {

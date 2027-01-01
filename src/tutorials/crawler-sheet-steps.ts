@@ -61,6 +61,7 @@ export const CRAWLER_SHEET_STEPS: Tutorial = {
       { id: 'Portrait', target: '.tab.character .portrait-box' },
       { id: 'Details', target: '.tab.character .char-fields' },
       { id: 'Stats', target: '.tab.character .char-attributes' },
+      { id: 'Builder', target: '.tab.character .char-builder', optional: true },
       { id: 'Background', target: '.tab.character .char-background' },
       { id: 'Social', target: '.tab.character .char-social' },
       { id: 'Overrides', target: '.tab.character .char-calculations > summary' },

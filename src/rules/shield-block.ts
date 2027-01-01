@@ -3,12 +3,14 @@
  * block a hit. It never avoids the hit; a successful block halves the damage when it is applied (from Rank 15,
  * minus the Strength modifier too). Area damage can't be blocked, and magic needs Rank 5.
  */
+import { playsAsCrawler } from './mob-crawler.ts'
+
 const PHYSICAL = ['Bludgeoning', 'Piercing', 'Slashing']
 
 const normalize = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '')
 
 export function shieldBlockSkill(actor: any) {
-  if (actor?.type !== 'crawler') return null
+  if (!playsAsCrawler(actor)) return null
   return actor.items.find((item: any) => item.type === 'skill' && normalize(item.name) === 'shieldblock') ?? null
 }
 

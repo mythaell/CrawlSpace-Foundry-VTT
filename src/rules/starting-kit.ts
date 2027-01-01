@@ -22,6 +22,12 @@ export function wantsStartingKit(data: { type?: string; items?: unknown[]; _stat
   return !data._stats?.compendiumSource && !data._stats?.duplicateSource
 }
 
+/** The kit entries an actor has nothing for yet. Any skill used for unarmed attacks counts as Unarmed Combat. */
+export function missingKit(items: { type?: string; name?: string; system?: { isUnarmed?: boolean } }[]) {
+  const named = (item: { name?: string }, name: string) => String(item.name ?? '').trim().toLowerCase() === name.toLowerCase()
+  return STARTING_KIT.filter((entry) => !items.some((item) => item.type === entry.type && (named(item, entry.name) || (entry.type === 'skill' && (!!item.system?.isUnarmed || named(item, 'Unarmed'))))))
+}
+
 /** The item a kit entry falls back to when no compendium or world item has it: its name, type and Rank, no text. */
 export function bareKitItem(entry: (typeof STARTING_KIT)[number]) {
   const unarmed = entry.type === 'skill' ? { isUnarmed: true, isAttack: true } : {}

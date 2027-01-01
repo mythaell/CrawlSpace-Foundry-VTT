@@ -23,7 +23,7 @@ import { partyCrawlers } from '../actors/party'
 import { isNearMiss } from '../rules/crb-rules'
 import { reflectDamage } from '../effects/buffs'
 import { naturalD20 } from '../dice/rolls'
-import { renderApplyRow, targetModOf } from './apply-rows'
+import { renderApplyRow, targetButtons, targetModOf } from './apply-rows'
 import { damagesFor, showsRedirect } from '../rules/declaration-groups'
 import { combatantSide as combatSide } from '../combat/combat'
 import { rerollRefusal, rerollWithFavor } from '../combat/ai-favor'
@@ -169,6 +169,20 @@ async function onAction(message: any, button: HTMLElement): Promise<unknown> {
         for (const damage of own) await applyCardDamage(actor, damage.flags, damage.total, multiplier, damage.blocked.includes(actor.uuid), true)
       }
       return
+    }
+    case 'apply-target-damage': {
+      // The creature the attack was made against, whatever is selected: this card's damage, or on a mob attack card
+      // each attack's that hit it.
+      const uuid = button.dataset.target ?? ''
+      const actor = await fromUuid(uuid).catch(() => null)
+      if (!actor) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Damage.TargetGone'))
+      if (flags.kind === 'declaration') {
+        for (const damage of cardDamages(flags).filter((entry) => entry.targets.includes(uuid))) await applyCardDamage(actor, damage.flags, damage.total, 1, damage.blocked.includes(uuid), true)
+        return
+      }
+      const blocking = button.closest('.crawl-footer')?.querySelector('[data-crawl-action="toggle-block"]')?.getAttribute('aria-pressed') === 'true'
+      const blocked = (flags.blocked ?? []).includes(uuid)
+      return applyCardDamage(actor, flags, total, 1, blocking || blocked, blocked)
     }
     case 'apply-heal': {
       const healed = await chosenActors(flags)
@@ -320,7 +334,13 @@ async function renderFooter(message: any) {
       allMissed: targets.length > 0 && targets.every((target: any) => !target.success),
     })
   }
-  return renderApplyRow(flags)
+  const html = await renderApplyRow(flags)
+  if (flags.kind !== 'damage') return html
+  // Inside the footer, under its apply row.
+  const footer = document.createElement('div')
+  footer.innerHTML = html
+  footer.querySelector('.crawl-footer')?.insertAdjacentHTML('beforeend', targetButtons(flags.targets ?? []))
+  return footer.innerHTML
 }
 
 /** The declaration a button on a declaration card answers: its own section's on a card holding several attacks. */
@@ -366,6 +386,8 @@ export function registerChatHandlers() {
     if (message.flags?.crawlspace?.kind === 'declaration') {
       // Click a result to show its roll on the card (chat/card-rolls.ts).
       activateCardRolls(message, html)
+      // The apply row is gone from a player's copy when the damage was rolled in secret, and these go with it.
+      html.querySelector('.card-apply')?.insertAdjacentHTML('afterend', targetButtons(cardDamages(message.flags.crawlspace).flatMap((damage) => damage.targets)))
       const combat = game.combats.get(message.flags.crawlspace.combatId)
       const owned = (combat?.combatants ?? [])
         .filter((combatant: any) => !combatant.defeated && combatant.actor?.testUserPermission(game.user, 'OWNER') && combatSide(combatant) === 'crawler')

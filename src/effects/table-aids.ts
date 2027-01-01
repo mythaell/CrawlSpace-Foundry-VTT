@@ -4,6 +4,7 @@
  * Shadows' Invisible, ranged attacks in melee reach, the Rule of Three and the potion limit. Every limit warns and
  * never blocks: the GM always has the last word.
  */
+import { playsAsCrawler } from '../rules/mob-crawler'
 import { actorAction, gmTool, registerGmTool } from '../socket'
 import { useAction } from '../combat/economy'
 import { attackOutcome, SUCCESS_OUTCOMES } from '../rules/core'
@@ -392,7 +393,7 @@ export function stripDifficulties(html: HTMLElement) {
 export const pvpMode = () => !!game.settings.get('crawlspace', 'pvpMode')
 
 /** A crawler attacked by a crawler in PvP mode answers with an Evade against the attack's total. */
-export const pvpTarget = (attacker: any, target: any) => pvpMode() && attacker?.type === 'crawler' && target?.type === 'crawler'
+export const pvpTarget = (attacker: any, target: any) => pvpMode() && playsAsCrawler(attacker) && playsAsCrawler(target)
 
 /** The target's owner: roll Evade against the attacker's total, and have the GM mark the card. */
 export async function pvpEvade(message: any, targetUuid: string) {

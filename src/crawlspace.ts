@@ -21,6 +21,7 @@ import { registerLootChests } from './actors/loot-chest'
 import { registerAwardSounds } from './apps/award-sounds'
 import { registerImmunity } from './effects/immunity'
 import { registerGrantedSkills } from './actors/granted-skills'
+import { registerMobCrawlers } from './actors/mob-crawlers'
 import { registerPets } from './actors/pets'
 import { registerClockwork } from './actors/clockwork'
 import { registerRiding } from './actors/riding'
@@ -91,6 +92,7 @@ import { setMerchantSheetClass } from './sheets/merchant-registry'
 import { TokenMakerApp } from './apps/token-maker'
 import { HeadshotMakerApp } from './apps/headshot-maker'
 import { CrawlItemSheet } from './sheets/item-sheet'
+import { createEffectClass } from './documents/effect'
 import { CrawlEffectSheet } from './sheets/effect-sheet'
 import { DEBUFFS, debuffImg } from './rules/debuffs'
 import { registerSocket } from './socket'
@@ -189,6 +191,7 @@ const TEMPLATES = [
   'sheets/pf-tabs',
   'sheets/ids',
   'effects/rules',
+  'effects/effect-header',
   'effects/effect-sheet',
   'dialogs/row-config',
   'item/header',
@@ -279,12 +282,13 @@ Hooks.once('init', () => {
   CONFIG.RegionBehavior.typeIcons.aura = 'fa-solid fa-sun'
   Object.assign(CONFIG.Actor.trackableAttributes, {
     crawler: { bar: ['healthBar', 'mana'], value: ['evade.total', 'dr.total'] },
-    mob: { bar: ['healthBar'], value: ['evade.total', 'dr.total'] },
+    mob: { bar: ['healthBar', 'mana'], value: ['evade.total', 'dr.total'] },
     minion: { bar: ['healthBar'], value: ['evade.total', 'dr.total'] },
     companion: { bar: ['healthBar'], value: ['evade.total', 'dr.total'] },
   })
 
   // ActiveEffects: CrawlSpace condition fields on every effect, plus the crawlspace.* change types.
+  CONFIG.ActiveEffect.documentClass = createEffectClass()
   CONFIG.ActiveEffect.dataModels.base = createEffectDataModel()
   Object.assign(CONFIG.ActiveEffect.changeTypes, CHANGE_TYPE_HANDLERS)
   CONFIG.ActiveEffect.expiryEvents.cleanUp = 'CRAWLSPACE.Combat.CleanUpExpiry'
@@ -499,6 +503,7 @@ Hooks.once('ready', () => {
   registerTime()
   registerImmunity()
   registerGrantedSkills()
+  registerMobCrawlers()
   registerPets()
   registerClockwork()
 })

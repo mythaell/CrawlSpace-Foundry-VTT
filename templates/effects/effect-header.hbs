@@ -1,0 +1,17 @@
+{{!-- An effect's header: its name, where it applies, and the settings changed from normal. Context: effect
+(effects/effect-header.ts), editable; `example` draws it as in a guide (apps/rule-guide.ts), where a click opens the
+guide to the settings. --}}
+<header class="effect-block-header" data-action="{{#if example}}settingsGuide{{else}}editEffect{{/if}}" data-tooltip="{{localize (ifThen example 'CRAWLSPACE.RuleGuide.OpenSettings' 'CRAWLSPACE.Effect.Edit')}}">
+  <img src="{{effect.img}}" alt="">
+  <a class="effect-name" role="button" tabindex="0">{{effect.name}}</a>
+  {{#if effect.setPieces}}<label class="pf-tag set-pieces" data-tooltip="{{localize 'CRAWLSPACE.GearSet.PiecesHint'}}">{{localize "CRAWLSPACE.GearSet.Pieces"}} <input type="number" min="1" value="{{effect.setPieces}}" data-set-pieces {{#unless editable}}disabled{{/unless}}></label>{{/if}}
+  {{#if effect.worshipTiers}}<select data-worship-tier data-tooltip="{{localize 'CRAWLSPACE.Worship.TierHint'}}" {{#unless editable}}disabled{{/unless}}>{{#each effect.worshipTiers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+  {{#each effect.tags}}<span class="pf-tag" data-setting="{{id}}">{{label}}</span>{{/each}}
+  <a class="pf-tag {{#unless effect.transfer}}on-target{{/unless}} {{#if effect.inArea}}in-area{{/if}}" {{#if editable}}data-action="toggleTransfer" data-tooltip="{{localize 'CRAWLSPACE.Effect.ApplyHint'}}"{{/if}}>{{effect.applies}}</a>
+  {{#if effect.inArea}}<select class="area-affects" data-area-affects data-tooltip="{{localize 'CRAWLSPACE.Effect.AreaAffectsHint'}}" {{#unless editable}}{{#if example}}inert{{else}}disabled{{/if}}{{/unless}}>{{#each effect.areaChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+  <span class="controls">
+    <a {{#unless example}}data-action="toggleEffect" data-tooltip="{{localize (ifThen effect.disabled 'CRAWLSPACE.Effect.Enable' 'CRAWLSPACE.Effect.Disable')}}"{{/unless}}><i class="fa-solid {{#if effect.disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i></a>
+    <a {{#unless example}}data-action="editEffect" data-tooltip="{{localize 'CRAWLSPACE.Effect.Edit'}}"{{/unless}}><i class="fa-solid fa-pen-to-square"></i></a>
+    {{#if editable}}<a data-action="deleteEffect" data-tooltip="{{localize 'CRAWLSPACE.Effect.Delete'}}"><i class="fa-solid fa-trash"></i></a>{{else if example}}<a><i class="fa-solid fa-trash"></i></a>{{/if}}
+  </span>
+</header>

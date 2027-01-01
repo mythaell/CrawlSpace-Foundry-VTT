@@ -32,6 +32,7 @@ const MADE: Record<string, Made> = {
   crawler: { documentName: 'Actor', data: () => ({ name: t('Crawler'), type: 'crawler' }) },
   mob: { documentName: 'Actor', data: () => mobData() },
   boss: { documentName: 'Actor', data: boss },
+  mobCrawler: { documentName: 'Actor', data: () => ({ ...mobData(t('Crawler')), system: { ...mobData().system, crawler: true } }) },
   npc: { documentName: 'Actor', data: () => ({ name: t('Npc'), type: 'npc' }) },
   chest: { documentName: 'Actor', data: () => ({ name: t('Chest'), type: 'lootChest', items: [weapon()] }) },
   shop: { documentName: 'Actor', data: () => ({ name: t('Npc'), type: 'npc', flags: { crawlspace: { merchant: { enabled: true } } }, items: [weapon()] }) },
@@ -113,6 +114,7 @@ const RUNTIME: Record<string, Runtime> = {
     setups: { carl },
     windows: {
       npc: sheetOf('npc'),
+      mobCrawler: sheetOf('mobCrawler'),
       bestiary: () => appWith('#crawlspace-bestiary-directory', () => BestiaryApp.open()),
       tuner: toolWindow('.crawl-encounter-tuner', 'encounterTuner'),
     },

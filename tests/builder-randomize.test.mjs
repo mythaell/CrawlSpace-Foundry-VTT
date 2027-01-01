@@ -47,8 +47,7 @@ test('many seeded random crawlers all validate and build; every spell start has 
     }
     assert.equal(draft.statMode, 'array')
     assert.deepEqual([...draft.stats].sort(), ['2', '3', '4', '5', '6'])
-    assert.equal(draft.storyLater, false)
-    assert.equal(draft.gearLater, false)
+    assert.ok(draft.story.pastTrauma && draft.story.looseEnds && draft.story.regrets)
   }
   assert.ok(spells > 0, 'some runs start with a spell')
 })

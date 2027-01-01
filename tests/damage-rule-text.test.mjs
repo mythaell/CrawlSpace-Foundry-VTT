@@ -25,6 +25,13 @@ test('a damage rule says what it does', () => {
   assert.equal(says({ target: 'All', value: '2' }, 'attackBonus'), 'Adds 2 to hit to all attacks.')
 })
 
+test('a rule says which enemies it counts against', () => {
+  const base = { scope: 'weapon', value: '1d8', against: 'some' }
+  assert.equal(says({ ...base, foeKind: 'boss' }), 'Adds 1d8 damage to weapon attacks against bosses.')
+  assert.equal(says({ ...base, foeType: 'Undead, Beast', foeSize: 'Huge' }), 'Adds 1d8 damage to weapon attacks against enemies that are Undead or Beast and Huge.')
+  assert.equal(says({ ...base, against: '', foeKind: 'boss' }), 'Adds 1d8 damage to weapon attacks.')
+})
+
 test('a rule with something missing says so', () => {
   assert.equal(says({ value: '1' }), words.NoAttacks)
   assert.equal(says({ scope: 'all' }), words.NoDamage)
@@ -32,9 +39,15 @@ test('a rule with something missing says so', () => {
 })
 
 test('fields that make no difference are hidden', () => {
-  assert.deepEqual(idleFields({ scope: 'all', value: '1' }), ['target', 'rankOf'])
-  assert.deepEqual(idleFields({ scope: 'spells', value: 'RANK_DIE' }), [])
-  assert.deepEqual(idleFields({ scope: '', value: '1', rankOf: 'Aiming' }), [])
+  const foes = ['foeKind', 'foeType', 'foeRace', 'foeSize', 'foeTags']
+  const idle = (values) => idleFields(values).filter((name) => !foes.includes(name))
+  assert.deepEqual(idle({ scope: 'all', value: '1' }), ['target', 'rankOf'])
+  assert.deepEqual(idle({ scope: 'spells', value: 'RANK_DIE' }), [])
+  assert.deepEqual(idle({ scope: '', value: '1', rankOf: 'Aiming' }), [])
+  for (const name of foes) {
+    assert.ok(idleFields({ scope: 'all', value: '1' }).includes(name))
+    assert.ok(!idleFields({ scope: 'all', value: '1', against: 'some' }).includes(name))
+  }
 })
 
 test('a new rule already does something', () => {

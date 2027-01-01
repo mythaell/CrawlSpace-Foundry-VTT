@@ -77,6 +77,15 @@ export function registerDeclarationCards() {
       if (on && game.users.activeGM?.isSelf) for (const combat of game.combats) void combat.syncDone()
     },
   })
+  game.settings.register('crawlspace', 'targetDamageButton', {
+    name: 'CRAWLSPACE.Settings.TargetDamageButton.Name',
+    hint: 'CRAWLSPACE.Settings.TargetDamageButton.Hint',
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: (on: boolean) => document.body.classList.toggle('crawl-target-damage', !!on),
+  })
   game.settings.register('crawlspace', 'attackPopout', {
     name: 'CRAWLSPACE.Settings.AttackPopout.Name',
     hint: 'CRAWLSPACE.Settings.AttackPopout.Hint',
@@ -110,6 +119,7 @@ export function registerDeclarationCards() {
   Hooks.once('ready', () => {
     document.body.classList.toggle('crawl-rolls-on-card', rollsOnCard())
     document.body.classList.toggle('crawl-auto-mob-damage', autoMobDamage())
+    document.body.classList.toggle('crawl-target-damage', !!game.settings.get('crawlspace', 'targetDamageButton'))
   })
 
   Hooks.on('createChatMessage', (message: any) => popout(message))

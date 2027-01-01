@@ -25,9 +25,7 @@ export type BuilderDraft = {
   statMode: 'array' | 'roll'
   stats: string[]
   rolledStats: string[] | null
-  storyLater: boolean
   story: { pastTrauma: string; looseEnds: string; regrets: string }
-  gearLater: boolean
   clothing: string
   usefulItem: string
   weirdItem: string
@@ -49,9 +47,7 @@ export function newBuilderDraft(): BuilderDraft {
     statMode: 'array',
     stats: ['2', '3', '4', '5', '6'],
     rolledStats: null,
-    storyLater: true,
     story: { pastTrauma: '', looseEnds: '', regrets: '' },
-    gearLater: true,
     clothing: '',
     usefulItem: '',
     weirdItem: '',
@@ -74,7 +70,7 @@ export function builderBackgroundOptions(
     const links = Array.isArray(entry.data.skillLinks) ? entry.data.skillLinks : []
     const skills = entry.data.skills
       .map((name, index) => {
-        const linked = entries.find(
+        const linked = links[index] && entries.find(
           (skill) => skill.content_type === 'skill' && `${skill.source}-${skill.id}` === links[index],
         )
         return linked?.name ?? name
@@ -245,7 +241,7 @@ export function validateBuilderStep(draft: BuilderDraft, entries: BuilderCatalog
   }
   return ''
 }
-export function buildCrawler(draft: BuilderDraft, entries: BuilderCatalogEntry[]) {
+export function buildCrawler(draft: BuilderDraft, entries: BuilderCatalogEntry[], options: { noWeapon?: boolean } = {}) {
   for (const step of [0, 1, 2]) {
     const error = validateBuilderStep(draft, entries, step)
     if (error) throw new Error(error)
@@ -351,14 +347,12 @@ export function buildCrawler(draft: BuilderDraft, entries: BuilderCatalogEntry[]
   }
   addSpell('Heal', 1)
   sheet.hotlist[sheet.hotlist.findIndex((value) => !value)] = 'Heal'
-  if (!draft.storyLater) sheet.sideInfo = { ...sheet.sideInfo, ...draft.story }
-  if (!draft.gearLater) {
-    if (draft.clothing.trim()) addItem(draft.clothing)
-    if (combat.kind === 'weapon' && !combat.skillOnly) addItem(combat.name)
-    if (draft.usefulItem.trim()) addItem(draft.usefulItem, '', true)
-    if (draft.weirdItem.trim()) addItem(draft.weirdItem, '', true)
-    if (combat.kind === 'unarmed') addItem('Bronze Weapon Box')
-  }
+  sheet.sideInfo = { ...sheet.sideInfo, ...draft.story }
+  if (combat.kind === 'weapon' && !combat.skillOnly && !options.noWeapon) addItem(combat.name)
+  if (draft.clothing.trim()) addItem(draft.clothing)
+  if (draft.usefulItem.trim()) addItem(draft.usefulItem, '', true)
+  if (draft.weirdItem.trim()) addItem(draft.weirdItem, '', true)
+  if (combat.kind === 'unarmed') addItem('Bronze Weapon Box')
   return sheet
 }
 const RANDOM_NAMES = ['Alex', 'Sam', 'Jordan', 'Riley', 'Morgan', 'Casey', 'Quinn', 'Avery', 'Rowan', 'Harper', 'Jesse', 'Drew', 'Skyler', 'Parker', 'Reese', 'Emery']
@@ -463,13 +457,10 @@ export function randomBuilderDraft(
   }
 
   // Story: a random pick for each part that has options.
-  draft.storyLater = false
   for (const key of builderStoryKeys) {
     const list = stories[key] ?? []
     if (list.length) draft.story[key] = pickOne(list, random)
   }
-  // Gear: filled in now, so the starting weapon is added; typed items stay.
-  draft.gearLater = false
 
   for (const step of [0, 1, 2]) {
     const error = validateBuilderStep(draft, entries, step)

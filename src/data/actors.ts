@@ -10,6 +10,7 @@ import { BOSS_TIERS, DAMAGE_TYPES, HEALTH_MAX, HEALTH_SLOTS, STAT_KEYS, statKeyF
 import { abilityScoreModifier, mobDerived, mobToHit, resolveFormulaTokens, safeArithmetic, type DamageResponse } from '../rules/core'
 import { debuffById } from '../rules/debuffs'
 import { statScores } from '../rules/base-stats'
+import { CRAWLER_SLOTS, evadeCheckBonus, isMobCrawler, rescaledLoss, slotThresholds } from '../rules/mob-crawler'
 import { buffDamageResponses } from '../rules/buffs'
 import { DEITY_LEVELS, MOB_KINDS, isDeity, mobBaseStat, mobLevel, rebasedStats } from '../rules/mob-kinds'
 
@@ -432,6 +433,10 @@ export class MobData extends CrawlActorData {
       }),
       /** Health slots lost so far. */
       slotsLost: integer(0, { min: 0 }),
+      /** A mob crawler's Mana now (blank: full), its hotlist, and the rounds it has left while Dying. */
+      mana: new fields.SchemaField({ value: optionalNumber({ integer: true, min: 0 }) }),
+      hotlist: new fields.SchemaField({ items: new fields.ArrayField(new fields.StringField({ blank: true })) }),
+      dyingCountdown: optionalNumber({ integer: true, min: 0 }),
       attacks: new fields.ArrayField(mobAttackSchema()),
       traits: traitsSchema(),
       /** Shown when someone Shift-hovers the token (rules/flavor.ts). */
@@ -459,12 +464,34 @@ export class MobData extends CrawlActorData {
   /** Becoming a deity sets its level; stats still at the old kind's base move to the new kind's base. */
   async _preUpdate(changes: any, options: any, user: any) {
     if ((await super._preUpdate(changes, options, user)) === false) return false
+    if (changes.system?.crawler !== undefined && changes.system.crawler !== this.crawler && this.parent?.type === 'mob') this.becomeCrawler(changes, !!changes.system.crawler)
     const kind = changes.system?.kind
     if (kind === undefined || kind === this.kind || this.parent?.type === 'companion') return
     if (isDeity(kind)) foundry.utils.setProperty(changes, 'system.level', DEITY_LEVELS[kind])
     const current = Object.fromEntries(STAT_KEYS.map((key) => [key, changes.system?.attributes?.[key]?.value ?? this._source.attributes[key]?.value]))
     const rebased = rebasedStats(this.kind, kind, current)
     if (rebased) for (const [key, value] of Object.entries(rebased)) foundry.utils.setProperty(changes, `system.attributes.${key}.value`, value)
+  }
+
+  /**
+   * Made a crawler: a 10-slot Health Bar (the mob's own is kept for when it stops being one), the same share of it lost,
+   * and full Mana. Its starting skills are added once it is saved (actors/mob-crawlers.ts).
+   */
+  private becomeCrawler(changes: any, on: boolean) {
+    const set = (path: string, value: unknown) => foundry.utils.setProperty(changes, path, value)
+    const kept = this.parent?.flags?.crawlspace?.mobHealth
+    const lost = Number(changes.system.slotsLost ?? this._source.slotsLost) || 0
+    if (on) {
+      set('flags.crawlspace.mobHealth', { override: this._source.healthSlotsOverride ?? null, max: this.health.max })
+      set('system.healthSlotsOverride', null)
+      set('system.slotsLost', rescaledLoss(lost, this.health.max, CRAWLER_SLOTS))
+      set('system.mana.value', null)
+      set('system.dyingCountdown', null)
+    } else if (kept) {
+      set('system.healthSlotsOverride', kept.override ?? null)
+      set('system.slotsLost', rescaledLoss(lost, this.health.max, Number(kept.max) || 0))
+      set('flags.crawlspace.-=mobHealth', null)
+    }
   }
 
   prepareDerivedData() {
@@ -488,9 +515,11 @@ export class MobData extends CrawlActorData {
       publishedSurprise: published(this.surprise),
       publishedHealthSlots: this.healthSlotsOverride,
     })
+    const crawler = isMobCrawler(this.parent)
+    const slots = crawler ? (this.healthSlotsOverride ?? CRAWLER_SLOTS) : derived.healthSlots
     this.health = {
-      max: derived.healthSlots,
-      value: Math.max(0, derived.healthSlots - this.slotsLost),
+      max: slots,
+      value: Math.max(0, slots - this.slotsLost),
       perSlot: this.healthPerSlotOverride ?? derived.healthPerSlot,
     }
     this.healthBar = { value: this.health.value, max: this.health.max }
@@ -500,6 +529,7 @@ export class MobData extends CrawlActorData {
     this.evade.total = Math.floor(evade + this.evade.bonus)
     this.dr.total = Math.floor((this.dr.armor + this.dr.bonus) * (Number(this.dr.factor) || 1))
     this.move.total = Math.floor(this.move.value + this.move.bonus)
+    if (crawler) this.prepareCrawler()
     this.surpriseTotal = derived.surprise
     this.statPoints = derived.statPoints
     this.baseStat = derived.baseStat
@@ -520,6 +550,30 @@ export class MobData extends CrawlActorData {
       const bonus = this.parent ? attackBonus(this.parent, mobAttackSources(attack), weapon, kind, 0, ranged, attackTags({ types: attack.damageTypes, magic: attack.magic, area: !!String(attack.aoeType ?? '').trim() })) : 0
       if (bonus && attack.toHit != null) attack.toHit += bonus
     }
+  }
+
+  /** What a mob crawler has as crawlers do: Mana, a hotlist, two Actions, an Evade check, a Step, gear's DR and slot bonuses. */
+  private prepareCrawler() {
+    this.health.pct = this.health.max > 0 ? Math.clamp(Math.floor((this.health.value / this.health.max) * 100), 0, 100) : 0
+    this.health.thresholds = slotThresholds(this.health.max, this.health.perSlot, this.bonuses.healthSlots)
+    const int = this.attributes.int.total
+    this.mana.max = Math.floor(int === null ? 0 : int + this.mana.bonus)
+    this.mana.value = this.mana.value ?? this.mana.max
+    this.mana.pct = this.mana.max > 0 ? Math.clamp((this.mana.value / this.mana.max) * 100, 0, 100) : 0
+    // It answers attacks with an Evade check; `dc` is what rolls against it have to beat (dice/rolls.ts targetDefense).
+    this.evade.dc = this.evade.total
+    this.evade.total = evadeCheckBonus(this.evade.total, this.floor)
+    let gear = 0
+    for (const item of this.parent?.items ?? [])
+      if (item.type === 'equipment' && item.system?.equipped && !item.system.broken) gear += Math.max(0, (Number(item.system.armorDr) || 0) - (Number(item.system.drLost) || 0))
+    this.dr.gear = gear
+    this.dr.total = Math.floor((this.dr.armor + gear + this.dr.bonus) * (Number(this.dr.factor) || 1))
+    const halved = [...(this.parent?.statuses ?? [])].some((id) => debuffById(id as string)?.halveMove)
+    this.move.total = Math.floor((this.move.value + this.move.bonus) * (halved ? 0.5 : 1))
+    this.step.total = Math.floor(10 + this.step.bonus)
+    this.hotlist.capacity = Math.max(0, 10 + Math.floor(this.hotlist.bonus))
+    this.actions.total = 2 + Math.max(-1, Math.min(20, Math.floor(Number(this.actions.extra) || 0)))
+    this.isDying = !!this.parent?.statuses?.has('dying')
   }
 
   getRollData() {

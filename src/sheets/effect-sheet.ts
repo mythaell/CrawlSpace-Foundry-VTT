@@ -1,4 +1,7 @@
-/** The CrawlSpace effect sheet: condition fields on one side, the shared rules editor for its changes. */
+/**
+ * The CrawlSpace effect sheet: an effect's settings. An item's effect keeps its rules on the item's Rules tab; one on
+ * an actor (a buff, a condition) has nowhere else, so its rules are here.
+ */
 import { effectDuration } from '../import/convert'
 import { bindRulesEditor, rulesContext, rulesDatalists, ruleTypeChoices } from '../effects/rules'
 import { documentIds } from './ids'
@@ -26,7 +29,7 @@ export class CrawlEffectSheet extends HandlebarsApplicationMixin(DocumentSheetV2
     position: { width: 600, height: 680 },
     form: { submitOnChange: true },
     window: { resizable: true },
-    actions: { toggleDisabled: CrawlEffectSheet.#onToggleDisabled, copyId: CrawlEffectSheet.#onCopyId },
+    actions: { toggleDisabled: CrawlEffectSheet.#onToggleDisabled, copyId: CrawlEffectSheet.#onCopyId, showRules: CrawlEffectSheet.#onShowRules },
   }
 
   static PARTS = {
@@ -37,8 +40,12 @@ export class CrawlEffectSheet extends HandlebarsApplicationMixin(DocumentSheetV2
     return this.document
   }
 
+  get #onItem() {
+    return this.effect.parent?.documentName === 'Item'
+  }
+
   get title() {
-    return `${game.i18n.localize('CRAWLSPACE.Effect.Effect')}: ${this.effect.name}`
+    return `${game.i18n.localize(this.#onItem ? 'CRAWLSPACE.Effect.Settings' : 'CRAWLSPACE.Effect.Effect')}: ${this.effect.name}`
   }
 
   async _prepareContext(options: any) {
@@ -50,23 +57,20 @@ export class CrawlEffectSheet extends HandlebarsApplicationMixin(DocumentSheetV2
       system,
       source: effect._source,
       systemSource: effect._source.system ?? {},
-      onItem: effect.parent?.documentName === 'Item',
       // On an item: where it applies (on the owner, on a target, in the item's area), and whom it affects in the area.
-      applies: effect.parent?.documentName === 'Item' ? appliesContext(effect) : null,
+      applies: this.#onItem ? appliesContext(effect) : null,
       benefit: benefitContext(effect),
       conditionChoices: { '': 'CRAWLSPACE.Effect.Plain', buff: 'CRAWLSPACE.Effect.Buff', debuff: 'CRAWLSPACE.Effect.Debuff' },
       shieldLeft: shieldLeft(effect),
       ids: documentIds(effect),
-      rules: rulesContext(effect),
-      ruleTypes: ruleTypeChoices(),
-      datalists: rulesDatalists(),
+      ...(this.#onItem ? { rulesOn: game.i18n.format('CRAWLSPACE.Effect.RulesOn', { item: effect.parent.name }) } : { rules: rulesContext(effect), ruleTypes: ruleTypeChoices(), datalists: rulesDatalists() }),
       enrichedDescription: await foundry.applications.ux.TextEditor.implementation.enrichHTML(effect.description ?? '', { relativeTo: effect }),
     })
   }
 
   async _onRender(context: any, options: any) {
     await super._onRender(context, options)
-    bindRulesEditor(this.element, () => this.effect, this.isEditable)
+    if (!this.#onItem) bindRulesEditor(this.element, () => this.effect, this.isEditable)
     if (!this.isEditable) return
     const root = this.element as HTMLElement
     const itemName = this.effect.parent?.name ?? ''
@@ -96,13 +100,20 @@ export class CrawlEffectSheet extends HandlebarsApplicationMixin(DocumentSheetV2
     const durationText = data.system?.durationText
     if (durationText !== undefined && durationText !== this.effect.system.durationText) {
       data.duration = { value: null, units: 'seconds', expiry: null, ...effectDuration(durationText), expired: false }
-      if (this.effect.actor) data.start = foundry.documents.ActiveEffect.getEffectStart()
+      // An item's effect only times the copies it gives (documents/effect.ts).
+      if (this.effect.actor) data.start = this.#onItem ? null : foundry.documents.ActiveEffect.getEffectStart()
     }
     return data
   }
 
   static async #onToggleDisabled(this: CrawlEffectSheet) {
     await this.effect.update({ disabled: !this.effect.disabled })
+  }
+
+  static async #onShowRules(this: CrawlEffectSheet) {
+    const sheet = this.effect.parent.sheet
+    await sheet.render({ force: true })
+    sheet.changeTab('rules', 'primary')
   }
 
   static async #onCopyId(this: CrawlEffectSheet, _event: PointerEvent, target: HTMLElement) {

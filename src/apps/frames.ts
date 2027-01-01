@@ -128,7 +128,7 @@ class CrawlerFrames extends HandlebarsApplicationMixin(ApplicationV2) {
         mana: { value: system.mana?.value ?? 0, max: system.mana?.max ?? 0, pct: Math.floor(system.mana?.pct ?? 0) },
         effects: conditionsOf(actor),
         details: gm
-          ? { evade: system.evade.total, dr: system.dr.total, level: system.details?.level ?? system.level, race: system.details?.race || '—', className: system.details?.className || '—' }
+          ? { evade: system.evade.total, dr: system.dr.total, level: system.details?.level ?? system.level, race: system.details?.race || system.race || '—', className: system.details?.className || '—' }
           : null,
         followers: followerFrames(actor),
         economy: economyFrame(actor),
@@ -240,6 +240,13 @@ class CrawlerFrames extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor: any = fromUuidSync(track.closest<HTMLElement>('[data-uuid]')?.dataset.uuid ?? '')
     if (!actor) return
     const current = Number(actor.system.health.value) || 0
+    // A mob crawler keeps the slots it has lost.
+    if (actor.type !== 'crawler') {
+      const max = Number(actor.system.health.max) || 0
+      const lost = max - Math.floor((max * pct) / 100)
+      if (lost === Number(actor.system.slotsLost)) return this.render()
+      return actor.update({ 'system.slotsLost': lost })
+    }
     const value = pct === 0 ? Math.min(current, 10) : pct + 10
     if (value === current) return this.render()
     await actor.update({ 'system.health.value': value })

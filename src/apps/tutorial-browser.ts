@@ -1,9 +1,11 @@
 /**
  * The Tutorials window, opened from the CrawlSpace section of the Settings tab or game.crawlspace.tutorials.open():
- * every tutorial the user can play, by group (players, GM, then each module), with its chapters and what is finished.
+ * every tutorial the user can play, by group (players, GM, then each module, then the rule guides), with its chapters and what is finished.
+ * Finished ones sit at the bottom of their group, and Hide Completed leaves them out.
  */
-import { chapterSeconds, isFinished, matchesSearch, minutesOf, visibleTutorials, type Tutorial } from '../rules/tutorials'
+import { chapterSeconds, finishedLast, isFinished, matchesSearch, minutesOf, visibleTutorials, type Tutorial } from '../rules/tutorials'
 import { ROLL_COMMANDS_CARD } from './roll-commands'
+import { RULE_GUIDE_CARDS } from './rule-guide'
 import { CREATE_TUTORIALS } from '../tutorials/create'
 import { CRAWLER_SHEET } from '../tutorials/crawler-sheet'
 import { appWith, menuWith, rightClick, settingsWindow, showControls } from '../tutorials/kit'
@@ -19,9 +21,11 @@ const t = (key: string, data?: Record<string, unknown>) => (data ? game.i18n.for
 const local = (key: string): string => game.i18n.localize(key)
 const esc = (text: unknown) => foundry.utils.escapeHTML(String(text ?? ''))
 
-const groupLabel = (group: string) => (['player', 'create', 'gm'].includes(group) ? t(`Group.${group}`) : (game.modules.get(group)?.title ?? group))
-/** Players, the GM, then modules in the order they registered. */
-const groupOrder = (group: string) => (['player', 'create', 'gm', group].indexOf(group))
+const groupLabel = (group: string) => (['player', 'create', 'gm', 'effects'].includes(group) ? t(`Group.${group}`) : (game.modules.get(group)?.title ?? group))
+/** Players, the GM, modules in the order they registered, then the rule guides. */
+const groupOrder = (group: string) => (group === 'effects' ? 4 : ['player', 'create', 'gm', group].indexOf(group))
+/** Hide Completed stays as it was left until the page reloads. */
+let hideCompleted = false
 
 export class TutorialBrowser extends ApplicationV2 {
   [key: string]: any
@@ -33,6 +37,7 @@ export class TutorialBrowser extends ApplicationV2 {
     actions: {
       play: TutorialBrowser.onPlay,
       group: TutorialBrowser.onGroup,
+      hideCompleted: TutorialBrowser.onHideCompleted,
     },
   }
 
@@ -46,24 +51,37 @@ export class TutorialBrowser extends ApplicationV2 {
     const groups = [...new Set(tutorials.map((tutorial) => tutorial.group))].sort((a, b) => groupOrder(a) - groupOrder(b))
     if (this.group && !groups.includes(this.group)) this.group = ''
     const tab = (group: string, label: string) => `<button type="button" data-action="group" data-group="${esc(group)}" class="${this.group === group ? 'active' : ''}" aria-pressed="${this.group === group}">${esc(label)}</button>`
+    const cards = (group: string) => {
+      let section = ''
+      return finishedLast(tutorials.filter((tutorial) => tutorial.group === group), (tutorial) => isFinished(progressOf(tutorial), tutorial))
+        .map((tutorial) => {
+          const heading = tutorial.section && tutorial.section !== section ? `<h4 class="tutorial-section">${esc(local(tutorial.section))}</h4>` : ''
+          section = tutorial.section ?? ''
+          return heading + this.#card(tutorial)
+        })
+        .join('')
+    }
     return `
       <div class="tutorial-top">
         <p class="hint">${esc(t('Hint'))}</p>
-        <input type="search" name="search" value="${esc(this.query)}" placeholder="${esc(t('Search'))}" aria-label="${esc(t('Search'))}">
+        <div class="tutorial-search">
+          <input type="search" name="search" value="${esc(this.query)}" placeholder="${esc(t('Search'))}" aria-label="${esc(t('Search'))}">
+          <button type="button" data-action="hideCompleted" class="${hideCompleted ? 'active' : ''}" aria-pressed="${hideCompleted}">${esc(t('HideCompleted'))}</button>
+        </div>
         ${groups.length > 1 ? `<nav>${tab('', t('All'))}${groups.map((group) => tab(group, groupLabel(group))).join('')}</nav>` : ''}
       </div>
       <div class="tutorial-list">
         ${groups
           .filter((group) => !this.group || group === this.group)
-          .map((group) => `<section data-tutorial-group><h3>${esc(groupLabel(group))}</h3>${tutorials.filter((tutorial) => tutorial.group === group).map((tutorial) => this.#card(tutorial)).join('')}</section>`)
+          .map((group) => `<section data-tutorial-group><h3>${esc(groupLabel(group))}</h3>${cards(group)}</section>`)
           .join('')}
-        <p class="hint tutorial-none" hidden>${esc(t('NoMatch'))}</p>
+        <p class="hint tutorial-none" hidden></p>
       </div>`
   }
 
   #card(tutorial: Tutorial) {
     const progress = progressOf(tutorial)
-    const finished = !tutorial.open && isFinished(progress, tutorial)
+    const finished = isFinished(progress, tutorial)
     const seconds = tutorial.chapters.map((chapter) => chapterSeconds(tutorial, chapter, local))
     const missing = tutorial.missing?.(tutorial.context?.() ?? {})
     const off = missing ? 'disabled' : ''
@@ -82,7 +100,7 @@ export class TutorialBrowser extends ApplicationV2 {
         <header>
           <i class="${esc(tutorial.icon)} tutorial-icon"></i>
           <div class="tutorial-about">
-            <h4>${esc(local(`${tutorial.key}.Title`))}</h4>
+            <h4>${esc(local(`${tutorial.key}.Title`))}${finished ? ` <i class="fa-solid fa-circle-check done" aria-label="${esc(t('Done'))}"></i>` : ''}</h4>
             <p>${esc(local(`${tutorial.key}.Summary`))}</p>
             ${missing ? `<p class="tutorial-missing"><i class="fa-solid fa-circle-info"></i> ${esc(local(missing))}</p>` : ''}
           </div>
@@ -121,13 +139,26 @@ export class TutorialBrowser extends ApplicationV2 {
   #filter() {
     const root = this.element as HTMLElement
     const shown = new Set(allTutorials().filter((tutorial) => matchesSearch(tutorial, this.query, local)).map((tutorial) => tutorial.id))
-    for (const card of root.querySelectorAll<HTMLElement>('[data-tutorial-card]')) card.hidden = !shown.has(card.dataset.tutorialCard!)
+    for (const card of root.querySelectorAll<HTMLElement>('[data-tutorial-card]')) card.hidden = !shown.has(card.dataset.tutorialCard!) || (hideCompleted && card.classList.contains('finished'))
+    // A heading goes with the last of its cards.
+    for (const heading of root.querySelectorAll<HTMLElement>('.tutorial-section')) {
+      let card = heading.nextElementSibling as HTMLElement | null
+      while (card?.matches('[data-tutorial-card][hidden]')) card = card.nextElementSibling as HTMLElement | null
+      heading.hidden = !card?.matches('[data-tutorial-card]')
+    }
     for (const section of root.querySelectorAll<HTMLElement>('[data-tutorial-group]')) section.hidden = !section.querySelector('[data-tutorial-card]:not([hidden])')
-    root.querySelector<HTMLElement>('.tutorial-none')!.hidden = !!root.querySelector('[data-tutorial-card]:not([hidden])')
+    const none = root.querySelector<HTMLElement>('.tutorial-none')!
+    none.hidden = !!root.querySelector('[data-tutorial-card]:not([hidden])')
+    none.textContent = t(hideCompleted && !root.querySelector('[data-tutorial-card]:not(.finished)') ? 'AllCompleted' : 'NoMatch')
   }
 
   static onGroup(this: TutorialBrowser, _event: PointerEvent, target: HTMLElement) {
     this.group = target.dataset.group ?? ''
+    return this.render()
+  }
+
+  static onHideCompleted(this: TutorialBrowser) {
+    hideCompleted = !hideCompleted
     return this.render()
   }
 
@@ -153,5 +184,5 @@ export function registerTutorials() {
   registerTutorialProgress()
   registerPractice()
   registerStage()
-  registerAll([CRAWLER_SHEET, ...PLAYER_TUTORIALS, ROLL_COMMANDS_CARD, ...CREATE_TUTORIALS, ...GM_TUTORIALS])
+  registerAll([CRAWLER_SHEET, ...PLAYER_TUTORIALS, ROLL_COMMANDS_CARD, ...CREATE_TUTORIALS, ...GM_TUTORIALS, ...RULE_GUIDE_CARDS])
 }

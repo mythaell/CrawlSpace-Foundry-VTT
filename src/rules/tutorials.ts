@@ -45,8 +45,10 @@ export type TutorialChapter = { id: string; steps: TutorialStep[] }
 
 export type Tutorial = {
   id: string
-  /** 'player', 'create' (making items, actors and journals), 'gm', or a module's id. */
+  /** 'player', 'create' (making items, actors and journals), 'gm', 'effects' (a guide to each rule), or a module's id. */
   group: string
+  /** A language key: the heading its cards sit under inside the group. */
+  section?: string
   /** A player sees it only with this Foundry permission, such as 'ITEM_CREATE'. The GM always does. */
   needs?: string
   /** Only the GM sees it. The 'gm' group always is. */
@@ -194,7 +196,12 @@ export function cleanProgress(stored: unknown, tutorial: Tutorial): TutorialProg
   }
 }
 
-export const isFinished = (progress: TutorialProgress, tutorial: Tutorial) => progress.done.length === tutorial.chapters.length
+/** A card that only opens a window has nothing in it to finish. */
+export const isFinished = (progress: TutorialProgress, tutorial: Tutorial) => !tutorial.open && progress.done.length === tutorial.chapters.length
+
+/** The same order, with the finished ones after the rest. */
+export const finishedLast = (tutorials: Tutorial[], finished: (tutorial: Tutorial) => boolean) =>
+  [...tutorials.filter((tutorial) => !finished(tutorial)), ...tutorials.filter(finished)]
 
 /** Whether a user sees a tutorial. `can` says which of Foundry's permissions they have. */
 export const maySee = (tutorial: Tutorial, isGM: boolean, can: (permission: string) => boolean = () => false) =>

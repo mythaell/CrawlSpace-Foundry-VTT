@@ -2,7 +2,6 @@ import { levelPetsWith } from '../actors/pets'
 import { followersOf } from '../actors/companions'
 import { clearKillingBlows } from '../effects/killing-blows'
 import { rankCap } from '../effects/rank-cap'
-import { addToOwnStat } from '../rules/base-stats'
 import { advancementModifiers } from '../rules/build-links'
 import { meditationTimeAction, upkeepAction } from '../socket'
 import { openGrinding } from './grinding'
@@ -15,10 +14,11 @@ import { startRegenCollect, stopRegenCollect } from '../effects/regen-collector'
 import { recoveryRow } from '../rules/upkeep-summary'
 import { compactTime, restSeconds } from '../rules/time'
 import { afterSpaceRest, restSecondsFor } from '../actors/personal-space'
+import { isMobCrawler } from '../rules/mob-crawler'
 import { inParty, membersOfParty, otherParties, partyCrawlers, partyKeyFor, playerPartyLabel } from '../actors/party'
 import { PLAYERS, rosterGroups, toggleGroup, upkeepSections } from '../rules/upkeep-roster'
 import { approvalGroups, skipAlreadyMade, stillWaiting, takesTime, type UpkeepRequest } from '../rules/upkeep-request'
-import { STATS, STAT_KEYS } from '../config'
+import { STATS } from '../config'
 import { debuffByName } from '../rules/debuffs'
 import { advancementCheck, advances, canAssignStats, followerSlotsAfterRest, learnsUntrainedOn, pendingStatPoints, recoverCrawler, type AdvancementKind, type RecoveryKind } from '../rules/upkeep'
 import { canMeditate, MEDITATION_SECONDS, meditationLoss, meditationMana, meditationTier, pressedCalmHours, recentMeditations } from '../rules/mana-recovery'
@@ -80,6 +80,10 @@ export async function restParty(actors: any[], kind: RecoveryKind, hours = 1, op
       if (row) rows.push(row)
     }
   }
+  for (const actor of mobCrawlersWith(actors)) {
+    const row = await recoverMobCrawler(actor, kind, hours)
+    if (row) rows.push(row)
+  }
   const title = game.i18n.localize(`CRAWLSPACE.Upkeep.${kind}`) + (kind === 'hourly' ? ` (${game.i18n.format('CRAWLSPACE.Upkeep.HoursSpent', { hours })})` : '')
   const content = `<div class="crawlspace chat-card upkeep-card"><h3>${title}</h3><ul>${rows.map((row) => `<li>${row}</li>`).join('')}</ul></div>`
   await ChatMessage.create({ content, speaker: actors.length === 1 ? ChatMessage.getSpeaker({ actor: actors[0] }) : { alias: game.i18n.localize('CRAWLSPACE.Upkeep.Party') } })
@@ -118,6 +122,34 @@ async function recoverFollower(actor: any, kind: RecoveryKind, hours: number) {
   const cleared = await clearRestDebuffs(actor, recoverCrawler(kind, 0, 0, 0, hours).cleared)
   if (after === lost && !cleared.length) return ''
   const parts = [game.i18n.format('CRAWLSPACE.Upkeep.FollowerRestored', { slots: lost - after })]
+  if (cleared.length) parts.push(game.i18n.format('CRAWLSPACE.Upkeep.Cleared', { list: esc(cleared.join(', ')) }))
+  return `<b>${esc(actor.name)}</b>: ${parts.join(' ')}`
+}
+
+/** The mob crawlers of each party whose crawlers are all resting: they rest with it. */
+function mobCrawlersWith(actors: any[]) {
+  const resting = new Set(actors.map((actor) => actor.id))
+  return [...new Set(actors.map((actor) => partyKeyFor(actor)))].flatMap((key) => {
+    const members = membersOfParty(key)
+    return members.every((member) => member.type !== 'crawler' || resting.has(member.id)) ? members.filter((member) => isMobCrawler(member)) : []
+  })
+}
+
+/** A mob crawler resting with its party, as a crawler does: health slots, Mana and the same debuffs. Its card row, or ''. */
+async function recoverMobCrawler(actor: any, kind: RecoveryKind, hours: number) {
+  if (actor.statuses.has(CONFIG.specialStatusEffects.DEFEATED)) return ''
+  const before = { slots: Number(actor.system.health.value) || 0, mana: Number(actor.system.mana.value) || 0 }
+  const lost = Math.max(0, actor.system.health.max - before.slots)
+  // Under the Mana Recovery house rule its calm hours aren't followed: every hour counts as one.
+  const result = recoverCrawler(kind, 0, before.mana, actor.system.mana.max, hours, manaRecoveryHouseRuleOn() && kind === 'hourly' ? hours : null)
+  await actor.update({ 'system.slotsLost': followerSlotsAfterRest(kind, lost, hours), 'system.mana.value': result.mana, 'system.dyingCountdown': null })
+  const cleared = await clearRestDebuffs(actor, result.cleared)
+  for (const event of kind === 'short' ? ['shortRest'] : kind === 'long' ? ['longRest'] : kind === 'full' ? ['fullRest', 'longRest'] : []) await expireActorEvent(event as any, [actor])
+  const slots = actor.system.health.value - before.slots
+  const mana = actor.system.mana.value - before.mana
+  if (!slots && !mana && !cleared.length) return ''
+  const esc = foundry.utils.escapeHTML
+  const parts = [game.i18n.format('CRAWLSPACE.Upkeep.Restored', { slots, mana })]
   if (cleared.length) parts.push(game.i18n.format('CRAWLSPACE.Upkeep.Cleared', { list: esc(cleared.join(', ')) }))
   return `<b>${esc(actor.name)}</b>: ${parts.join(' ')}`
 }
@@ -292,32 +324,18 @@ export async function levelUp(actor: any) {
   if (!game.user.isGM) return upkeepAction([actor.uuid], 'level')
   const level = (Number(actor.system.details.level) || 1) + 1
   await actor.update({ 'system.details.level': level })
-  const pending = pendingStatPoints(level, actor.system.upkeep.allocatedThroughLevel)
+  const pending = pendingStatPoints(level, actor.system.upkeep.allocatedThroughLevel, actor.system.upkeep.pendingStatPoints)
   // Their pets level up too: twice as fast until level 15.
   const pets = await levelPetsWith(actor)
   await report(actor, game.i18n.format('CRAWLSPACE.Upkeep.Level', { level }), [game.i18n.format('CRAWLSPACE.Upkeep.PointsWaiting', { points: pending }), ...pets])
 }
 
+/** Stat points are placed in the character builder, on its Stat points page. */
 export async function assignStats(actor: any) {
-  const system = actor.system
-  const points = pendingStatPoints(system.details.level, system.upkeep.allocatedThroughLevel)
-  if (!points) return ui.notifications.info(game.i18n.localize('CRAWLSPACE.Upkeep.NoPoints'))
-  if (!canAssignStats(system.details.floor)) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Upkeep.FloorThree'))
-  const content = `<p>${game.i18n.format('CRAWLSPACE.Upkeep.AssignHint', { points })}</p>${STAT_KEYS.map(
-    (key) => `<div class="form-group"><label>${STATS[key].label} (${system.attributes[key].value ?? 0})</label><input type="number" name="${key}" value="0" min="0" step="1"></div>`,
-  ).join('')}`
-  const additions = await foundry.applications.api.DialogV2.prompt({
-    window: { title: game.i18n.localize('CRAWLSPACE.Upkeep.Assign') },
-    content,
-    rejectClose: false,
-    ok: { callback: (_event: Event, button: any) => Object.fromEntries(STAT_KEYS.map((key) => [key, Math.max(0, Math.floor(Number(button.form.elements[key].value) || 0))])) },
-  })
-  if (!additions) return
-  const total = Object.values(additions as Record<string, number>).reduce((sum, value) => sum + value, 0)
-  if (total !== points) return ui.notifications.warn(game.i18n.format('CRAWLSPACE.Upkeep.AssignAll', { points }))
-  const update: Record<string, number> = { 'system.upkeep.allocatedThroughLevel': system.details.level }
-  for (const key of STAT_KEYS) update[`system.attributes.${key}.value`] = addToOwnStat(actor, key, (additions as any)[key])
-  await actor.update(update)
+  const { details, upkeep } = actor.system
+  if (!pendingStatPoints(details.level, upkeep.allocatedThroughLevel, upkeep.pendingStatPoints)) return ui.notifications.info(game.i18n.localize('CRAWLSPACE.Upkeep.NoPoints'))
+  if (!canAssignStats(details.floor)) return ui.notifications.warn(game.i18n.localize('CRAWLSPACE.Upkeep.FloorThree'))
+  return game.crawlspace.openBuilder(actor, 'points')
 }
 
 /**

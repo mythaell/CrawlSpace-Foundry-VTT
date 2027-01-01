@@ -6,11 +6,13 @@
  * The Action HUD (a personal setting) is that bar for the selected crawler, with Attacks, Actions and Interrupts
  * buttons that open floating tables of the sheet's own attack and action rows.
  */
-import { mobAttackSources, withMobBonuses } from '../actors/mob-attacks'
+import { mobAttackSources, mobFoeBonus, withMobBonuses } from '../actors/mob-attacks'
 import { mobAreaButton } from '../effects/areas'
+import { hasFoeRules } from '../effects/specials'
 import { isMobAreaAttack } from '../rules/mob-areas'
 import { actionRowsOf, addToHotlist, ActorPopup, cooldownState, droppedItem, hotlistOf, HotlistConfig, runAction } from './actions-config'
 import { clearSlot } from '../rules/hotlist'
+import { isMobCrawler, playsAsCrawler } from '../rules/mob-crawler'
 import { itemCooldown, refreshCooldowns } from '../effects/cooldowns'
 import { attackRows, attackWithRow, damageWithRow, displayFormula, findAttackRow, previewAttack } from '../actors/attacks'
 import { gearCooldown, gearCooldownState } from '../actors/gear-abilities'
@@ -20,7 +22,7 @@ import { DeclareSelectedApp } from '../combat/declare-selected'
 import { followerEvade, hasFollowerEvade } from '../actors/pets'
 import { scrollSpell, scrollSpellItem } from '../actors/scrolls'
 import { findSpellData } from '../actors/inherent'
-import { combatantFor, economyOf, economyOn, economyView } from '../combat/economy'
+import { combatantFor, useAction, economyOf, economyOn, economyView } from '../combat/economy'
 import { mobAttackAnimationItem } from '../tokens/animations'
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api
@@ -309,7 +311,7 @@ function hudTokenImage(actor: any): string {
 export function mobAttackSource(actor: any, attack: any) {
   return {
     label: attack.name,
-    modifiers: [{ label: t('Mob.ToHit'), value: (attack.toHit ?? 10) - 10 }, ...penaltyModifiers(actor)],
+    modifiers: [{ label: t('Mob.ToHit'), value: (attack.toHit ?? 10) - 10 + mobFoeBonus(actor, attack) }, ...penaltyModifiers(actor)],
     sources: [attack.name],
     ranged: attack.ranged,
     // Its Damage Bonus rules too (actors/mob-attacks.ts).
@@ -348,7 +350,10 @@ export async function useMobAttack(actor: any, attack: any, options: { fast?: bo
     if (targets.length) return combat.declareAttack(combatant.id, attack.id, targets)
     return DeclareSelectedApp.open({ mobCombatantId: combatant.id, attackId: attack.id })
   }
-  return rollAttack(actor, mobAttackSource(actor, attack), { fast: options.fast })
+  const result = await rollAttack(actor, mobAttackSource(actor, attack), { fast: options.fast })
+  // A mob crawler's attack is one of its Actions, as its automatic ones are (actors/attacks.ts attackWithRow).
+  if (result && isMobCrawler(actor)) await useAction(actor, { kind: 'action', label: String(attack.name ?? '') })
+  return result
 }
 
 /** Roll a mob attack's damage against the user's targets. */
@@ -370,12 +375,17 @@ function mobAttackViews(actor: any) {
     index,
     name: attack.name,
     img: attack.img || 'icons/svg/sword.svg',
-    toHit: Handlebars.helpers.crawlSigned((attack.toHit ?? 10) - 10),
+    toHit: Handlebars.helpers.crawlSigned((attack.toHit ?? 10) - 10 + mobFoeBonus(actor, attack)),
     damage: displayFormula(actor, attack.damage),
     types: (attack.damageTypes ?? []).join(', '),
     tags: [...(attack.damageTypes ?? []), ...(attack.ranged ? [t('Item.Ranged')] : []), ...(attack.magic ? [t('Item.Magic')] : [])],
   }))
 }
+
+const mobAbilityViews = (actor: any) => (actor.system.abilities ?? []).map((ability: any, index: number) => ({ index, name: ability.name }))
+
+/** The built-in Evade Interrupt (actors/pets.ts followerEvade). */
+const evadeView = (actor: any) => ({ img: FOLLOWER_EVADE_IMG, signed: Handlebars.helpers.crawlSigned(Number(actor.system.evade?.total) || 0) })
 
 /** A follower's skills, spells and ability items, split into attacks and the rest (each used as an item). */
 function followerItems(actor: any) {
@@ -433,8 +443,9 @@ export class ActionHud extends HandlebarsApplicationMixin(ApplicationV2) {
     return super._canRender(options)
   }
 
+  /** A crawler, or a mob the GM runs as one: it has a hotlist, Interrupts and automatic attacks. */
   get isCrawler() {
-    return this.actor?.type === 'crawler'
+    return playsAsCrawler(this.actor)
   }
 
   async _prepareContext() {
@@ -454,18 +465,27 @@ export class ActionHud extends HandlebarsApplicationMixin(ApplicationV2) {
       economy: economyOn() ? economyView(economyOf(game.combat, combatantFor(actor))) : null,
     }
     if (crawler) {
-      if (this.panel === 'attacks') context.attacks = attackRows(actor).map((row) => attackView(actor, row))
-      else if (this.panel) context.actions = actionRowsOf(actor).filter((row: any) => row.kind === this.panel).map((row: any) => actionView(actor, row))
+      const mob = actor.type === 'mob'
+      if (this.panel === 'attacks') {
+        // The attacks the GM made for a mob crawler, then those from its gear, skills and hotlist.
+        if (mob) context.mobAttacks = mobAttackViews(actor)
+        context.attacks = attackRows(actor).map((row) => attackView(actor, row))
+      } else if (this.panel) {
+        context.actions = actionRowsOf(actor).filter((row: any) => row.kind === this.panel).map((row: any) => actionView(actor, row))
+        if (mob && this.panel === 'interrupt') context.followerEvade = evadeView(actor)
+        if (mob && this.panel === 'action') context.mobAbilities = mobAbilityViews(actor)
+      }
+      context.panelEmpty = !(context.mobAttacks?.length || context.attacks?.length || context.actions?.length || context.mobAbilities?.length || context.followerEvade)
     } else if (this.panel) {
       const follower = followerItems(actor)
       if (this.panel === 'attacks') {
         context.mobAttacks = mobAttackViews(actor)
         context.itemRows = follower.attacks
       } else {
-        context.mobAbilities = (actor.system.abilities ?? []).map((ability: any, index: number) => ({ index, name: ability.name }))
+        context.mobAbilities = mobAbilityViews(actor)
         context.itemRows = follower.actions
         // Pets, mounts and minions: their built-in Evade (actors/pets.ts), as on their sheet.
-        if (hasFollowerEvade(actor)) context.followerEvade = { img: FOLLOWER_EVADE_IMG, signed: Handlebars.helpers.crawlSigned(Number(actor.system.evade?.total) || 0) }
+        if (hasFollowerEvade(actor)) context.followerEvade = evadeView(actor)
       }
       context.panelEmpty = !(context.mobAttacks?.length || context.mobAbilities?.length || context.itemRows.length || context.followerEvade)
     }
@@ -619,7 +639,7 @@ async function updateHud() {
 /** A hotlist key (Shift+1 … Shift+0 unless rebound): use that slot of the HUD's crawler, else of the user's character. */
 function useHotlistSlot(index: number) {
   const shown = hudActor()
-  const actor = shown?.type === 'crawler' ? shown : game.user?.character?.type === 'crawler' ? game.user.character : null
+  const actor = playsAsCrawler(shown) ? shown : game.user?.character?.type === 'crawler' ? game.user.character : null
   const id = actor ? hotlistOf(actor)[index] : ''
   const item = id ? actor.items.get(id) : null
   if (!item) return false
@@ -679,6 +699,17 @@ export function registerActionHud() {
   // Conditions add and remove actions (Extinguish while Burned, Escape while Held: effects/crb-effects.ts).
   for (const hook of ['createActiveEffect', 'deleteActiveEffect', 'updateActiveEffect'])
     Hooks.on(hook, (effect: any) => hud?.rendered && effect?.parent && effect.parent === (hud as any).actor && hud.render())
+  // Attack numbers follow the user's targets when a rule counts only against some enemies (rules/attack-foes.ts).
+  const retarget = foundry.utils.debounce(() => {
+    const shown = (hud as any)?.rendered ? (hud as any).actor : null
+    if (shown && hasFoeRules(shown)) hud!.render()
+    for (const app of foundry.applications.instances.values() as any) {
+      if (app.document?.documentName !== 'Actor' || !app.rendered || !hasFoeRules(app.document)) continue
+      // Not while something is being typed on it.
+      if (!app.element?.contains(document.activeElement) || !(document.activeElement as HTMLElement)?.matches('input, textarea, select')) app.render()
+    }
+  }, 100)
+  Hooks.on('targetToken', (user: any) => user === game.user && retarget())
   Hooks.once('ready', () => refreshHud())
   // Hotlist slots 1–10 on Shift+1 … Shift+0 (core's hotbar keeps the bare digits); users can rebind them.
   for (let slot = 1; slot <= 10; slot++) {

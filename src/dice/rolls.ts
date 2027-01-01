@@ -1,3 +1,4 @@
+import { playsAsCrawler } from '../rules/mob-crawler'
 import { endConditionsOn } from '../effects/end-triggers'
 import { floorCheckDc } from '../rules/floor-checks'
 import { coverApplies } from '../rules/proximity'
@@ -112,7 +113,7 @@ export function effectRollMode(actor: any, kind: CheckOptions['kind'], sources: 
       modes.add(entry.value)
   }
   // A crawler's skill at Rank 0 (no Ranks learned or from effects) is rolled at Disadvantage.
-  if (actor?.type === 'crawler')
+  if (playsAsCrawler(actor))
     for (const item of actor.items ?? [])
       if (item.type === 'skill' && lowered.includes(item.name.toLowerCase()) && (Number(item.system?.rank?.total) || 0) <= 0) modes.add('disadvantage')
   // incomingAttackMode: attacks against the effect's owner. A crawler's attack on it rolls with the mode; a Mob's
@@ -408,7 +409,8 @@ export function withSizeDamage<T extends { undoubled?: string }>(damage: T, hits
 
 /** Target defense used against an attack: Evade for everyone in CrawlSpace, 5 up or down for a Mob with Advantage or Disadvantage. */
 export function targetDefense(actor: any): number {
-  const evade = Number(actor?.system?.evade?.total) || 0
+  // A mob crawler's Evade is its check's bonus; attacks outside an Evade check still meet its Difficulty.
+  const evade = Number(actor?.system?.evade?.dc ?? actor?.system?.evade?.total) || 0
   if (actor?.type !== 'mob') return evade
   // A Mob's debuff penalties lower its Evade Difficulty too.
   const penalized = mobPenalized(evade, actor.system?.checkPenalty) ?? evade

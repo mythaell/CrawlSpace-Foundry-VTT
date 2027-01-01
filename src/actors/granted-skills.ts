@@ -1,3 +1,4 @@
+import { playsAsCrawler } from '../rules/mob-crawler.ts'
 import { findCompendiumEntry } from '../import/fill-damage.ts'
 
 const nameKey = (name: unknown) => String(name ?? '').trim().toLowerCase()
@@ -75,7 +76,7 @@ export function registerGrantedSkills() {
   const pending = new Map<string, { dirty: boolean }>()
   const check = (document: any) => {
     const actor = document?.documentName === 'Actor' ? document : document?.actor ?? (document?.parent?.documentName === 'Actor' ? document.parent : document?.parent?.actor)
-    if (!actor || !['crawler', 'companion', 'minion'].includes(actor.type) || !actor.isOwner) return
+    if (!actor || !(playsAsCrawler(actor) || ['companion', 'minion'].includes(actor.type)) || !actor.isOwner) return
     if (paused.has(actor.uuid)) return
     const writer = game.users.activeGM ?? game.users.find((user: any) => user.active && actor.testUserPermission(user, 'OWNER'))
     if (writer?.id !== game.user.id) return

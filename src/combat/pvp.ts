@@ -5,6 +5,7 @@
  * crawler has one Action a round plus Evade (combat/economy.ts), and Evades against the attacker's total
  * (effects/table-aids.ts pvpTarget).
  */
+import { playsAsCrawler } from '../rules/mob-crawler'
 import { COMBAT_PHASES } from '../config'
 import { combatantSide } from './combat'
 import { pvpOrder } from '../rules/crb-rules'
@@ -28,7 +29,7 @@ export const pvpSkipsMobPhases = (combat: any) => pvpMode() && !!combat && !live
 export const roundStartPhase = (combat: any) => (pvpSkipsMobPhases(combat) ? CRAWLER_ACTION_PHASE : 0)
 
 /** Crawlers (not their followers) who roll PvP initiative. */
-const pvpCrawlers = (combat: any) => combat.combatants.filter((combatant: any) => !combatant.defeated && combatant.actor?.type === 'crawler')
+const pvpCrawlers = (combat: any) => combat.combatants.filter((combatant: any) => !combatant.defeated && playsAsCrawler(combatant.actor))
 
 /** GM: every crawler in the fight rolls initiative (d20 + DEX) for this round, and one card shows the order. */
 export async function rollPvpInitiative(combat: any) {

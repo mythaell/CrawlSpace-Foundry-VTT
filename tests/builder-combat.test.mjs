@@ -73,7 +73,7 @@ test('a skill sharing a book choice name is not offered twice', () => {
 })
 
 const draftFor = (combat) => {
-  const draft = { ...newBuilderDraft(), name: 'Test', crawlerNumber: '7', combat, gearLater: false }
+  const draft = { ...newBuilderDraft(), name: 'Test', crawlerNumber: '7', combat }
   for (const row of backgrounds) draft.backgrounds[row.content_type.replace('background_', '')] = { name: row.name, skills: row.data.skills }
   draft.stats = ['2', '6', '3', '4', '5']
   return draft

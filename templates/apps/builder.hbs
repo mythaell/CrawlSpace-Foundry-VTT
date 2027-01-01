@@ -1,173 +1,248 @@
-{{!-- Character builder. Context: CharacterBuilder._prepareContext. --}}
+{{!-- Character builder: every choice on the left, options in the middle, details on the right. Context: CharacterBuilder._prepareContext. --}}
 <div class="builder-layout">
-  <nav class="builder-steps" aria-label="{{localize 'CRAWLSPACE.Builder.Steps'}}">
-    {{#each steps as |entry|}}
-    <button type="button" data-action="step" data-step="{{entry.index}}" {{#if entry.current}}aria-current="step"{{/if}} {{#if entry.issue}}data-tooltip="{{entry.issue}}"{{/if}} {{disabled (or @root.busy @root.loadError)}}>{{entry.number}}. {{entry.label}}{{#if entry.done}} <i class="fa-solid fa-check" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepDone'}}"></i>{{/if}}{{#if entry.issue}} <i class="fa-solid fa-circle-exclamation" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepMissing'}}"></i>{{/if}}</button>
+  {{#if loadError}}<p class="builder-error" role="alert">{{loadError}}</p>{{else}}
+  <nav class="builder-nav" aria-label="{{localize 'CRAWLSPACE.Builder.Steps'}}">
+    <button type="button" class="builder-page" data-action="page" data-page="crawler" {{#if crawler.current}}aria-current="step"{{/if}} {{disabled busy}}>
+      <span class="builder-page-text"><span><small>{{crawler.label}}</small> <strong>{{#if crawler.value}}{{crawler.value}}{{else}}–{{/if}}</strong></span>{{#if crawler.sub}}<em>{{crawler.sub}}</em>{{/if}}</span>
+      {{#if crawler.done}}<i class="fa-solid fa-check" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepDone'}}"></i>{{/if}}
+      {{#if crawler.issue}}<i class="fa-solid fa-circle-exclamation" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepMissing'}}" data-tooltip="{{crawler.issue}}"></i>{{/if}}
+    </button>
+    {{#each steps as |step|}}
+    <section class="builder-step" data-step="{{step.number}}">
+      <h4><span>{{step.number}}</span> {{step.label}}</h4>
+      {{#each step.pages as |entry|}}
+      <button type="button" class="builder-page" data-action="page" data-page="{{entry.id}}" {{#if entry.current}}aria-current="step"{{/if}} {{disabled @root.busy}}>
+        <span class="builder-page-text"><span>{{#unless step.single}}<small>{{entry.label}}</small> {{/unless}}<strong{{#if entry.plain}} class="plain"{{/if}}>{{#if entry.value}}{{entry.value}}{{else}}{{#if (eq entry.id "recap")}}{{localize "CRAWLSPACE.Builder.LookOver"}}{{else}}–{{/if}}{{/if}}</strong></span>{{#if entry.sub}}<em>{{entry.sub}}</em>{{/if}}</span>
+        {{#if entry.done}}<i class="fa-solid fa-check" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepDone'}}"></i>{{/if}}
+        {{#if entry.issue}}<i class="fa-solid fa-circle-exclamation" role="img" aria-label="{{localize 'CRAWLSPACE.Builder.StepMissing'}}" data-tooltip="{{entry.issue}}"></i>{{/if}}
+      </button>
+      {{/each}}
+    </section>
     {{/each}}
   </nav>
 
-  <div class="builder-body">
-    {{#if loadError}}
-    <p class="builder-error" role="alert">{{loadError}}</p>
-    {{else}}
+  <section class="builder-middle">
+    <header class="builder-top">
+      <div class="builder-title"><h2>{{title}}</h2>{{#if canRoll}}<button type="button" data-action="roll"><i class="fa-solid fa-dice"></i> {{localize "CRAWLSPACE.Builder.Roll"}}</button>{{/if}}</div>
+      {{#if hint}}<p class="hint">{{hint}}</p>{{/if}}
+      {{#if filter}}<label class="builder-filter"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="{{localize 'CRAWLSPACE.Builder.Filter'}}" aria-label="{{localize 'CRAWLSPACE.Builder.Filter'}}" autocomplete="off"></label>{{/if}}
+    </header>
+    <div class="builder-options">
+      {{#each groups as |group|}}
+      <div class="builder-group">
+        {{#if group.label}}<h5>{{group.label}}</h5>{{/if}}
+        {{#each group.options as |option|}}
+        <button type="button" class="builder-option{{#if @root.plain}} plain{{/if}}" data-action="choose" data-value="{{option.value}}" aria-pressed="{{#if option.selected}}true{{else}}false{{/if}}">
+          {{#if option.img}}<img src="{{option.img}}" alt="">{{else if option.icon}}<i class="fa-solid {{option.icon}}" aria-hidden="true"></i>{{/if}}
+          <span class="builder-option-text"><strong>{{option.name}}</strong>{{#if option.sub}}<small>{{option.sub}}</small>{{/if}}{{#if option.warn}}<small class="builder-warn">{{option.warn}}</small>{{/if}}</span>
+          {{#if option.tag}}<span class="builder-tag">{{option.tag}}</span>{{/if}}
+        </button>
+        {{/each}}
+      </div>
+      {{/each}}
+      {{#if slots}}
+      <div class="builder-group builder-slots">
+        {{#each slots as |slot|}}
+        <button type="button" class="builder-option" data-action="choose" data-value="{{slot.id}}" aria-pressed="{{#if slot.current}}true{{else}}false{{/if}}">
+          {{#if slot.img}}<img src="{{slot.img}}" alt="">{{else}}<i class="fa-solid {{slot.icon}}" aria-hidden="true"></i>{{/if}}
+          <span class="builder-option-text"><small>{{slot.label}}</small><strong>{{#if slot.value}}{{slot.value}}{{else}}–{{/if}}</strong></span>
+        </button>
+        {{/each}}
+        <button type="button" class="builder-add" data-action="choose" data-value="add" aria-pressed="{{#if adding}}true{{else}}false{{/if}}"><i class="fa-solid fa-plus"></i> {{localize "CRAWLSPACE.Builder.AddItem"}}</button>
+      </div>
+      {{/if}}
+      {{#if ledger}}
+      <div class="builder-ledger">
+        <table>
+          <thead><tr><th>{{localize "CRAWLSPACE.Builder.Source"}}</th>{{#each ledger.codes}}<th>{{this}}</th>{{/each}}</tr></thead>
+          <tbody>{{#each ledger.rows as |row|}}<tr><th scope="row">{{row.label}}{{#if row.uuid}}<small><a data-action="openItem" data-uuid="{{row.uuid}}">{{row.name}}</a></small>{{/if}}</th>{{#each row.values}}<td>{{this}}</td>{{/each}}</tr>{{/each}}</tbody>
+          <tfoot><tr><th scope="row">{{localize "CRAWLSPACE.Builder.Unenhanced"}}</th>{{#each ledger.total}}<td>{{this}}</td>{{/each}}</tr></tfoot>
+        </table>
+        <p class="hint">{{localize "CRAWLSPACE.Builder.LedgerHint"}}</p>
+      </div>
+      {{/if}}
+      {{#if (eq page "recap")}}
+      {{#if issues.length}}
+      <p class="builder-still">{{localize (ifThen editing "CRAWLSPACE.Builder.StillMissingEdit" "CRAWLSPACE.Builder.StillMissing")}}</p>
+      {{#each issues as |entry|}}
+      <button type="button" class="builder-option" data-action="page" data-page="{{entry.page}}"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span class="builder-option-text"><strong>{{entry.label}}</strong><small>{{entry.issue}}</small></span></button>
+      {{/each}}
+      {{else if editing}}
+      <div class="builder-who builder-changes">
+        {{#each plan as |group|}}
+        <h4>{{group.label}}</h4>
+        <ul>{{#each group.rows as |row|}}<li>{{#if row.key}}<label><input type="checkbox" data-change="{{row.key}}" {{checked row.on}}> {{row.text}}</label>{{else}}{{row.text}}{{/if}}</li>{{/each}}</ul>
+        {{else}}<p>{{localize "CRAWLSPACE.Builder.NoChanges"}}</p>{{/each}}
+      </div>
+      {{else}}
+      <div class="builder-who">
+        <h3>{{recap.sheet.character.name}}</h3>
+        <p>{{localize "CRAWLSPACE.Builder.CrawlerN" number=recap.sheet.character.crawlerNumber}} · {{recap.sheet.character.race}}</p>
+        <p>{{localize "CRAWLSPACE.Builder.Basics" size=recap.sheet.character.size favor=recap.sheet.character.aiFavor}}</p>
+        <table>
+          <thead><tr><th>{{recap.method}}</th><th>{{localize "CRAWLSPACE.Builder.Unenhanced"}}</th><th>{{localize "CRAWLSPACE.Builder.Modifier"}}</th></tr></thead>
+          <tbody>{{#each recap.stats}}<tr><td>{{label}}</td><td>{{value}}</td><td>+{{mod}}</td></tr>{{/each}}</tbody>
+        </table>
+        <p>{{localize "CRAWLSPACE.Builder.Derived" evade=recap.evade perSlot=recap.perSlot mana=recap.sheet.character.currentMana}}</p>
+      </div>
+      {{/if}}
+      {{/if}}
+    </div>
+  </section>
 
-    {{#if (eq step 0)}}
-    <div class="builder-grid">
+  <section class="builder-detail">
+    {{#if (eq page "crawler")}}
+    {{#if about}}<div class="builder-about">{{#each about}}<p>{{this}}</p>{{/each}}</div>{{/if}}
+    <div class="builder-form">
       <label>{{localize "CRAWLSPACE.Builder.Name"}}<input type="text" name="name" value="{{draft.name}}" maxlength="100"></label>
-      <label>{{localize "CRAWLSPACE.Builder.Number"}}<span class="builder-choice"><input type="text" name="crawlerNumber" value="{{draft.crawlerNumber}}" inputmode="numeric"><button type="button" data-action="rollNumber" data-tooltip="{{localize 'CRAWLSPACE.Builder.RollNumber'}}" aria-label="{{localize 'CRAWLSPACE.Builder.RollNumber'}}"><i class="fa-solid fa-dice"></i></button></span><small>{{localize "CRAWLSPACE.Builder.NumberHint"}}</small></label>
-      <label>{{localize "CRAWLSPACE.Builder.Species"}}
-        <select name="species">
-          <option value="human" {{#if (eq draft.species "human")}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.Human"}}</option>
-          <option value="animal" {{#if isAnimal}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.Animal"}}</option>
-        </select>
-      </label>
+      <label>{{localize "CRAWLSPACE.Builder.Number"}}<span class="builder-inline"><input type="text" name="crawlerNumber" value="{{draft.crawlerNumber}}" inputmode="numeric"><button type="button" data-action="rollNumber" data-tooltip="{{localize 'CRAWLSPACE.Builder.RollNumber'}}" aria-label="{{localize 'CRAWLSPACE.Builder.RollNumber'}}"><i class="fa-solid fa-dice"></i></button></span><small>{{localize "CRAWLSPACE.Builder.NumberHint"}}</small></label>
       {{#if isAnimal}}
       <label>{{localize "CRAWLSPACE.Builder.AnimalSpecies"}}<input type="text" name="animal" value="{{draft.animal}}" placeholder="{{localize 'CRAWLSPACE.Builder.AnimalPlaceholder'}}"></label>
-      <label>{{localize "CRAWLSPACE.Builder.AnimalSize"}}
-        <select name="size">
-          <option value="2" {{#if (eq draft.size "2")}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.Size2"}}</option>
-          <option value="3" {{#if (eq draft.size "3")}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.Size3"}}</option>
-          <option value="4" {{#if (eq draft.size "4")}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.Size4"}}</option>
-        </select>
-      </label>
+      <label>{{localize "CRAWLSPACE.Builder.AnimalSize"}}<select name="size">{{#each sizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
       {{/if}}
     </div>
-    <p class="hint">{{localize "CRAWLSPACE.Builder.BackgroundHint"}}</p>
-    {{#each stages as |stage|}}
-    <fieldset class="builder-stage">
-      <legend>{{stage.label}} · {{localize "CRAWLSPACE.Builder.RankN" rank=stage.rank}}</legend>
-      <div class="builder-choice">
-        <select name="background.{{stage.stage}}" aria-label="{{stage.label}}">
-          <option value="">{{localize "CRAWLSPACE.Builder.ChooseBackground"}}</option>
-          {{#each stage.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-        </select>
-        <button type="button" data-action="rollBackground" data-stage="{{stage.stage}}"><i class="fa-solid fa-dice"></i> {{localize "CRAWLSPACE.Builder.RollBackground"}}</button>
-      </div>
-      {{#if stage.skills.length}}
-      <div class="builder-skills">
-        {{#each stage.skills as |skill|}}
-        <label><input type="checkbox" name="skill.{{stage.stage}}.{{skill.index}}" {{checked skill.checked}} {{disabled skill.disabled}}> {{skill.name}}{{#if skill.taken}} <small>({{localize "CRAWLSPACE.Builder.Taken"}})</small>{{/if}}</label>
-        {{/each}}
-      </div>
-      {{/if}}
-    </fieldset>
-    {{/each}}
     {{/if}}
 
-    {{#if (eq step 1)}}
-    <p>{{localize "CRAWLSPACE.Builder.CombatIntro" attack=baseAttack}}</p>
-    <label class="builder-wide">{{localize "CRAWLSPACE.Builder.CombatOption"}}
-      <select name="combat">
-        <option value="">{{localize "CRAWLSPACE.Builder.ChooseOption"}}</option>
-        {{#each combatGroups as |group|}}
-        <optgroup label="{{group.label}}">{{#each group.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>
-        {{/each}}
-      </select>
-    </label>
-    {{#if combat.effect}}<p>{{localize "CRAWLSPACE.Builder.EffectHint" effect=combat.effect}}</p>{{/if}}
-    {{#if (eq combat.kind "spell")}}<p>{{localize "CRAWLSPACE.Builder.SpellHint"}}</p>{{/if}}
-    <p class="hint">{{localize "CRAWLSPACE.Builder.MatchHint"}}</p>
+    {{#if stage}}
+    {{#if background}}
+    {{#if background.custom}}
+    <div class="builder-form"><label>{{localize "CRAWLSPACE.Builder.CustomName"}}<input type="text" name="custom.name" value="{{background.name}}" maxlength="100"></label></div>
+    <datalist id="{{@root.partId}}-builder-skills">{{#each skillNames}}<option value="{{this}}"></option>{{/each}}</datalist>
+    {{else}}
+    <header class="builder-heading">
+      {{#if background.img}}<img src="{{background.img}}" alt="">{{/if}}
+      <div><h3>{{#if background.uuid}}<a data-action="openItem" data-uuid="{{background.uuid}}" data-tooltip="{{localize 'CRAWLSPACE.Builder.OpenItem'}}">{{background.name}} <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a>{{else}}{{background.name}}{{/if}}</h3></div>
+    </header>
+    {{#if background.description}}<div class="builder-text">{{{background.description}}}</div>{{/if}}
     {{/if}}
-
-    {{#if (eq step 2)}}
-    <label class="builder-wide">{{localize "CRAWLSPACE.Builder.StatMethod"}}
-      <select name="statMode">
-        <option value="array" {{#if (eq draft.statMode "array")}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.MethodArray"}}</option>
-        <option value="roll" {{#if (eq draft.statMode "roll")}}selected{{/if}}>{{localize "CRAWLSPACE.Builder.MethodRoll"}}</option>
-      </select>
-    </label>
-    {{#if (eq draft.statMode "roll")}}
-    <button type="button" data-action="rollStats" {{disabled busy}}><i class="fa-solid fa-dice"></i> {{localize "CRAWLSPACE.Builder.RollAll"}}</button>
-    {{/if}}
-    <div class="builder-stats">
-      {{#each stats as |stat|}}
-      <div class="builder-stat">
-        <label>{{stat.name}} ({{stat.code}})
-          {{#if (eq @root.draft.statMode "array")}}
-          <select name="stat.{{stat.index}}">{{#each stat.choices}}<option value="{{this}}" {{#if (eq this stat.value)}}selected{{/if}}>{{this}}</option>{{/each}}</select>
-          {{else}}
-          <output>{{#if stat.value}}{{stat.value}}{{else}}—{{/if}}</output>
-          {{/if}}
-        </label>
-        {{#if (eq @root.draft.statMode "roll")}}<button type="button" data-action="rollStats" data-index="{{stat.index}}" {{disabled @root.busy}}>{{#if stat.value}}{{localize "CRAWLSPACE.Builder.Reroll"}}{{else}}{{localize "CRAWLSPACE.Builder.Roll"}}{{/if}} {{stat.code}}</button>{{/if}}
-      </div>
-      {{/each}}
-    </div>
-    <p class="hint">{{localize "CRAWLSPACE.Builder.StatHint"}}</p>
-    {{/if}}
-
-    {{#if (eq step 3)}}
-    <label class="builder-toggle"><input type="checkbox" name="storyLater" {{checked draft.storyLater}}> {{localize "CRAWLSPACE.Builder.StoryLater"}}</label>
-    {{#unless draft.storyLater}}
-    {{#each stories as |story|}}
-    <fieldset class="builder-stage">
-      <legend>{{story.label}}</legend>
-      <div class="builder-choice">
-        <select name="storyPick.{{story.key}}">
-          <option value="">{{localize "CRAWLSPACE.Builder.WriteOwn"}}</option>
-          {{#each story.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
-        </select>
-        <button type="button" data-action="rollStory" data-key="{{story.key}}" {{disabled (not story.options.length)}}><i class="fa-solid fa-dice"></i> {{localize "CRAWLSPACE.Builder.RollStory"}}</button>
-      </div>
-      <textarea name="story.{{story.key}}" rows="3">{{story.text}}</textarea>
-    </fieldset>
-    {{/each}}
-    {{/unless}}
-    {{/if}}
-
-    {{#if (eq step 4)}}
-    <label class="builder-toggle"><input type="checkbox" name="gearLater" {{checked draft.gearLater}}> {{localize "CRAWLSPACE.Builder.GearLater"}}</label>
-    {{#unless draft.gearLater}}
-    <label class="builder-wide">{{localize "CRAWLSPACE.Builder.Clothing"}}<input type="text" name="clothing" value="{{draft.clothing}}"></label>
-    {{#if (eq combat.kind "weapon")}}<p>{{localize "CRAWLSPACE.Builder.WeaponAdded" name=combat.name}}</p>{{/if}}
-    <label class="builder-wide">{{localize "CRAWLSPACE.Builder.Useful"}}<input type="text" name="usefulItem" value="{{draft.usefulItem}}"></label>
-    <label class="builder-wide">{{localize "CRAWLSPACE.Builder.Weird"}}<input type="text" name="weirdItem" value="{{draft.weirdItem}}"></label>
-    <p class="hint">{{localize "CRAWLSPACE.Builder.GearHint"}}</p>
-    {{/unless}}
-    {{/if}}
-
-    {{#if (eq step 5)}}
-    {{#if recap.issues}}
-    <p>{{localize "CRAWLSPACE.Builder.StillMissing"}}</p>
-    <ul class="builder-missing">
-      {{#each recap.issues as |entry|}}
-      <li><button type="button" data-action="step" data-step="{{entry.step}}">{{entry.label}}</button> <span>{{entry.issue}}</span></li>
+    <h4 class="builder-pick">{{localize "CRAWLSPACE.Item.Skills"}} <small>{{background.picked}}</small></h4>
+    <ul class="builder-skills">
+      {{#each background.skills as |skill|}}
+      <li>
+        <input type="checkbox" name="skill.{{skill.index}}" id="{{@root.partId}}-skill-{{skill.index}}" {{checked skill.checked}} {{disabled skill.disabled}} aria-label="{{skill.name}}">
+        {{#if skill.img}}<img src="{{skill.img}}" alt="">{{/if}}
+        <div class="builder-skill-text">
+          <div class="builder-skill-name">
+            {{#if @root.background.custom}}<input type="text" name="custom.skill.{{skill.index}}" value="{{skill.name}}" list="{{@root.partId}}-builder-skills" maxlength="100" placeholder="{{localize 'CRAWLSPACE.Builder.CustomSkill'}}" aria-label="{{localize 'CRAWLSPACE.Builder.CustomSkill'}}" autocomplete="off">{{/if}}
+            {{#if skill.uuid}}<a data-action="openItem" data-uuid="{{skill.uuid}}" data-tooltip="{{localize 'CRAWLSPACE.Builder.OpenItem'}}">{{#unless @root.background.custom}}{{skill.name}}{{/unless}} <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a>{{else}}{{#unless @root.background.custom}}<strong>{{skill.name}}</strong>{{/unless}}{{/if}}
+            {{#if skill.stat}}<span>({{skill.stat}})</span>{{/if}}
+          </div>
+          {{#if skill.taken}}<small class="builder-warn">{{skill.taken}}</small>{{/if}}
+          {{#if skill.missing}}<small class="builder-warn">{{localize "CRAWLSPACE.Builder.SkillMissing"}}</small>{{/if}}
+          {{#if skill.description}}<div class="builder-text">{{{skill.description}}}</div>{{/if}}
+        </div>
+        <label for="{{@root.partId}}-skill-{{skill.index}}">{{localize "CRAWLSPACE.Builder.RankN" rank=skill.rank}}</label>
+      </li>
       {{/each}}
     </ul>
-    {{else}}
+    {{#if background.issue}}<p class="builder-error">{{background.issue}}</p>{{/if}}
+    {{else}}<p class="builder-empty">{{localize "CRAWLSPACE.Builder.ChooseBackground"}}</p>{{/if}}
+    {{/if}}
+
+    {{#if (eq page "combat")}}
+    {{#if item}}
+    {{> "systems/crawlspace/templates/apps/builder-item.hbs"}}
+    {{#if notes.length}}<ul class="builder-notes">{{#each notes}}<li>{{text}} {{#if uuid}}<a data-action="openItem" data-uuid="{{uuid}}">{{name}}</a>{{else}}{{name}}{{/if}}</li>{{/each}}</ul>{{/if}}
+    {{#if issue}}<p class="builder-error">{{issue}}</p>{{/if}}
+    {{else}}<p class="builder-empty">{{localize "CRAWLSPACE.Builder.ChooseCombat"}}</p>{{/if}}
+    <p class="hint">{{localize "CRAWLSPACE.Builder.AlsoGet"}} {{#if base.uuid}}<a data-action="openItem" data-uuid="{{base.uuid}}">{{base.name}}</a>{{else}}{{base.name}}{{/if}}</p>
+    {{/if}}
+
+    {{#if stats}}
+    <ul class="builder-stats">
+      {{#each stats as |stat|}}
+      <li>
+        <div><strong>{{stat.name}} ({{stat.code}})</strong><small>{{stat.about}}</small>{{#if stat.now}}<small>{{stat.now}}</small>{{/if}}</div>
+        {{#if @root.typed}}
+        <input type="number" name="stat.{{stat.index}}" value="{{stat.value}}" min="0" step="1" aria-label="{{stat.name}}">
+        {{else if @root.rolling}}
+        <output>{{#if stat.value}}{{stat.value}}{{else}}–{{/if}}</output>
+        <button type="button" data-action="rollStats" data-index="{{stat.index}}" {{disabled @root.busy}}><i class="fa-solid fa-dice"></i> {{#if stat.value}}{{localize "CRAWLSPACE.Builder.Reroll"}}{{else}}{{localize "CRAWLSPACE.Builder.Roll"}}{{/if}}</button>
+        {{else}}
+        <select name="stat.{{stat.index}}" aria-label="{{stat.name}}">{{#each stat.choices}}<option value="{{choice}}" {{#if selected}}selected{{/if}}>{{choice}}</option>{{/each}}</select>
+        {{/if}}
+        <span class="builder-mod" data-tooltip="{{localize 'CRAWLSPACE.Builder.Modifier'}}">{{stat.mod}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{#if rolling}}<button type="button" class="builder-fit" data-action="rollStats" {{disabled busy}}><i class="fa-solid fa-dice"></i> {{localize "CRAWLSPACE.Builder.RollAll"}}</button>{{else}}{{#unless typed}}<p class="hint">{{localize "CRAWLSPACE.Builder.SwapHint"}}</p>{{/unless}}{{/if}}
+    {{#if issue}}<p class="builder-error">{{issue}}</p>{{/if}}
+    {{/if}}
+
+    {{#if points}}
+    <p class="builder-left" role="status">{{pointsLeft}}</p>
+    {{#if noPoints}}<p class="builder-empty">{{noPoints}}</p>{{/if}}
+    {{#if pointsNote}}<p class="hint">{{pointsNote}}</p>{{/if}}
+    <ul class="builder-stats builder-points">
+      {{#each points as |stat|}}
+      <li>
+        <div><strong>{{stat.name}} ({{stat.code}})</strong><small>{{localize "CRAWLSPACE.Builder.BaseNow" value=stat.total mod=stat.mod}}</small></div>
+        <label><small>{{localize "CRAWLSPACE.Builder.Points"}}</small><input type="number" name="point.{{stat.index}}" value="{{stat.points}}" min="0" step="1" aria-label="{{stat.name}}: {{localize 'CRAWLSPACE.Builder.Points'}}" {{disabled stat.locked}}></label>
+        <label><small>{{localize "CRAWLSPACE.Builder.Other"}}</small><input type="number" name="other.{{stat.index}}" value="{{stat.other}}" step="1" aria-label="{{stat.name}}: {{localize 'CRAWLSPACE.Builder.Other'}}"></label>
+      </li>
+      {{/each}}
+    </ul>
+    <p class="hint">{{localize "CRAWLSPACE.Builder.OtherHint"}}</p>
+    {{#if issue}}<p class="builder-error">{{issue}}</p>{{/if}}
+    {{/if}}
+
+    {{#if story}}
+    <div class="builder-form"><label>{{title}}<textarea name="story.{{storyText.key}}" rows="6">{{storyText.text}}</textarea><small>{{localize "CRAWLSPACE.Builder.StoryLater"}}</small></label></div>
+    {{/if}}
+
+    {{#if gear}}
+    {{#if gear.text}}<p class="builder-empty">{{gear.text}}</p>{{/if}}
+    {{#if gear.field}}
+    <div class="builder-form"><label>{{gear.field.label}}<input type="text" name="{{gear.field.key}}" value="{{gear.field.value}}" maxlength="100"><small>{{gear.field.hint}}</small></label></div>
+    {{/if}}
+    {{#if adding}}
+    <label class="builder-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" value="{{gear.search}}" placeholder="{{localize 'CRAWLSPACE.Builder.SearchItems'}}" aria-label="{{localize 'CRAWLSPACE.Builder.SearchItems'}}" autocomplete="off"></label>
+    <button type="button" class="builder-fit" data-action="addNamed" hidden><i class="fa-solid fa-plus"></i> <span></span></button>
+    <p class="hint builder-results-note" role="status"></p>
+    <ol class="builder-results"></ol>
+    {{/if}}
+    {{#if item}}{{> "systems/crawlspace/templates/apps/builder-item.hbs"}}{{/if}}
+    {{#if gear.toggle}}<p>{{localize (ifThen gear.out "CRAWLSPACE.Builder.WeaponOut" "CRAWLSPACE.Builder.WeaponIn")}}</p><button type="button" class="builder-fit" data-action="toggleWeapon">{{localize (ifThen gear.out "CRAWLSPACE.Builder.WeaponBack" "CRAWLSPACE.Builder.WeaponLeave")}}</button>{{/if}}
+    {{#if gear.extra}}
+    <div class="builder-inline builder-extra"><label>{{localize "CRAWLSPACE.Item.Quantity"}} <input type="number" name="quantity" value="{{gear.extra.quantity}}" min="1" max="999" step="1"></label><button type="button" data-action="removeItem" data-index="{{gear.extra.index}}"><i class="fa-solid fa-trash"></i> {{localize "CRAWLSPACE.Builder.Remove"}}</button></div>
+    {{/if}}
+    {{/if}}
+
+    {{#if building}}
+    {{#if build}}{{> "systems/crawlspace/templates/apps/builder-build.hbs"}}{{else}}<p class="builder-empty">{{empty}}</p>{{/if}}
+    {{/if}}
+
+    {{#if choices}}
     <div class="builder-recap">
-      <h3>{{recap.sheet.character.name}} · {{localize "CRAWLSPACE.Builder.CrawlerN" number=recap.sheet.character.crawlerNumber}}</h3>
-      <p>{{recap.sheet.character.race}} · {{localize "CRAWLSPACE.Builder.Basics" size=recap.sheet.character.size favor=recap.sheet.character.aiFavor}}</p>
+      <h4>{{localize "CRAWLSPACE.Builder.YourChoices"}}</h4>
+      <ul>{{#each choices}}<li><strong>{{label}}:</strong> {{value}}{{#if sub}} · {{sub}}{{/if}}</li>{{/each}}</ul>
+    </div>
+    {{/if}}
+
+    {{#if recap}}
+    <div class="builder-recap">
       <h4>{{localize "CRAWLSPACE.Builder.Step.Background"}}</h4>
-      <ul>{{#each recap.backgrounds}}<li>{{label}}: {{name}} · {{skills}} ({{localize "CRAWLSPACE.Builder.RankN" rank=rank}})</li>{{/each}}</ul>
-      <h4>{{localize "CRAWLSPACE.Builder.Step.Stats"}} <small>· {{recap.method}}</small></h4>
-      <table>
-        <thead><tr><th>{{localize "CRAWLSPACE.Builder.Attribute"}}</th><th>{{localize "CRAWLSPACE.Builder.Unenhanced"}}</th><th>{{localize "CRAWLSPACE.Builder.Modifier"}}</th></tr></thead>
-        <tbody>{{#each recap.stats}}<tr><td>{{label}}</td><td>{{value}}</td><td>{{mod}}</td></tr>{{/each}}</tbody>
-      </table>
-      <p>{{localize "CRAWLSPACE.Builder.Derived" evade=recap.evade perSlot=recap.perSlot mana=recap.sheet.character.currentMana}}</p>
+      <ul>{{#each recap.backgrounds}}<li><strong>{{label}}:</strong> {{name}} · {{skills}} ({{localize "CRAWLSPACE.Builder.RankN" rank=rank}})</li>{{/each}}</ul>
       <h4>{{localize "CRAWLSPACE.Builder.SkillsSpells"}}</h4>
-      <ul>{{#each recap.abilities}}<li>{{name}} · {{localize "CRAWLSPACE.Builder.RankN" rank=rank}}{{#if cooldown}} · {{cooldown}}{{/if}}</li>{{/each}}</ul>
+      <ul class="builder-columns">{{#each recap.abilities}}<li>{{#if uuid}}<a data-action="openItem" data-uuid="{{uuid}}">{{name}}</a>{{else}}{{name}}{{/if}} · {{localize "CRAWLSPACE.Builder.RankN" rank=rank}}{{#if cooldown}} · {{cooldown}}{{/if}}</li>{{/each}}</ul>
       {{#if recap.achievements.length}}
       <h4>{{localize "TYPES.Item.achievement"}}</h4>
       <ul>{{#each recap.achievements}}<li>{{name}} · {{reward}}</li>{{/each}}</ul>
       {{/if}}
       <h4>{{localize "CRAWLSPACE.Builder.Step.Story"}}</h4>
-      {{#if recap.story}}<dl>{{#each recap.story}}<dt>{{label}}</dt><dd>{{text}}</dd>{{/each}}</dl>{{else}}<p>{{localize "CRAWLSPACE.Builder.StoryDeferred"}}</p>{{/if}}
+      <ul>{{#each recap.story}}<li><strong>{{label}}:</strong> {{text}}</li>{{/each}}</ul>
       <h4>{{localize "CRAWLSPACE.Builder.Step.Gear"}}</h4>
-      {{#if recap.inventory.length}}<ul>{{#each recap.inventory}}<li>{{#if quantity}}{{quantity}} · {{/if}}{{name}}</li>{{/each}}</ul>{{else}}<p>{{localize "CRAWLSPACE.Builder.NoGear"}}</p>{{/if}}
+      {{#if recap.inventory.length}}<ul class="builder-columns">{{#each recap.inventory}}<li>{{name}}{{#if quantity}} ×{{quantity}}{{/if}}</li>{{/each}}</ul>{{else}}<p>{{localize "CRAWLSPACE.Builder.NoGear"}}</p>{{/if}}
       <p>{{localize "CRAWLSPACE.Builder.Hotlist" items=recap.hotlist}}</p>
     </div>
     {{/if}}
-    {{/if}}
-    {{/if}}
-    {{#if error}}<p class="builder-error" role="alert">{{error}}</p>{{/if}}
-  </div>
+  </section>
+  {{/if}}
 
-  <footer class="form-footer">
-    <span class="builder-count">{{localize "CRAWLSPACE.Builder.StepOf" number=stepNumber count=stepCount}}</span>
-    <button type="button" data-action="randomize" {{disabled (or busy loadError)}}><i class="fa-solid fa-shuffle"></i> {{localize "CRAWLSPACE.Builder.Randomize"}}</button>
-    <button type="button" data-action="back" {{disabled (or busy (eq step 0))}}><i class="fa-solid fa-arrow-left"></i> {{localize "CRAWLSPACE.Builder.Back"}}</button>
-    <button type="button" data-action="next" {{disabled (or busy loadError unfinished)}}>{{#if last}}<i class="fa-solid fa-user-plus"></i> {{localize "CRAWLSPACE.Builder.Create"}}{{else}}{{localize "CRAWLSPACE.Builder.Next"}} <i class="fa-solid fa-arrow-right"></i>{{/if}}</button>
+  <footer class="builder-footer">
+    <button type="button" data-action="back" {{disabled (or busy first)}}><i class="fa-solid fa-arrow-left"></i> {{localize "CRAWLSPACE.Builder.Back"}}</button>
+    {{#unless editing}}<button type="button" data-action="randomize" {{disabled (or busy loadError)}}><i class="fa-solid fa-shuffle"></i> {{localize "CRAWLSPACE.Builder.Randomize"}}</button>{{/unless}}
+    <span class="builder-count" role="status">{{#if error}}<span class="builder-error" role="alert">{{error}}</span>{{else}}{{left}}{{/if}}</span>
+    <button type="button" data-action="next" {{disabled (or busy loadError (and last unfinished))}}>{{#if last}}{{#if editing}}<i class="fa-solid fa-floppy-disk"></i> {{localize "CRAWLSPACE.Builder.Save"}}{{else}}<i class="fa-solid fa-user-plus"></i> {{localize "CRAWLSPACE.Builder.Create"}}{{/if}}{{else}}{{next}} <i class="fa-solid fa-arrow-right"></i>{{/if}}</button>
   </footer>
 </div>

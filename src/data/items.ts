@@ -1,3 +1,4 @@
+import { playsAsCrawler } from '../rules/mob-crawler'
 import { rankCap } from '../effects/rank-cap'
 import { rankBenefitCap } from '../rules/crb-rules'
 import { followerRank, ranksFollowFloor } from '../rules/pets'
@@ -137,7 +138,7 @@ function prepareRanked(model: any, kind: 'skill' | 'spell') {
   model.rank.cap = rankCap(actor, model.parent?.name ?? '')
   model.rank.base = Math.floor(Math.min(model.rank.cap, model.rank.value + baseBonus))
   // Rank 16+ is kept but works only from the Sixth Floor (rules/crb-rules.ts rankBenefitCap).
-  const benefitCap = actor?.type === 'crawler' ? rankBenefitCap(model.rank.cap, actor.system?.details?.floor) : model.rank.cap
+  const benefitCap = playsAsCrawler(actor) ? rankBenefitCap(model.rank.cap, actor.system?.details?.floor ?? actor.system?.floor) : model.rank.cap
   model.rank.total = Math.max(0, Math.floor(Math.min(benefitCap, model.rank.override ?? model.rank.base + bonus)))
   model.rank.dormant = Math.max(0, Math.floor(Math.min(model.rank.cap, model.rank.base + bonus)) - model.rank.total)
   // Pets, mounts and minions don't track Ranks: theirs are the floor number, raised by nothing else (an override still wins).

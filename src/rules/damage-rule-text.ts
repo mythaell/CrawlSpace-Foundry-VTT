@@ -16,6 +16,8 @@ export function idleFields(values: Values): string[] {
   return [
     // All attacks and Weapon attacks cover everything of the kind, whatever is named.
     ...(values.scope === 'all' || values.scope === 'weapon' ? ['target'] : []),
+    // The enemies it counts against, until that is wanted.
+    ...(values.against === 'some' ? [] : ['foeKind', 'foeType', 'foeRace', 'foeSize', 'foeTags']),
     ...(usesRank(values) || text(values.rankOf) ? [] : ['rankOf']),
   ]
 }
@@ -45,10 +47,21 @@ function attacks(values: Values, t: Text) {
   return tags.length ? t('Tagged', { attacks: covered, tags: either(tags, t) }) : covered
 }
 
+/** " against bosses that are Undead and Huge": '' when it counts against anyone. */
+function foes(values: Values, t: Text) {
+  if (values.against !== 'some') return ''
+  const traits = ['foeType', 'foeRace', 'foeSize', 'foeTags'].map((key) => either(words(values[key]), t)).filter(Boolean)
+  const kind = text(values.foeKind)
+  if (!kind && !traits.length) return ''
+  const who = t(`Foe.${kind || 'any'}`)
+  return t('Against', { foes: traits.length ? t('Tagged', { attacks: who, tags: traits.length > 1 ? t('And', { first: traits.slice(0, -1).join(', '), last: traits[traits.length - 1] }) : traits[0] }) : who })
+}
+
 /** The sentence, or what is still missing. */
 export function attackRuleSummary(id: string, values: Values, t: Text): string {
-  const covered = attacks(values, t)
-  if (!covered) return t('NoAttacks')
+  const made = attacks(values, t)
+  if (!made) return t('NoAttacks')
+  const covered = made + foes(values, t)
   const amount = text(values.value).replace(/^\+/, '')
   const pierces = id === 'damageBonus' && values.pierce === 'yes'
   if (id !== 'explodingDamage' && !amount && !pierces) return t(id === 'attackBonus' ? 'NoBonus' : 'NoDamage')

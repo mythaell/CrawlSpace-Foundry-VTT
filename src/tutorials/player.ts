@@ -81,20 +81,35 @@ const screen: Runtime = {
 // ---------- Build a crawler ----------
 
 /** A builder of the tutorial's own, so a crawler someone is halfway through building is left alone. */
-async function builderAt(context: TutorialContext, step: number) {
+async function builderAt(context: TutorialContext, page: string) {
   const app = (context.builder ??= new (CharacterBuilder as any)({ id: 'crawl-tutorial-builder' }))
   if (!app.rendered) await app.render({ force: true })
-  if (app.step === step) return
-  app.step = step
-  await app.render()
+  if (app.page !== page) await app.goTo(page)
 }
 const builder: Runtime = {
   windows: { builder: ({ builder }) => builder },
   setups: {
-    ...Object.fromEntries([0, 1, 2, 3, 4].map((step) => [`step${step}`, (context: TutorialContext) => builderAt(context, step)])),
+    ...Object.fromEntries(['crawler', 'childhood', 'combat', 'stats', 'pastTrauma', 'gear', 'race'].map((page) => [page, (context: TutorialContext) => builderAt(context, page)])),
+    // Something picked, so there are details to talk about.
+    picked: async (context) => {
+      await builderAt(context, 'childhood')
+      if (!context.builder.draft.backgrounds.childhood.name) CharacterBuilder.DEFAULT_OPTIONS.actions.roll.call(context.builder)
+      await context.builder.render()
+    },
+    fighting: async (context) => {
+      await builderAt(context, 'combat')
+      context.builder.draft.combat ||= context.builder.combats[0]?.name ?? ''
+      await context.builder.render()
+    },
+    raceShown: async (context) => {
+      await builderAt(context, 'race')
+      if (context.builder.element.querySelector('.builder-detail h3')) return
+      context.builder.element.querySelector('.builder-option')?.click()
+      await context.builder.render()
+    },
     random: async (context) => {
       const empty = !context.builder?.draft.name
-      await builderAt(context, 5)
+      await builderAt(context, 'recap')
       if (!empty) return
       CharacterBuilder.DEFAULT_OPTIONS.actions.randomize.call(context.builder)
       await context.builder.render()

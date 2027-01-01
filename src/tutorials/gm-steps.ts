@@ -182,6 +182,16 @@ export const GM_STEPS: Tutorial[] = [
           { id: 'Npc', window: 'npc', tab: 'main', target: '.crawl-table' },
         ],
       },
+      {
+        id: 'crawler',
+        steps: [
+          { id: 'Tick', window: 'mobCrawler', target: '.pf-kind:has([name="system.crawler"])' },
+          { id: 'Side', window: 'mobCrawler', target: '.pf-side' },
+          { id: 'Attacks', window: 'mobCrawler', tab: 'main', target: '.crawl-table' },
+          { id: 'Skills', window: 'mobCrawler', tab: 'main', target: '.mob-skill-table' },
+          { id: 'Hotlist', window: 'mobCrawler', tab: 'main', target: '.mob-skill-title [data-action="openHotlist"]' },
+        ],
+      },
     ],
   },
   {

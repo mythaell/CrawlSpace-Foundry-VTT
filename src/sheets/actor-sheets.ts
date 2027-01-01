@@ -8,6 +8,8 @@ import { isStackableType, planStacking, type StackItem } from '../rules/item-sta
 import { sortByValue } from '../rules/item-value'
 import { mobCrawlerCount } from '../actors/elite'
 import { isBossLike, isDeity, mobActionsPerRound, statBudget } from '../rules/mob-kinds'
+import { isMobCrawler } from '../rules/mob-crawler'
+import { mobFoeBonus } from '../actors/mob-attacks'
 import { actorTurnedOff, itemEffectKey } from '../data/effect'
 import { repairShields } from '../rules/repair'
 import { equippedShields } from '../rules/shield-block'
@@ -24,7 +26,7 @@ import { consumableKind } from '../rules/compendium-browser'
 import { applyFollowerAbility, assignPetStats, commandFollower, currentPetRole, followerEvade, hasFollowerEvade, hasRegeneration, isFollowerAbility, petRoles, regeneratePet, setPetRole, tameFollower } from '../actors/pets'
 import { ownStat } from '../rules/base-stats'
 import { ATTITUDES, petStatButton } from '../rules/pets'
-import { pendingStatPoints } from '../rules/upkeep'
+import { canAssignStats, pendingStatPoints } from '../rules/upkeep'
 import { grindingBadge, openGrindingHours } from '../apps/grinding-hours'
 import { attackRows, attackWithRow, damageWithRow, displayFormula, findAttackRow, resolveAttack, rowAmmunition, UNARMED_ID, unarmedRow } from '../actors/attacks'
 import { compatibleAmmo, isInfiniteAmmo } from '../rules/ammunition'
@@ -646,9 +648,10 @@ export class CrawlerSheet extends CrawlActorSheet {
     classes: ['crawler'],
     position: { width: 1120, height: 720 },
     window: {
-      controls: [{ icon: 'fa-solid fa-burst', label: 'CRAWLSPACE.Sheet.FillDamage', action: 'fillDamage', ownership: 'OWNER' }],
+      controls: [{ icon: 'fa-solid fa-user-pen', label: 'CRAWLSPACE.Builder.OpenFor', action: 'openBuilder', ownership: 'OWNER' }, { icon: 'fa-solid fa-burst', label: 'CRAWLSPACE.Sheet.FillDamage', action: 'fillDamage', ownership: 'OWNER' }],
     },
     actions: {
+      openBuilder: CrawlerSheet.#onOpenBuilder,
       fillDamage: CrawlerSheet.#onFillDamage,
       slot: CrawlerSheet.#onHealthSlot,
       shield: CrawlerSheet.#onShieldSlot,
@@ -786,7 +789,7 @@ export class CrawlerSheet extends CrawlActorSheet {
           })),
         )
         context.anyShield = context.shieldBoxes.length + context.conditionShieldBoxes.length > 0
-        context.pendingStatPoints = pendingStatPoints(system.details.level, system.upkeep.allocatedThroughLevel)
+        context.pendingStatPoints = pendingStatPoints(system.details.level, system.upkeep.allocatedThroughLevel, system.upkeep.pendingStatPoints)
         context.grinding = grindingBadge(this.actor)
         break
       case 'tabs': {
@@ -796,6 +799,8 @@ export class CrawlerSheet extends CrawlActorSheet {
         break
       }
       case 'character':
+        // Points to place, once the crawler is on the floor that lets it (the button opens the character builder there).
+        context.pointsToPlace = canAssignStats(system.details.floor) ? pendingStatPoints(system.details.level, system.upkeep.allocatedThroughLevel, system.upkeep.pendingStatPoints) : 0
         context.clubs = system.clubs.map((value: string, index: number) => ({ value, index }))
         context.sponsors = Array.from({ length: Math.max(3, system.details.sponsors.length) }, (_, index) => ({
           index,
@@ -1352,6 +1357,10 @@ export class CrawlerSheet extends CrawlActorSheet {
     return openBuildPacks(target.dataset.kind as any, target.dataset.stage)
   }
 
+  static #onOpenBuilder(this: CrawlerSheet, _event: PointerEvent, target: HTMLElement) {
+    return game.crawlspace.openBuilder(this.actor, target?.dataset?.page)
+  }
+
   /** The crawler's own race or class, opened. */
   static #onOpenOwnedBuild(this: CrawlerSheet, _event: PointerEvent, target: HTMLElement) {
     this.actor.items.find((item: any) => item.type === target.dataset.kind)?.sheet?.render(true)
@@ -1503,6 +1512,10 @@ export class MobSheet extends CrawlActorSheet {
       addFollowerSkill: MobSheet.#onAddFollowerSkill,
       regeneratePet: MobSheet.#onRegeneratePet,
       followerEvade: MobSheet.#onFollowerEvade,
+      attackRoll: MobSheet.#onAttackRoll,
+      attackDamage: MobSheet.#onAttackDamage,
+      editAutoAttack: MobSheet.#onEditAutoAttack,
+      openHotlist: MobSheet.#onOpenHotlist,
       resetGameStats: MobSheet.#onResetGameStats,
     },
   }
@@ -1536,6 +1549,11 @@ export class MobSheet extends CrawlActorSheet {
       case 'sidebar':
         context.slots = Array.from({ length: system.health.max }, (_, index) => ({ index, filled: index < system.health.value }))
         context.traitSections = TRAIT_SECTIONS.map((key) => ({ key, label: game.i18n.localize(`CRAWLSPACE.Sheet.${key}`), values: [...(system.traits?.[key] ?? [])].sort() }))
+        if (isMobCrawler(actor))
+          context.mobCrawler = {
+            evade: Handlebars.helpers.crawlSigned(system.evade.total),
+            dying: system.isDying ? game.i18n.format('CRAWLSPACE.Mob.DyingRounds', { rounds: system.dyingCountdown ?? Math.max(0, system.attributes.con.mod) }) : '',
+          }
         break
       case 'header':
         context.statBudget = mobStatBudget(actor)
@@ -1546,7 +1564,7 @@ export class MobSheet extends CrawlActorSheet {
         context.isDeity = isDeity(system.kind)
         context.bossLike = isBossLike(system.kind)
         // Bosses, deities and Elites act once per crawler in the party.
-        context.actionsPerRound = actor.type === 'companion' ? system.actionsPerRound : mobActionsPerRound(system, mobCrawlerCount(actor))
+        context.actionsPerRound = isMobCrawler(actor) ? system.actions.total : actor.type === 'companion' ? system.actionsPerRound : mobActionsPerRound(system, mobCrawlerCount(actor))
         if (actor.type === 'companion' && system.kind !== 'vehicle')
           context.petHeader = {
             pet: system.kind === 'pet',
@@ -1587,7 +1605,7 @@ export class MobSheet extends CrawlActorSheet {
             return {
               ...attack,
               index,
-              toHitSigned: Handlebars.helpers.crawlSigned((attack.toHit ?? 10) - 10),
+              toHitSigned: Handlebars.helpers.crawlSigned((attack.toHit ?? 10) - 10 + mobFoeBonus(actor, attack)),
               damageText: displayFormula(actor, attack.damage),
               types: attack.damageTypes.join(', '),
               tags: [
@@ -1636,7 +1654,16 @@ export class MobSheet extends CrawlActorSheet {
           context.abilityItems = await Promise.all(
             abilities.map(async (item: any) => ({ ...(await this.itemRow(item)), typeLabel: game.i18n.localize(`CRAWLSPACE.Ability.${item.system.category}`) })),
           )
-          const shown = new Set([...ranked, ...abilities].map((item: any) => item.id))
+          // A mob crawler attacks with its gear, skills and spells as crawlers do, beside the attacks the GM made.
+          const crawler = isMobCrawler(actor)
+          context.mobCrawler = crawler
+          const known = crawler ? actor.items.filter((item: any) => ['skill', 'spell'].includes(item.type)).sort((a: any, b: any) => (a.sort || 0) - (b.sort || 0)) : []
+          if (crawler) {
+            context.autoAttacks = attackRows(actor).map((row) => attackView(actor, row))
+            context.knownSkills = await Promise.all(known.map((item: any) => this.itemRow(item)))
+            context.skillKinds = ['skill', 'spell'].map((id) => ({ id, label: game.i18n.localize(`TYPES.Item.${id}`) }))
+          }
+          const shown = new Set([...ranked, ...abilities, ...known].map((item: any) => item.id))
           context.items = await Promise.all(actor.items.filter((item: any) => !shown.has(item.id)).map((item: any) => this.itemRow(item)))
         }
         break
@@ -1668,6 +1695,32 @@ export class MobSheet extends CrawlActorSheet {
   static async #onMobDamage(this: MobSheet, _event: PointerEvent, target: HTMLElement) {
     const attack = this.actor.system.attacks[this.#attackIndex(target)]
     if (attack) return mobAttackDamage(this.actor, attack, (target.dataset.tier as any) ?? 'normal')
+  }
+
+  // ---- A mob crawler's automatic attacks and hotlist ----
+
+  #autoAttack(target: HTMLElement) {
+    return findAttackRow(this.actor, target.closest<HTMLElement>('[data-attack-id]')?.dataset.attackId ?? '')
+  }
+
+  static async #onAttackRoll(this: MobSheet, event: PointerEvent, target: HTMLElement) {
+    const row = this.#autoAttack(target)
+    if (row) return attackWithRow(this.actor, row, { fast: event.shiftKey })
+  }
+
+  static async #onAttackDamage(this: MobSheet, _event: PointerEvent, target: HTMLElement) {
+    const row = this.#autoAttack(target)
+    if (row) return damageWithRow(this.actor, row, (target.dataset.tier as any) ?? 'normal')
+  }
+
+  /** These attacks come from an item, so editing one opens it. */
+  static async #onEditAutoAttack(this: MobSheet, _event: PointerEvent, target: HTMLElement) {
+    const row = this.#autoAttack(target)
+    return this.actor.items.get(row?.sourceId || row?.skillId)?.sheet.render(true)
+  }
+
+  static async #onOpenHotlist(this: MobSheet) {
+    return HotlistWindow.open(this.actor)
   }
 
   static async #onAddAttack(this: MobSheet) {

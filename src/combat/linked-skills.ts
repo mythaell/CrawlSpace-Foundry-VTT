@@ -4,6 +4,7 @@
  * try: Taunt rolls at Disadvantage, as any skill at Rank 0 does. On the tutorial floors (1 to 3) the try puts the skill on the
  * sheet at Rank 0, marked, so the upkeep can teach it (apps/upkeep.ts advanceMarked).
  */
+import { playsAsCrawler } from '../rules/mob-crawler'
 import { STATS } from '../config'
 import { penaltyModifiers, rollCheck } from '../dice/rolls'
 import { markForAdvancement } from '../documents/item'
@@ -91,7 +92,7 @@ export function catcherNote(rank: number) {
 
 /** After a crawler's Evade check: their Dodge is marked for advancement until Rank 5. */
 export async function markDodgeOnEvade(actor: any) {
-  const skill = actor?.type === 'crawler' ? ownedSkill(actor, DODGE) : null
+  const skill = playsAsCrawler(actor) ? ownedSkill(actor, DODGE) : null
   if (skill && dodgeMarksOnEvade(skill.system.rank?.base ?? skill.system.rank?.value)) await markForAdvancement([skill])
 }
 

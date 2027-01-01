@@ -1,16 +1,17 @@
 /**
  * A PF2e-style "rules" editor over ActiveEffect changes. Each change is shown as a typed rule with its own
  * fields (Stat bonus: stat + value, Skill Rank: skill + value...), with a JSON editor for anything else.
- * Used by every item sheet's Effects tab and by the effect sheet, so all effects edit the same way.
+ * Used by every item sheet's Rules tab and by the sheet of an effect on an actor, so all effects edit the same way.
  */
 import { lossScope } from '../rules/mod-loss.ts'
-import { DAMAGE_TYPES, STATS, STAT_KEYS, statKeyFromCode } from '../config.ts'
+import { CREATURE_SIZES, CREATURE_TYPES, DAMAGE_TYPES, STATS, STAT_KEYS, statKeyFromCode } from '../config.ts'
 import { DEBUFFS } from '../rules/debuffs.ts'
 import { CUSTOM_CHANGE_TYPES } from './mapping.ts'
 import { FOE_LEVELS, TRIGGER_GROUPS, TRIGGER_LIMITS, unwrapTriggered, wrapTriggered } from './trigger-events.ts'
 import { formConfig } from '../rules/forms.ts'
 import { MOVEMENT_RULES } from '../rules/action-economy.ts'
 import { DIE_LADDER, DIE_TARGETS } from '../rules/die-size.ts'
+import { AGAINST_KINDS, againstOf } from '../rules/attack-foes.ts'
 import { ATTACK_RULES, attackRuleSummary, idleFields } from '../rules/damage-rule-text.ts'
 import { readableChange, storedChange } from './change-json.ts'
 import { REWARD_KINDS } from './benefit-rules.ts'
@@ -46,6 +47,11 @@ type Field = {
     | 'trigger'
     | 'timing'
     | 'foe'
+    | 'against'
+    | 'foeKind'
+    | 'foeType'
+    | 'foeRace'
+    | 'foeSize'
     | 'applyTarget'
     | 'damageScope'
     | 'yesNo'
@@ -187,19 +193,32 @@ const healthOnly = (when: unknown) => (when === 'hurt' || when === 'half' ? when
 
 /**
  * What narrows a Damage or Attack Bonus or Exploding Damage, kept only when filled in: the bearer's health, the
- * attack's tags, and the skill RANK means. The health field isn't called `when`: that is every rule's trigger.
+ * attack's tags, the enemies it counts against, and the skill RANK means. The health field isn't called `when`: that is every rule's trigger.
  */
 const narrowing = (v: Values) => ({
   ...(healthOnly(v.health) ? { when: String(v.health) } : {}),
   ...(String(v.tags ?? '').trim() ? { tags: String(v.tags).trim() } : {}),
   ...(String(v.rankOf ?? '').trim() ? { rankOf: String(v.rankOf).trim() } : {}),
+  ...(againstOf(v) ? { against: againstOf(v) } : {}),
 })
+
+/** The form's "Against" inputs from what is saved. Chosen but not filled in yet is saved too, so its inputs stay open. */
+const foeValues = (d: Values): Values => {
+  const against = d.against && typeof d.against === 'object' ? (d.against as Record<string, string>) : null
+  return { against: against ? 'some' : '', foeKind: against?.kind ?? '', foeType: against?.type ?? '', foeRace: against?.race ?? '', foeSize: against?.size ?? '', foeTags: against?.tags ?? '' }
+}
 
 /** Which attacks a Damage or Attack Bonus or Exploding Damage covers. */
 const WHICH_ATTACKS: Field[] = [
   field('scope', 'whichAttacks', 'damageScope'),
   { ...field('target', 'attackNames', 'attackNames'), hint: 'attackNames' },
   { ...field('tags', 'onlyTags', 'damageTypes'), hint: 'onlyTags' },
+  field('against', 'against', 'against'),
+  field('foeKind', 'foeKind', 'foeKind'),
+  { ...field('foeType', 'foeType', 'foeType'), hint: 'foeType' },
+  { ...field('foeRace', 'foeRace', 'foeRace'), hint: 'foeRace' },
+  { ...field('foeSize', 'foeSize', 'foeSize'), hint: 'foeSize' },
+  { ...field('foeTags', 'foeTags', 'text'), hint: 'foeTags' },
 ]
 const RANK_OF: Field = { ...field('rankOf', 'rankOf', 'skillOrSpell'), hint: 'rankOf' }
 const HEALTH: Field = { ...field('health', 'attackerHealth', 'healthWhen'), more: true }
@@ -209,21 +228,21 @@ const SPLIT_SPECIALS: RuleType[] = [
   specialRule(
     'damageBonus',
     [{ ...field('value', 'extraDamage', 'text'), hint: 'extraDamage' }, field('types', 'addsTypes', 'damageTypes'), RANK_OF, ...WHICH_ATTACKS, { ...field('pierce', 'ignoresDr', 'yesNo'), more: true }, HEALTH],
-    (d) => ({ target: d.target ?? '', value: d.value ?? '', types: (Array.isArray(d.damageTypes) ? d.damageTypes : []).join(', '), scope: d.damageScope ?? '', pierce: d.armorPiercing ? 'yes' : 'no', health: healthOnly(d.when), tags: d.tags ?? '', rankOf: d.rankOf ?? '' }),
+    (d) => ({ target: d.target ?? '', value: d.value ?? '', types: (Array.isArray(d.damageTypes) ? d.damageTypes : []).join(', '), scope: d.damageScope ?? '', pierce: d.armorPiercing ? 'yes' : 'no', health: healthOnly(d.when), tags: d.tags ?? '', rankOf: d.rankOf ?? '', ...foeValues(d) }),
     (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageTypes: splitTypes(v.types), damageScope: v.scope || '', armorPiercing: v.pierce === 'yes', ...narrowing(v) }),
   ),
   // Every damage die of the attacks it covers explodes (effects/specials.ts explodesDamage).
   specialRule(
     'explodingDamage',
     [...WHICH_ATTACKS, HEALTH],
-    (d) => ({ target: d.target ?? '', scope: d.damageScope ?? '', health: healthOnly(d.when), tags: d.tags ?? '' }),
+    (d) => ({ target: d.target ?? '', scope: d.damageScope ?? '', health: healthOnly(d.when), tags: d.tags ?? '', ...foeValues(d) }),
     (v) => ({ target: String(v.target ?? '').trim(), value: '', damageScope: v.scope || '', ...narrowing(v) }),
   ),
   // To-hit for the attacks it covers: a crawler's attack roll, or a mob's attack to-hit (effects/specials.ts attackBonus).
   specialRule(
     'attackBonus',
     [{ ...field('value', 'extraToHit', 'text'), hint: 'extraToHit' }, RANK_OF, ...WHICH_ATTACKS, HEALTH],
-    (d) => ({ target: d.target ?? '', value: d.value ?? '', scope: d.damageScope ?? '', health: healthOnly(d.when), tags: d.tags ?? '', rankOf: d.rankOf ?? '' }),
+    (d) => ({ target: d.target ?? '', value: d.value ?? '', scope: d.damageScope ?? '', health: healthOnly(d.when), tags: d.tags ?? '', rankOf: d.rankOf ?? '', ...foeValues(d) }),
     (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageScope: v.scope || '', ...narrowing(v) }),
   ),
   // Hits of a kind take at most this many health slots, unless the attack was good enough (a Goblin's Spunk).
@@ -310,7 +329,7 @@ const SPLIT_SPECIALS: RuleType[] = [
 export const ALWAYS_TRIGGERED: Record<string, string> = { applyCondition: 'rollAmazing', note: 'hitCrit', rollCheck: 'kill', reward: 'kill' }
 
 /** Rule categories, in the order the New Rule list shows them. */
-const CATEGORIES: { id: string; rules: string[] }[] = [
+export const CATEGORIES: { id: string; rules: string[] }[] = [
   { id: 'stats', rules: ['statBonus', 'baseStatBonus', 'statModifier', 'statPercent', 'modLoss', 'evade', 'move', 'step', 'movementLimit'] },
   { id: 'skillsSpells', rules: ['skillRank', 'baseSkillRank', 'spellRank', 'baseSpellRank', 'range', 'rankCap', 'rollMode', 'dieSize', 'inherentSpell'] },
   { id: 'attacks', rules: ['attackBonus', 'damageBonus', 'explodingDamage', 'armorPiercing'] },
@@ -506,6 +525,9 @@ export const RULE_TYPES: RuleType[] = [
 export const ruleTypeOf = (change: Change) => RULE_TYPES.find((rule) => rule.match(change)) ?? RULE_TYPES[RULE_TYPES.length - 1]
 export const ruleById = (id: string) => RULE_TYPES.find((rule) => rule.id === id) ?? RULE_TYPES[RULE_TYPES.length - 1]
 
+/** What a rule with a trigger can set besides When. */
+const TRIGGER_FIELDS: Field[] = [field('timing', 'timing', 'timing'), field('limit', 'limit', 'limit'), field('uses', 'uses', 'number'), field('with', 'with', 'text'), field('foe', 'foe', 'foe')]
+
 /** Default values for a fresh rule of a type. */
 function defaults(rule: RuleType): Values {
   const values: Values = {}
@@ -560,6 +582,8 @@ const OPTIONS: Record<string, () => { value: string; label: string }[]> = {
   formLasts: () => ['revert', 'floor'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Form.Lasts.${value}`) })),
   checkTier: () => ['success', 'amazing', 'critical'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.CheckTier.${value}`) })),
   rewardKind: () => REWARD_KINDS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.RewardKind.${value}`) })),
+  against: () => ['', 'some'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Against.${value || 'anyone'}`) })),
+  foeKind: () => AGAINST_KINDS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.FoeKind.${value || 'any'}`) })),
   limit: () => TRIGGER_LIMITS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Limit.${value || 'none'}`) })),
   foe: () => FOE_LEVELS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Foe.${value || 'any'}`) })),
   dieValue: () => [
@@ -568,6 +592,19 @@ const OPTIONS: Record<string, () => { value: string; label: string }[]> = {
   ],
   statOrNone: () => [{ value: '', label: '—' }, ...Object.values(STATS).map((stat) => ({ value: stat.code, label: stat.label }))],
   changeType: () => Object.keys(CONFIG.ActiveEffect.changeTypes ?? { add: 1 }).map((value) => ({ value, label: value })),
+}
+
+/** A rule's fields and what each dropdown offers, for its guide (apps/rule-guide.ts). `label` is a language key. */
+export const guideFields = (ruleId: string) => ruleById(ruleId).fields.map(guideField)
+export const guideTriggerFields = () => TRIGGER_FIELDS.map(guideField)
+const guideField = ({ name, label, kind }: Field) => ({ name, label, kind: kind as string, options: OPTIONS[kind]?.() ?? null })
+
+/** The change a rule's form saves for these values (its trigger's settings included). */
+export function changeFor(ruleId: string, values: Values, trigger?: Values): Change {
+  const rule = ruleById(ruleId)
+  const change = rule.write(values)
+  const when = trigger?.when && trigger.when !== 'always' ? String(trigger.when) : ALWAYS_TRIGGERED[rule.id]
+  return when ? wrapTriggered(change, when, trigger?.timing === 'after' ? 'after' : 'before', { limit: trigger?.limit, uses: trigger?.uses, with: trigger?.with, foe: trigger?.foe }) : change
 }
 
 /** Template data for one effect's rules. */
@@ -587,13 +624,7 @@ export function rulesContext(effect: any) {
     }
     const fields: Field[] = [...rule.fields, { name: 'when', label: 'CRAWLSPACE.Rules.Field.when', kind: 'trigger' }]
     if (triggered)
-      fields.push(
-        { name: 'timing', label: 'CRAWLSPACE.Rules.Field.timing', kind: 'timing' },
-        { name: 'limit', label: 'CRAWLSPACE.Rules.Field.limit', kind: 'limit' },
-        { name: 'uses', label: 'CRAWLSPACE.Rules.Field.uses', kind: 'number' },
-        { name: 'with', label: 'CRAWLSPACE.Rules.Field.with', kind: 'text' },
-        { name: 'foe', label: 'CRAWLSPACE.Rules.Field.foe', kind: 'foe' },
-      )
+      fields.push(...TRIGGER_FIELDS)
     const attackRule = ATTACK_RULES.includes(rule.id)
     const idle = attackRule ? idleFields(values) : []
     // These rules' trigger is rarely wanted, so it waits under More options until it is set.
@@ -635,6 +666,7 @@ function fieldView(rule: RuleType, field: Field, values: Values, idle: boolean) 
     named: named
       ? { list: `crawl-names-${field.kind}`, types: named.join(','), several: field.kind === 'attackNames', uuid: field.kind === 'condition' ? conditionUuid(String(value)) : linkedUuid(String(value), named) }
       : null,
+    list: FOE_LISTS[field.kind] ?? '',
     duration: field.kind === 'duration',
     damageTypes: field.kind === 'damageTypes',
     textarea: field.kind === 'textarea',
@@ -655,6 +687,9 @@ function triggerField(ruleId: string, when: string) {
 
 /** A condition field holds a standard condition's name, or a dropped effect's UUID. */
 const conditionUuid = (value: string) => (/^(Actor|Item|Compendium|Scene)\./.test(value) ? value : '')
+
+/** Lists offered while typing what an enemy is; anything else can be typed. */
+const FOE_LISTS: Record<string, string> = { foeType: 'crawl-foe-types', foeRace: 'crawl-foe-races', foeSize: 'crawl-foe-sizes' }
 
 /** The item types a named field takes (ActiveEffect: a dropped condition). */
 const NAMED_KINDS: Partial<Record<Field['kind'], string[]>> = { skill: ['skill'], spell: ['spell'], skillOrSpell: ['skill', 'spell'], dieTarget: ['skill', 'spell', 'weapon'], attackNames: ['skill', 'spell', 'weapon'], condition: ['ActiveEffect'] }
@@ -693,6 +728,9 @@ export function rulesDatalists() {
     { id: 'crawl-names-skillOrSpell', names: list(['skill', 'spell'], ['All']) },
     { id: 'crawl-names-dieTarget', names: list(['skill', 'spell', 'weapon'], [...DIE_TARGETS]) },
     { id: 'crawl-names-attackNames', names: list(['skill', 'spell', 'weapon']) },
+    { id: 'crawl-foe-types', names: [...CREATURE_TYPES] },
+    { id: 'crawl-foe-races', names: list(['race']) },
+    { id: 'crawl-foe-sizes', names: CREATURE_SIZES.map((size) => size.name) },
     { id: 'crawl-names-condition', names: DEBUFFS.map((debuff) => debuff.name).sort((a, b) => a.localeCompare(b)) },
   ]
 }
@@ -708,13 +746,10 @@ export const ruleTypeChoices = () =>
 
 /** Read one rule block's inputs back into a change (wrapped when it has a trigger). */
 function changeFromBlock(block: HTMLElement): Change {
-  const rule = ruleById(block.dataset.ruleType ?? 'custom')
   const values: Values = {}
   for (const input of block.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-rule-field]'))
     values[input.dataset.ruleField as string] = input.value
-  const change = rule.write(values)
-  const when = values.when && values.when !== 'always' ? String(values.when) : ALWAYS_TRIGGERED[rule.id]
-  return when ? wrapTriggered(change, when, values.timing === 'after' ? 'after' : 'before', { limit: values.limit, uses: values.uses, with: values.with, foe: values.foe }) : change
+  return changeFor(block.dataset.ruleType ?? 'custom', values, values)
 }
 
 async function writeChanges(effect: any, mutate: (changes: Change[]) => void) {
@@ -841,16 +876,38 @@ async function pickDamageTypes(selected: string[]): Promise<string[] | null> {
   return Array.isArray(result) ? result : null
 }
 
+const jsonText = (change: Record<string, any>) => JSON.stringify(readableChange(change), null, 2)
+const jsonBox = (text: string, attributes = '') =>
+  `<textarea name="json" class="crawl-json-editor" rows="${Math.min(28, Math.max(10, text.split('\n').length + 1))}" spellcheck="false" wrap="off" ${attributes}>${foundry.utils.escapeHTML(text)}</textarea>`
+
+/** A guide's example as the JSON editor shows it, to read and copy. */
+export async function showJson(name: string, change: Record<string, any>) {
+  const text = jsonText(change)
+  const copy = await foundry.applications.api.DialogV2.wait({
+    window: { title: game.i18n.format('CRAWLSPACE.RuleGuide.Json', { name }) },
+    position: { width: 560 },
+    classes: ['crawlspace', 'crawl-json-dialog'],
+    content: `<p class="hint">${foundry.utils.escapeHTML(game.i18n.localize('CRAWLSPACE.RuleGuide.JsonHint'))}</p>${jsonBox(text, 'readonly')}`,
+    buttons: [
+      { action: 'copy', label: game.i18n.localize('CRAWLSPACE.RuleGuide.Copy'), icon: 'fa-solid fa-copy', default: true },
+      { action: 'close', label: game.i18n.localize('Close') },
+    ],
+    rejectClose: false,
+  })
+  if (copy !== 'copy') return
+  await game.clipboard.copyPlainText(text)
+  ui.notifications.info(game.i18n.localize('CRAWLSPACE.RuleGuide.Copied'))
+}
+
 /** Edit one change as raw JSON, like PF2e's rule element editor. What isn't valid comes back to be fixed. */
 async function editJson(effect: any, index: number) {
-  let text = JSON.stringify(readableChange(effect._source.system?.changes?.[index] ?? {}), null, 2)
+  let text = jsonText(effect._source.system?.changes?.[index] ?? {})
   for (;;) {
-    const rows = Math.min(28, Math.max(10, text.split('\n').length + 1))
     const result = await foundry.applications.api.DialogV2.prompt({
       window: { title: game.i18n.format('CRAWLSPACE.Rules.EditJson', { name: effect.name }) },
       position: { width: 560 },
       classes: ['crawlspace', 'crawl-json-dialog'],
-      content: `<textarea name="json" class="crawl-json-editor" rows="${rows}" spellcheck="false" wrap="off">${foundry.utils.escapeHTML(text)}</textarea>`,
+      content: jsonBox(text),
       ok: { label: game.i18n.localize('CRAWLSPACE.Sheet.Apply'), callback: (_event: Event, button: any) => button.form.elements.json.value },
       rejectClose: false,
     })

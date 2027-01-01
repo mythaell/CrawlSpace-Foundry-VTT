@@ -27,10 +27,11 @@ import { rankNumber, tierValue } from '../rules/rank-values'
 import { AMMO_TYPES } from '../rules/ammunition'
 import { suggestOnSheet } from '../actors/item-economy'
 import { itemEconomyOn } from '../settings/item-economy'
+import { effectHeader } from '../effects/effect-header'
 import { potionLimitChoices, potionLimitOn } from '../effects/potion-limit'
 import { rankPotionContext } from '../effects/rank-potions'
 import { examineRoleOf } from '../actors/examine'
-import { ZONE_AFFECTS, applyUpdate, nextApplyState, zoneAffects } from '../rules/area-zones'
+import { applyUpdate, nextApplyState, zoneAffects } from '../rules/area-zones'
 
 /** The Compendium Browser tab a benefit's link search opens, by the first kind it links (apps/compendium-browser.ts). */
 const LINK_BROWSE_TABS: Record<string, string> = { skill: 'skills', spell: 'spells', item: 'items', effect: 'effects', actor: 'bestiary' }
@@ -394,16 +395,7 @@ export class CrawlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         context.ruleTypes = ruleTypeChoices()
         context.datalists = rulesDatalists()
         context.effects = item.effects.map((effect: any) => ({
-          id: effect.id,
-          name: effect.name,
-          img: effect.img,
-          disabled: effect.disabled,
-          transfer: effect.transfer,
-          // "In area": the effect goes on the item's placed area, for the tokens inside it of this kind.
-          inArea: zoneAffects(effect, item.name),
-          areaChoices: ZONE_AFFECTS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Aura.Targets.${value}`), selected: value === zoneAffects(effect, item.name) })),
-          requiredRank: effect.system?.requiredRank,
-          untilRank: effect.system?.untilRank,
+          ...effectHeader(effect, item),
           // A gear set's bonus needs this many pieces equipped.
           setPieces: item.type === 'gearSet' ? piecesFor(effect.getFlag('crawlspace', PIECES_FLAG)) : null,
           // A god's benefit works from this ranking.
@@ -722,7 +714,9 @@ export class CrawlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static #effect(sheet: CrawlItemSheet, target: HTMLElement) {
     return sheet.item.effects.get(target.closest<HTMLElement>('[data-effect-id]')?.dataset.effectId)
   }
-  static async #onEditEffect(this: CrawlItemSheet, _event: PointerEvent, target: HTMLElement) {
+  static async #onEditEffect(this: CrawlItemSheet, event: PointerEvent, target: HTMLElement) {
+    // The whole header opens the effect, except the inputs on it.
+    if ((event.target as HTMLElement).closest('input, select, label')) return
     return CrawlItemSheet.#effect(this, target)?.sheet.render(true)
   }
   static async #onDeleteEffect(this: CrawlItemSheet, _event: PointerEvent, target: HTMLElement) {

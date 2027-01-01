@@ -25,6 +25,9 @@ local `RichTextValue` type. It also no longer has `personalSpace` or `amenities`
 `shared/characterBuilderCatalog.ts`: `bookCombat` also lists the starting spells Mind Tickle and Vine Porn, which the app's list misses. In `shared/characterBuilder.ts`
 random crawler numbers go up to 13,000,000 (`randomCrawlerNumber`, also the builder's dice button), and a spellcaster's starting potions are named `Mana Potion`, as in the compendium, not `Standard Mana Potion`.
 
+The builder's draft has no `storyLater` or `gearLater`: a blank story part or gear slot is simply left out, and the starting
+weapon always comes with its combat choice unless `buildCrawler` is told `noWeapon`.
+
 The race and class build rules (`shared/raceClassRules.ts`, `shared/raceClassGrants.ts`, and `shared/adventureModels.ts`
 for its row helper) came over unchanged.
 

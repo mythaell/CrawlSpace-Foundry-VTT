@@ -4,6 +4,8 @@
  * Meditation to Party Upkeep (rules/mana-recovery.ts). Short, Long and Full Rests already recover mana as the house
  * rule describes.
  */
+import { playsAsCrawler } from '../rules/mob-crawler'
+
 export const manaRecoveryHouseRuleOn = () => game.settings.get('crawlspace', 'manaRecoveryHouseRule') === true
 
 /** Its option: a Critical Fail on Meditation costs mana. Does nothing while the house rule is off. */
@@ -39,7 +41,7 @@ export const actorCombat = (actor: any) =>
  * the spell's own use (documents/item.ts) and attack rows on the Actions tab, hotlist and Action HUD (actors/attacks.ts).
  */
 export async function recordSpellCast(actor: any) {
-  if (!manaRecoveryHouseRuleOn() || actor?.type !== 'crawler') return
+  if (!manaRecoveryHouseRuleOn() || !playsAsCrawler(actor)) return
   const combat = actorCombat(actor)
   if (combat) await actor.setFlag('crawlspace', 'lastSpellCast', { combat: combat.id, round: combat.round })
 }

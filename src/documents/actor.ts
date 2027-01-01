@@ -10,6 +10,7 @@ import { expireActorEvent } from '../time'
 import { endConditionsOn } from '../effects/end-triggers'
 import { HEALTH_MAX } from '../config'
 import { applySlotDamage, type ConditionShield } from '../rules/core'
+import { isMobCrawler } from '../rules/mob-crawler'
 import { statusesAfterHealth, syncDead, syncDying } from '../rules/defeat'
 import { debuffById } from '../rules/debuffs'
 import { rankNames } from '../rules/rank-names'
@@ -283,29 +284,45 @@ export class CrawlActor extends Actor {
 
     // Mobs: health slots of CON-mod each.
     const before = { slotsLost: system.slotsLost }
+    // A mob crawler at 0% is Dying, as a crawler is, and loses a countdown round instead of taking damage.
+    const crawler = isMobCrawler(this as any)
+    if (crawler && this.statuses.has('dying') && incoming > 0) {
+      const countdown = Math.max(0, (system.dyingCountdown ?? system.attributes.con.mod) - 1)
+      await this.update({ 'system.dyingCountdown': countdown, ...lastBlow(options.attacker, true) })
+      return { message: `${this.name} is Dying: countdown drops to ${countdown}.`, snapshot: before }
+    }
     const perSlot = Math.max(0, Number(system.health.perSlot) || 0)
     const remaining = system.health.value
-    const result = applySlotDamage(incoming, [], 0, (system.dr?.total ?? 0) + extraDrOf(options), Array(remaining).fill(perSlot || 1), {
+    const slots: number[] = crawler ? system.health.thresholds.slice(system.health.max - remaining).map((size: number) => size || 1) : Array(remaining).fill(perSlot || 1)
+    const result = applySlotDamage(incoming, [], 0, (system.dr?.total ?? 0) + extraDrOf(options), slots, {
       armorPiercing,
       piercingDr: piercingDr(this),
       damageTypes: types,
       responses: system.damageResponses,
+      ...(crawler ? { shieldBlock: options.shieldBlock } : {}),
       conditionShields: shields,
       magic: options.magic,
       magicDamageCap,
       ignoreDr: options.ignoreDr,
     })
     this.#capSlots(result, options)
+    if (crawler && options.fromDebuff && remaining > 0 && result.slotsLost >= remaining) {
+      const saved = await fatalDebuffSave(this, options.fromDebuff)
+      if (saved) return { message: saved, snapshot: before }
+    }
     // The mob's killer gets first pick of its loot (the end-of-combat card names them).
     await this.update({ 'system.slotsLost': system.slotsLost + result.slotsLost, ...lastBlow(options.attacker, remaining > 0 && result.slotsLost >= remaining) })
     if (result.slotsLost > 0) await endConditionsOn(this, 'damaged')
     await this.#updateConditionShields(shields, result.conditionShields)
-    if (result.slotsLost >= remaining) await this.#markDefeated()
-    const killed = remaining > 0 && result.slotsLost >= remaining
+    const emptied = result.slotsLost >= remaining
+    const downed = crawler && emptied && !this.statuses.has(CONFIG.specialStatusEffects.DEFEATED)
+    if (downed) await this.#startDying()
+    else if (emptied) await this.#markDefeated()
+    const killed = !crawler && remaining > 0 && emptied
     if (killed) await creditKillingBlow(options.killingBlowSpell)
     if (killed) await countKill(this, options.attacker)
     const summary = this.#describe(result, types, incoming)
-    await this.#afterDamage(result.slotsLost, false, options, killed)
+    await this.#afterDamage(result.slotsLost, downed, options, killed)
     return { message: `${this.name} lost ${result.slotsLost} health slot${result.slotsLost === 1 ? '' : 's'}. ${summary}`, snapshot: before }
   }
 
@@ -380,9 +397,9 @@ export class CrawlActor extends Actor {
     }
     const before = { slotsLost: system.slotsLost }
     const healed = Math.max(0, system.slotsLost - Math.max(0, system.slotsLost - count))
-    await this.update({ 'system.slotsLost': system.slotsLost - healed })
-    // Back above 0 health: no longer dead.
-    if (Number(this.system.health.value) > 0) await this.#clearDefeated()
+    await this.update({ 'system.slotsLost': system.slotsLost - healed, ...(isMobCrawler(this as any) ? { 'system.dyingCountdown': null } : {}) })
+    // Back above 0 health: no longer dead (or Dying).
+    await this.#revived()
     if (healed > 0) await expireActorEvent('healed', [this])
     if (healed > 0) await fireEvent(this, 'healed')
     return { message: `${this.name} healed ${healed} health slot${healed === 1 ? '' : 's'}.`, snapshot: before }
@@ -407,7 +424,7 @@ export class CrawlActor extends Actor {
       const before = { slotsLost: system.slotsLost }
       const remaining = Number(system.health.value) || 0
       await this.update({ 'system.slotsLost': system.slotsLost + Math.min(count, remaining) })
-      if (count >= remaining && remaining > 0) await this.#markDefeated()
+      if (count >= remaining && remaining > 0) await (isMobCrawler(this as any) ? this.#startDying() : this.#markDefeated())
       return { message: `${this.name} lost ${Math.min(count, remaining)} health slot${count === 1 ? '' : 's'}${options.source ? '' : ' (Damage Reflection)'}.`, snapshot: before }
     })
   }
@@ -420,8 +437,32 @@ export class CrawlActor extends Actor {
       await this.#syncDying(current, snapshot.health)
     } else {
       await this.update({ 'system.slotsLost': snapshot.slotsLost })
-      if (Number(this.system.health.value) > 0) await this.#clearDefeated()
+      await this.#revived()
     }
+  }
+
+  /** A mob crawler's last slot is gone: Dying, with its CON modifier in rounds to go. */
+  async #startDying() {
+    await this.update({ 'system.dyingCountdown': null })
+    await syncDying(this as any, true)
+  }
+
+  /** Above 0 health again: not dead, and (a mob crawler) not Dying. */
+  async #revived() {
+    if (!(Number(this.system.health.value) > 0)) return
+    await this.#clearDefeated()
+    if (isMobCrawler(this as any)) await syncDying(this as any, false)
+  }
+
+  /** A Dying mob crawler's countdown at Clean Up; at 0 it is dead, and whoever struck last is credited. */
+  async countDownDying() {
+    if (!isMobCrawler(this as any) || !this.statuses.has('dying')) return
+    const countdown = Math.max(0, (this.system.dyingCountdown ?? this.system.attributes.con.mod) - 1)
+    await this.update({ 'system.dyingCountdown': countdown })
+    if (countdown > 0) return
+    await syncDying(this as any, false)
+    await this.#markDefeated()
+    await countKill(this, this.getFlag('crawlspace', 'lastBlow'))
   }
 
   async #updateConditionShields(before: any[], after: ConditionShield[]) {

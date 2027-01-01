@@ -3,6 +3,7 @@
  * Check after the result is announced (never a Stat Check, never a Natural 1). Combat only; outside combat crawlers
  * Help before the roll instead. Works on check and attack cards and on a declaration's failed Evade.
  */
+import { playsAsCrawler } from '../rules/mob-crawler'
 import { attackOutcome, outcomeLabel, SUCCESS_OUTCOMES } from '../rules/core'
 import { canIntervene, dieReach, isNearMiss, isStatSources } from '../rules/crb-rules'
 import { naturalD20, opposedDifficultyOf, speakerFor } from '../dice/rolls'
@@ -163,7 +164,7 @@ function helperCombatant(combat: any, targetCombatantId: string) {
   const combatant =
     combat.combatants.find((entry: any) => tokenIds.has(entry.tokenId)) ??
     combat.combatants.find((entry: any) => entry.actor === helper || entry.actor?.uuid === helper.uuid) ??
-    combat.combatants.find((entry: any) => entry.actorId === baseId && entry.actor?.type === 'crawler')
+    combat.combatants.find((entry: any) => entry.actorId === baseId && playsAsCrawler(entry.actor))
   if (!combatant) {
     ui.notifications.warn(t('NotInCombat', { name: helper.name }))
     return null

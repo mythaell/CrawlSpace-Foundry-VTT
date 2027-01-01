@@ -126,6 +126,12 @@ export function partyNameFor(actor: any, members = new Set(playersPartyCrawlers(
 
 /** Move a crawler: 'players' joins the players' party, a party id joins that party, '' leaves both (Solo). */
 export async function setCrawlerParty(actor: any, choice: string) {
+  // Chosen on an unlinked token's sheet: parties hold the actors in the Actors list, so that one joins.
+  const base: any = actor.isToken && actor.type === 'mob' ? game.actors.get(actor.id) : null
+  if (base) {
+    if (!isCrawler(base)) await base.update({ 'system.crawler': true })
+    return setCrawlerParty(base, choice)
+  }
   if (choice === 'players') return actor.update({ 'flags.crawlspace.inParty': true, 'flags.crawlspace.-=partyId': null })
   const update: Record<string, unknown> = { 'flags.crawlspace.inParty': false }
   if (choice) update['flags.crawlspace.partyId'] = choice

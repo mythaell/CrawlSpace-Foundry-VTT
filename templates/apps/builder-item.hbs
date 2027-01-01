@@ -1,0 +1,16 @@
+{{!-- Character builder: a skill, spell or item on the right-hand side (CharacterBuilder #details). --}}
+<header class="builder-heading">
+  {{#if item.img}}<img src="{{item.img}}" alt="">{{/if}}
+  <div>
+    <h3>{{#if item.uuid}}<a data-action="openItem" data-uuid="{{item.uuid}}" data-tooltip="{{localize 'CRAWLSPACE.Builder.OpenItem'}}">{{item.name}} <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a>{{else}}{{item.name}}{{/if}}</h3>
+    {{#if item.type}}<small>{{item.type}}</small>{{/if}}
+  </div>
+</header>
+{{#if item.facts.length}}
+<dl class="builder-facts">{{#each item.facts}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
+{{/if}}
+{{#if item.unknown}}<p class="hint">{{localize "CRAWLSPACE.Builder.NoDetails"}}</p>{{/if}}
+{{#if item.description}}<div class="builder-text">{{{item.description}}}</div>{{/if}}
+{{#if item.upgrades.length}}
+<dl class="builder-upgrades">{{#each item.upgrades}}<dt>{{label}}</dt><dd>{{{text}}}</dd>{{/each}}</dl>
+{{/if}}
