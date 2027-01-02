@@ -17,7 +17,8 @@ import type { Tutorial, TutorialContext } from '../rules/tutorials'
 import { browserFor, browseTarget } from './add-from-browser'
 import { tutorialCrawler } from './crawler-sheet'
 import { appWith, cardAt, closeRolls, hudPanel, lastCard, menuWith, rollWindow, rolledCard, settingsWindow, showChat, showControls, until } from './kit'
-import { DEFEND_SETUPS, DEFEND_TARGETS, dropTargets, evadeRoll, attackOn, FIGHT_SPOTS, selected, targetToken, TURN_SETUPS, TURN_TARGETS, turnRoll } from './player-fight'
+import { CARD_SETUPS, CARD_WINDOWS, cardInChat } from './player-cards'
+import { DEFEND_SETUPS, DEFEND_TARGETS, dropTargets, FIGHT_SPOTS, selected, targetToken, TURN_SETUPS, TURN_TARGETS, turnRoll } from './player-fight'
 import { PLAYER_STEPS } from './player-steps'
 import { isPractice, makePractice } from './practice'
 import { act, canStage, openStage, stageToken, tokensRect, type StageOptions } from './stage'
@@ -126,10 +127,16 @@ const combat: Runtime = {
   setups: TURN_SETUPS,
   spots: FIGHT_SPOTS,
 }
+const attackCards: Runtime = {
+  ...staged({ fight: true, friend: true }),
+  context: () => ({ ...staged().context!(), cardInChat }),
+  windows: CARD_WINDOWS,
+  setups: CARD_SETUPS,
+}
 const defend: Runtime = {
   ...staged({ fight: true }),
-  context: () => ({ ...staged().context!(), on: DEFEND_TARGETS, attack: attackOn }),
-  windows: { sheet, roll: evadeRoll },
+  context: () => ({ ...staged().context!(), on: DEFEND_TARGETS }),
+  windows: { sheet },
   setups: DEFEND_SETUPS,
   spots: FIGHT_SPOTS,
 }
@@ -475,6 +482,6 @@ const colors: Runtime = {
 
 const compendium: Runtime = { windows: { browser: () => appWith('#crawl-compendium-browser', () => CompendiumBrowser.open()) } }
 
-const RUNTIME: Record<string, Runtime> = { screen, builder, combat, defend, followers, 'party-screen': party, crafting, 'chat-log': messenger, gear, looks, colors, compendium }
+const RUNTIME: Record<string, Runtime> = { screen, builder, combat, 'attack-cards': attackCards, defend, followers, 'party-screen': party, crafting, 'chat-log': messenger, gear, looks, colors, compendium }
 
 export const PLAYER_TUTORIALS: Tutorial[] = PLAYER_STEPS.map((steps) => ({ ...steps, ...RUNTIME[steps.id] }))

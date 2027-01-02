@@ -801,14 +801,44 @@
     margin-top: 0;
     flex-wrap: wrap;
   }
-  .crawl-card .declaration-targets .defend-buttons button { min-width: max-content; }
-  /* Notes (Taunted, Caught, Size) take their own line, wrapping inside the card. */
-  .crawl-card .declaration-targets :is(.redirect-note, .size-note, .taunt-check) { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+  /* Notes take their own line, wrapping inside the card. */
+  .crawl-card .declaration-targets .size-note { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
   .crawl-card .declaration-moved { margin: 0.15rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; }
   .crawl-card .declaration-moved > span { flex: 1 1 auto; min-width: 0; font-style: italic; color: var(--crawl-muted); opacity: 0.75; }
   .crawl-card .declaration-moved > button { flex: none; line-height: 1.5; font-size: 0.8rem; padding: 0 0.3rem; white-space: nowrap; }
   /* The same in the chat log and its pop-outs. */
   :is(#sidebar, .chat-popout, #chat-notifications) .chat-message .crawl-card .declaration-moved > span { color: var(--crawl-theme-muted); opacity: 0.75; }
+  /* The rest of the party, under an attack or the Crawler Reaction Phase (combat/party-status.ts). */
+  .crawl-party-status { margin-top: 0.35rem; padding-top: 0.3rem; border-top: 1px solid var(--crawl-border); font-size: 0.8rem; line-height: 1.3; text-align: left; }
+  .crawl-party-status ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+  .crawl-party-status li { margin: 0; overflow-wrap: anywhere; }
+  .crawl-party-status a { font-weight: bold; text-decoration: underline; }
+  .crawl-party-status .party-near { border-left: 3px solid var(--crawl-theme-gold); padding-left: 0.35rem; }
+  /* Attack cards: no speaker (the heading says what it is), the time in the corner, and in a window no heading either,
+     as its title bar says it. */
+  .crawl-attack-message { position: relative; }
+  .crawl-attack-message .message-header { border: none !important; margin: 0; padding: 0; min-height: 0; height: 0; overflow: visible; }
+  .crawl-attack-message .message-sender { display: none; }
+  .crawl-attack-message .message-metadata { position: absolute; top: 6px; right: 6px; z-index: 1; }
+  .crawl-attack-message .declaration-group > .card-title { padding-right: 4.75rem; }
+  .chat-popout .crawl-attack-message .message-header, .chat-popout .crawl-attack-message .declaration-group > .card-title { display: none; }
+  .chat-popout .crawl-attack-message .declaration-group > .declaration:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+  /* Each attack flows onto as few lines as it fits: name, tags, and once answered its result. */
+  .crawl-card.declaration.grouped { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; }
+  .crawl-card.declaration.grouped > * { flex: 1 1 100%; min-width: 0; margin: 0; }
+  .crawl-card.declaration.grouped > .card-title { flex: 1 1 auto; padding: 0; }
+  .crawl-card.declaration.grouped > .damage-tags { flex: 0 1 auto; gap: 0.15rem; }
+  .crawl-card.declaration.grouped > .damage-tags .tag { font-size: 0.72rem; padding: 0 0.25rem; }
+  .chat-popout .crawl-attack-message .declaration-answer-all { margin-top: 0; }
+  .crawl-card.declaration.grouped > .damage-tags + .declaration-moved, .crawl-card.declaration.grouped > .card-title + .declaration-moved { flex: 0 1 auto; }
+  .crawl-card.declaration-group.solo .target-name { display: none; }
+  .crawl-card.declaration-group.solo .declaration-targets li { border: none; padding: 0; }
+  .crawl-card .target-notes { flex: 1 1 100%; min-width: 0; font-size: 0.8rem; line-height: 1.3; overflow-wrap: anywhere; }
+  /* The answers stay on one row, without their icons when there are many. */
+  .crawl-card .declaration-targets .defend-buttons, .crawl-card .declaration-answer-all .defend-buttons { flex-wrap: nowrap; gap: 0.2rem; }
+  .crawl-card .declaration-targets .defend-buttons button, .crawl-card .declaration-answer-all .defend-buttons button { flex: 1 1 auto; min-width: 0; padding: 0 0.2rem; font-size: 0.75rem; }
+  .crawl-card .declaration-targets .defend-buttons:has(button:nth-child(5)) i { display: none; }
+  .crawl-card .declaration-targets .favor-reroll { flex: none; width: auto; padding: 0 0.4rem; }
   .crawl-card .defend-buttons button {
     display: inline-flex;
     align-items: center;

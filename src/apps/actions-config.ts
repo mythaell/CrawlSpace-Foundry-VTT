@@ -7,6 +7,7 @@ import { escapeActionRows } from '../effects/crb-effects'
 import { hotlistActions, hotlistSlots, placeInSlot } from '../rules/hotlist'
 import { orderRows } from '../rules/row-order'
 import { useAction } from '../combat/economy'
+import { actorPhaseGate } from '../combat/strict-phases'
 import { opposedDifficultyOf, penaltyModifiers, rollCheck } from '../dice/rolls'
 import { CATCHER, TAUNT, catcherNote, catcherRank, rollTaunt, useCatcher } from '../combat/linked-skills'
 import { markForAdvancement } from '../documents/item'
@@ -70,6 +71,8 @@ const isHealing = (item: any) => !!(String(item.system?.healing?.formula ?? '').
 
 /** Use an action: its item, its behavior (check, Evade, hotlist item, move), its skill, its formula, or post it. */
 export async function runAction(actor: any, action: any, options: { fast?: boolean } = {}) {
+  // Strict phases (combat/strict-phases.ts): out of its phase it is asked about or refused.
+  if (!(await actorPhaseGate(actor, action.kind === 'interrupt' ? 'interrupt' : 'action'))) return null
   const result = await performAction(actor, action, options)
   // In combat it counts as an Action or Interrupt (combat/economy.ts); Evade once a round. A cancelled one doesn't.
   if (result !== null && result !== false)

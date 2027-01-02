@@ -9,14 +9,14 @@ import { KILL_KINDS, lastBlow, stepKill } from '../rules/crawler-marks'
 import { expireActorEvent } from '../time'
 import { endConditionsOn } from '../effects/end-triggers'
 import { HEALTH_MAX } from '../config'
-import { applySlotDamage, type ConditionShield } from '../rules/core'
+import { applySlotDamage, type ConditionShield, type DamageResponse } from '../rules/core'
 import { isMobCrawler } from '../rules/mob-crawler'
 import { statusesAfterHealth, syncDead, syncDying } from '../rules/defeat'
 import { debuffById } from '../rules/debuffs'
 import { rankNames } from '../rules/rank-names'
 import { CUSTOM_CHANGE_TYPES } from '../effects/mapping'
 import { noteRegen } from '../effects/regen-collector'
-import { capsMagicDamage, halvesAreaDamage, hasRegen, healthSlotCap, piercingDr, regenAdvance } from '../effects/specials'
+import { capsMagicDamage, extraDamageTaken, halvesAreaDamage, hasRegen, healthSlotCap, piercingDr, regenAdvance } from '../effects/specials'
 import { afterHit, afterKill, afterMarkedDeath, fireEvent } from '../effects/triggers'
 import { combatantsOf, involvedActors, recordUndo } from './undo'
 import { addStats } from '../effects/game-stats'
@@ -229,7 +229,34 @@ export class CrawlActor extends Actor {
     if (source) await addStats(source, { [lost ? 'damage.dealt' : 'healing.done']: Math.abs(change) }, { now: true })
   }
 
-  async #damage(amount: number, options: DamageOptions) {
+  /**
+   * Extra Damage Taken rules against whoever dealt this hit (rules/damage-taken.ts): damage to add before DR, and
+   * vulnerabilities for this hit. Damage a condition deals isn't the enemy's hit, so it isn't changed.
+   */
+  async #extraTaken(amount: number, options: DamageOptions) {
+    const out = { bonus: 0, responses: [] as DamageResponse[], notes: [] as string[] }
+    if (!(amount > 0) || options.fromDebuff || options.ignoreDr) return out
+    const { added, doubled } = extraDamageTaken(this, { amount, types: options.types, sources: options.sources, attacker: sourceActor(options.attacker) })
+    for (const { source, formula } of added) {
+      if (!Roll.validate(formula)) {
+        ui.notifications.warn(game.i18n.format('CRAWLSPACE.Damage.BadFormula', { formula }))
+        continue
+      }
+      const value = Math.max(0, Math.floor((await new Roll(formula).evaluate()).total))
+      if (!value) continue
+      out.bonus += value
+      out.notes.push(`${value} more from ${source}`)
+    }
+    for (const { source, responses } of doubled) {
+      out.responses.push(...responses)
+      out.notes.push(`double damage from ${source}`)
+    }
+    return out
+  }
+
+  async #damage(rolled: number, options: DamageOptions) {
+    const extra = await this.#extraTaken(rolled, options)
+    const amount = rolled + extra.bonus
     const multiplier = options.multiplier ?? 1
     const halved = options.area && halvesAreaDamage(this)
     const incoming = Math.floor(Math.max(0, amount) * multiplier * (halved ? 0.5 : 1))
@@ -255,7 +282,7 @@ export class CrawlActor extends Actor {
         armorPiercing,
         piercingDr: piercingDr(this),
         damageTypes: types,
-        responses: system.damageResponses,
+        responses: [...system.damageResponses, ...extra.responses],
         shieldBlock: options.shieldBlock,
         conditionShields: shields,
         magic: options.magic,
@@ -277,7 +304,7 @@ export class CrawlActor extends Actor {
       await this.#syncDying(before.health, health)
       const killed = before.health > 0 && health <= 0
       if (killed) await creditKillingBlow(options.killingBlowSpell)
-      const summary = this.#describe(result, types, incoming)
+      const summary = this.#describe(result, types, incoming, extra.notes)
       await this.#afterDamage(result.slotsLost, !wasDying && this.statuses.has('dying'), options, killed)
       return { message: `${this.name} lost ${result.slotsLost} health slot${result.slotsLost === 1 ? '' : 's'}. ${summary}`, snapshot: before }
     }
@@ -298,7 +325,7 @@ export class CrawlActor extends Actor {
       armorPiercing,
       piercingDr: piercingDr(this),
       damageTypes: types,
-      responses: system.damageResponses,
+      responses: [...system.damageResponses, ...extra.responses],
       ...(crawler ? { shieldBlock: options.shieldBlock } : {}),
       conditionShields: shields,
       magic: options.magic,
@@ -321,7 +348,7 @@ export class CrawlActor extends Actor {
     const killed = !crawler && remaining > 0 && emptied
     if (killed) await creditKillingBlow(options.killingBlowSpell)
     if (killed) await countKill(this, options.attacker)
-    const summary = this.#describe(result, types, incoming)
+    const summary = this.#describe(result, types, incoming, extra.notes)
     await this.#afterDamage(result.slotsLost, downed, options, killed)
     return { message: `${this.name} lost ${result.slotsLost} health slot${result.slotsLost === 1 ? '' : 's'}. ${summary}`, snapshot: before }
   }
@@ -514,8 +541,8 @@ export class CrawlActor extends Actor {
     result.cappedAt = cap
   }
 
-  #describe(result: ReturnType<typeof applySlotDamage> & { cappedAt?: number }, types: string[], incoming: number) {
-    const parts = [`${incoming}${types.length ? ` ${types.join('/')}` : ''} incoming`]
+  #describe(result: ReturnType<typeof applySlotDamage> & { cappedAt?: number }, types: string[], incoming: number, notes: string[] = []) {
+    const parts = [`${incoming}${types.length ? ` ${types.join('/')}` : ''} incoming${notes.length ? ` (${notes.join(', ')})` : ''}`]
     if (result.cappedAt !== undefined) parts.push(`at most ${result.cappedAt} slot${result.cappedAt === 1 ? '' : 's'} from this hit`)
     if (result.magicCapBlockedDamage) parts.push(`magic damage capped, ${result.magicCapBlockedDamage} ignored`)
     if (result.shieldBlockedDamage) parts.push(`shields blocked ${result.shieldBlockedDamage}`)

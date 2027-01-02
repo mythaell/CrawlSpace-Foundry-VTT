@@ -22,6 +22,7 @@ import { DeclareSelectedApp } from '../combat/declare-selected'
 import { followerEvade, hasFollowerEvade } from '../actors/pets'
 import { scrollSpell, scrollSpellItem } from '../actors/scrolls'
 import { findSpellData } from '../actors/inherent'
+import { actorPhaseGate } from '../combat/strict-phases'
 import { combatantFor, useAction, economyOf, economyOn, economyView } from '../combat/economy'
 import { mobAttackAnimationItem } from '../tokens/animations'
 
@@ -350,6 +351,8 @@ export async function useMobAttack(actor: any, attack: any, options: { fast?: bo
     if (targets.length) return combat.declareAttack(combatant.id, attack.id, targets)
     return DeclareSelectedApp.open({ mobCombatantId: combatant.id, attackId: attack.id })
   }
+  // Strict phases: a mob crawler, pet or minion attacks in the Crawler Action Phase.
+  if (!(await actorPhaseGate(actor, 'action'))) return null
   const result = await rollAttack(actor, mobAttackSource(actor, attack), { fast: options.fast })
   // A mob crawler's attack is one of its Actions, as its automatic ones are (actors/attacks.ts attackWithRow).
   if (result && isMobCrawler(actor)) await useAction(actor, { kind: 'action', label: String(attack.name ?? '') })

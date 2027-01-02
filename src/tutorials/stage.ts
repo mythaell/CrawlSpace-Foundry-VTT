@@ -17,8 +17,8 @@ const OWNER = () => CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER
 const OBSERVER = () => CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER
 
 /** What else is in the room. The crawler always is. */
-export type StageOptions = { rats?: boolean; fight?: boolean; npc?: boolean; mount?: boolean; pet?: boolean; craft?: boolean; loot?: boolean; badge?: boolean }
-type StageIds = { stamp: string; crawler: string; mobs: string[]; npc?: string; mount?: string; pet?: string; recipe?: string; combat?: string; tokens: string[] }
+export type StageOptions = { rats?: boolean; fight?: boolean; npc?: boolean; mount?: boolean; pet?: boolean; craft?: boolean; loot?: boolean; badge?: boolean; friend?: boolean }
+type StageIds = { stamp: string; crawler: string; mobs: string[]; friend?: string; npc?: string; mount?: string; pet?: string; recipe?: string; combat?: string; tokens: string[] }
 
 const PHASES = { declaration: 0, reaction: 1, resolution: 2, crawler: 3 }
 
@@ -126,7 +126,7 @@ async function build(userId: string, stamp: string, options: StageOptions = {}, 
     type: 'crawler',
     img: base?.img || 'icons/svg/mystery-man.svg',
     ...owned,
-    system: { attributes: { str: { value: 6 }, dex: { value: 6 }, con: { value: 6 }, int: { value: 8 }, cha: { value: 4 } }, details: { level: 3, floor: 1 } },
+    system: { attributes: { str: { value: 6 }, dex: { value: 6 }, con: { value: 6 }, int: { value: 8 }, cha: { value: 4 } }, details: { level: 3, floor: 1, aiFavor: 1 } },
     items: [...kit(), ...(options.craft ? materials() : [])],
     prototypeToken: { actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY, texture: { src: base?.prototypeToken?.texture?.src || base?.img || 'icons/svg/mystery-man.svg' } },
   })
@@ -135,6 +135,10 @@ async function build(userId: string, stamp: string, options: StageOptions = {}, 
   const mobs = fight ? [await make('Actor', mobData(`${t('Mob')} 1`)), await make('Actor', mobData(`${t('Mob')} 2`))] : []
   if (options.loot) await mobs[0]?.createEmbeddedDocuments('Item', [{ name: t('Loot'), type: 'loot', img: 'icons/commodities/treasure/token-gold-gem-purple.webp' }])
   if (options.badge) await mobs[0]?.addDebuff?.('burned')
+  // Someone to help: another crawler, who a player can see but not control.
+  const friend = options.friend
+    ? await make('Actor', { name: t('Friend'), type: 'crawler', img: 'icons/environment/people/commoner.webp', ...seen, system: { details: { level: 3, floor: 1 } }, prototypeToken: { actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY } })
+    : null
   const npc = options.npc ? await make('Actor', { name: t('Npc'), type: 'npc', img: 'icons/environment/people/commoner.webp', ...seen, prototypeToken: { actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY } }) : null
   const mount = options.mount
     ? await make('Actor', { name: t('Mount'), type: 'companion', img: 'icons/environment/creatures/horse-brown.webp', ...owned, system: { kind: 'mount', master: crawler.uuid, size: 'Large' }, prototypeToken: { actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY, width: 2, height: 2 } })
@@ -160,9 +164,10 @@ async function build(userId: string, stamp: string, options: StageOptions = {}, 
     ...(mobs.length ? [await place(mobs[0], 500, 300), await place(mobs[1], 600, 500)] : []),
     ...(npc ? [await place(npc, 600, 400)] : []),
     ...(mount ? [await place(mount, 600, 300)] : []),
+    ...(friend ? [await place(friend, 500, 600)] : []),
   ])
   // They don't always come back in that order, and the steps count on it.
-  const tokens = [crawler, ...mobs, npc, mount].filter(Boolean).map((actor: any) => made.find((token: any) => token.actorId === actor.id))
+  const tokens = [crawler, ...mobs, npc, mount, friend].filter(Boolean).map((actor: any) => made.find((token: any) => token.actorId === actor.id))
   let combat: any = null
   if (options.fight) {
     combat = await make('Combat', { scene: scene.id, active: true })
@@ -172,6 +177,7 @@ async function build(userId: string, stamp: string, options: StageOptions = {}, 
     stamp,
     crawler: crawler.id,
     mobs: mobs.map((mob: any) => mob.id),
+    ...(friend ? { friend: friend.id } : {}),
     ...(npc ? { npc: npc.id } : {}),
     ...(mount ? { mount: mount.id } : {}),
     ...(pet ? { pet: pet.id } : {}),
@@ -186,6 +192,7 @@ const stageOf = (userId: string) => game.scenes.find((scene: any) => practiceOwn
 const placesOf = (ids: StageIds) => ({
   crawler: game.actors.get(ids.crawler),
   mobs: ids.mobs.map((id) => game.actors.get(id)),
+  friend: ids.friend ? game.actors.get(ids.friend) : null,
   pet: ids.pet ? game.actors.get(ids.pet) : null,
   combat: ids.combat ? game.combats.get(ids.combat) : null,
 })
@@ -200,13 +207,27 @@ async function freshRound(combat: any, phase: number) {
 const ACTS: Record<string, (stage: ReturnType<typeof placesOf>, userId: string, ...args: any[]) => unknown> = {
   /** The crawlers' phase, with every Action left. */
   crawlerTurn: async ({ combat }) => combat && freshRound(combat, PHASES.crawler),
-  /** One of the rats bites the crawler. */
-  bite: async ({ combat }, _userId, which = 0) => {
+  /** The attack cards a step of the Attack Cards tutorial is about (player-cards.ts). The crawler's comes first. */
+  cards: async ({ combat, crawler, friend, mobs }, _userId, deal = 'one') => {
     if (!combat) return
     await freshRound(combat, PHASES.declaration)
-    const [crawler, ...mobs] = [...combat.combatants].sort((a: any, b: any) => Number(b.actor?.type === 'crawler') - Number(a.actor?.type === 'crawler'))
-    const mob = mobs[Number(which) || 0]
-    if (crawler && mob) await combat.declareAttacks([{ mobCombatantId: mob.id, attackId: mob.actor.system.attacks[0].id }], [crawler.id])
+    const fighter = (actor: any) => combat.combatants.find((entry: any) => entry.actorId === actor?.id)
+    const [me, ally] = [fighter(crawler), fighter(friend)]
+    const bite = (mob: any) => ({ mobCombatantId: fighter(mob)?.id, attackId: mob.system.attacks[0].id })
+    const shared = deal === 'both' || deal === 'rolled'
+    await combat.declareAttacks((shared ? mobs : mobs.slice(0, 1)).map(bite), [me.id])
+    if (deal === 'party' || deal === 'near') await combat.declareAttacks([bite(mobs[1])], [ally.id])
+    const made = combat.crawl.declarations
+    if (deal === 'near') {
+      // One short of the number to beat, so any Intervene die is enough.
+      const { attack, targets } = made[1]
+      const toHit = Math.floor(Number(targets[0].toHit ?? attack.toHit) || 0)
+      await combat.respondToDeclaration(made[1].id, ally.id, 'evade', toHit - 1, 10)
+    }
+    if (deal === 'rolled') {
+      for (const entry of made) await combat.respondToDeclaration(entry.id, me.id, 'tank', null, null)
+      await combat.rollCardDamage(made[0].messageId)
+    }
   },
   /** Applies the last damage the crawler rolled to the rat, as pressing the card's button does. */
   hurtMob: async ({ mobs, crawler }, userId) => {
@@ -277,7 +298,7 @@ export async function closeStage(context: TutorialContext) {
   if (back) await back.view()
 }
 
-/** A token of the room by its place in `context.tokens`: the crawler, then the rats, the shopkeeper or the pony. */
+/** A token of the room by its place in `context.tokens`: the crawler, then the rats, the shopkeeper, the pony or the friend. */
 export const stageToken = (context: TutorialContext, index: number) => canvas.tokens?.get(context.tokens?.[index]?.id)
 
 /** Where some of the room's tokens are on the screen, with `room` more squares around them. */

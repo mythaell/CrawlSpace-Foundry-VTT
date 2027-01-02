@@ -39,10 +39,26 @@ function popout(message: any) {
       void app.close({ animate: false })
     }
   }
+  openWindow(message, position)
+}
+
+/** The card's own window: the one already open, or a new one. */
+function openWindow(message: any, position: { left: number; top: number } | null = null) {
   const open = Object.values(message.apps ?? {}).find((app: any) => app instanceof CONFIG.ChatMessage.popoutClass) as any
-  if (open) return open.render({ force: true })
-  const app = new CONFIG.ChatMessage.popoutClass({ message, ...(position ? { position: { ...position, width: 360 } } : { position: { width: 360 } }) })
+  if (open) {
+    void open.render({ force: true })
+    return open
+  }
+  const app = new CONFIG.ChatMessage.popoutClass({ message, position: { ...position, width: 360 } })
   void app.render({ force: true })
+  return app
+}
+
+/** Open a card because its crawler's name was clicked (combat/party-status.ts); several are stepped apart. */
+export function openDeclarationCard(message: any, index = 0) {
+  const app = openWindow(message, index ? { left: 120 + index * 40, top: 120 + index * 40 } : null)
+  if (app.rendered) app.bringToFront?.()
+  return app
 }
 
 export function registerDeclarationCards() {
@@ -101,6 +117,21 @@ export function registerDeclarationCards() {
     config: true,
     type: Boolean,
     default: false,
+  })
+
+  game.settings.register('crawlspace', 'phaseCards', {
+    name: 'CRAWLSPACE.Settings.PhaseCards.Name',
+    hint: 'CRAWLSPACE.Settings.PhaseCards.Hint',
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: false,
+  })
+
+  // An attack card's window keeps its title current as attacks are Taunted on and off it.
+  Hooks.on('renderChatPopout', (app: any) => {
+    const title = isDeclaration(app.message) ? app.element?.querySelector('.window-title') : null
+    if (title) title.textContent = app.title
   })
 
   // Scrolling off: new cards don't move the chat log (Foundry's own option for it). Your own typed messages still do.

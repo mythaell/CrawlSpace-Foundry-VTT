@@ -1729,7 +1729,8 @@
         "Journal": "Practice Journal",
         "Page1": "What we know",
         "Page2": "Rumors",
-        "PageText": "The rats are up to something."
+        "PageText": "The rats are up to something.",
+        "Friend": "Practice Friend"
       },
       "NeedScene": "Open a scene first, then start this again.",
       "GmParty": {
@@ -2129,7 +2130,7 @@
           "Title": "Starting",
           "Room": {
             "Title": "A practice fight",
-            "Text": "A small room, a crawler and two rats. Only you’re here, and all of it goes away at the end."
+            "Text": "A small room, two crawlers and two rats. Only you’re here, and all of it goes away at the end."
           },
           "Create": {
             "Title": "Who’s fighting",
@@ -2168,29 +2169,45 @@
           }
         },
         "react": {
-          "Title": "Crawlers react",
+          "Title": "The attack card",
           "Card": {
-            "Title": "The card",
-            "Text": "Players answer from here, or from a window that pops up for them. The number is what they have to beat."
+            "Title": "One card for both attacks",
+            "Text": "Attacks on the same crawler share a card. Their player also gets it in its own window. To get those windows too, turn on <b>GM: pop out every attack card</b> in the settings."
+          },
+          "Numbers": {
+            "Title": "What they have to beat",
+            "Text": "<b>Hit</b> is the number their Evade has to reach, then the damage and its type."
           },
           "Answers": {
             "Title": "Their answers",
-            "Text": "Evade, Block or Tank. You can press these for a player who’s away."
+            "Text": "One row for each attack. Players only get these for their own crawler. You get them for everyone, so you can answer for a player who’s away."
+          },
+          "Party": {
+            "Title": "The rest of the party",
+            "Text": "How the other crawlers are doing. Once one has been attacked, click their name to open their card."
           },
           "Tank": {
-            "Title": "Take it",
-            "Text": "Press <b>Tank all</b> for our crawler."
+            "Title": "Answer them all",
+            "Text": "With two or more attacks, this row answers them together. Press <b>Tank all</b> for our crawler."
           }
         },
         "resolve": {
           "Title": "Mob actions happen",
+          "Wait": {
+            "Title": "Before you roll",
+            "Text": "Ask if anyone wants to help. Until you roll, others can still <b>Catch</b> or <b>Taunt</b> a tanked attack, or <b>Intervene</b> on a near miss. With <b>Strict combat phases</b> on, rolling early asks you first."
+          },
           "Roll": {
             "Title": "Roll the damage",
-            "Text": "One press rolls it for every attack that hit."
+            "Text": "It shows once every attack on the card is answered. One press rolls them all."
+          },
+          "Each": {
+            "Title": "Each attack’s damage",
+            "Text": "Click a total to see its dice. The players’ buttons are gone now, so nothing more can change."
           },
           "Apply": {
             "Title": "Apply it",
-            "Text": "The total, with buttons to apply it. DR and resistances are taken off for you, and the next card has <b>Undo</b>."
+            "Text": "Select the crawler’s token, then press a button: half, all or double. The heart heals instead. DR and resistances are taken off for you, and the next card has <b>Undo</b>."
           }
         },
         "crawlers": {
@@ -2644,7 +2661,7 @@
           },
           "Combat": {
             "Title": "Combat",
-            "Text": "Whether phases move on by themselves, and how Actions are counted."
+            "Text": "Whether phases move on by themselves or are kept <b>strict</b>, what attack cards say about the party, and how Actions are counted."
           },
           "Upkeep": {
             "Title": "Upkeep",
@@ -2692,22 +2709,37 @@
       "NeedThemeSaved": "Save or close the Color Theme window first.",
       "NeedGM": "A GM has to be online for this one. Their Foundry makes your practice room.",
       "NoRoom": "The practice room couldn’t be made. Try again in a moment.",
-      "Defend": {
-        "Title": "When You’re Attacked",
-        "Summary": "A practice rat bites you: Evade it, take a hit, then heal up.",
+      "AttackCards": {
+        "Title": "Attack Cards",
+        "Summary": "Mobs attack you and a friend. Read the card, answer it, and help your friend with theirs.",
+        "card": {
+          "Title": "Reading the card",
+          "Window": {
+            "Title": "You’re being attacked",
+            "Text": "When a mob declares an attack on your crawler, its card opens in a window like this. The title says who’s being attacked."
+          },
+          "Attack": {
+            "Title": "The attack",
+            "Text": "The mob, then what it’s using."
+          },
+          "Numbers": {
+            "Title": "What you’re up against",
+            "Text": "<b>Hit</b> is the number your Evade has to reach. After it come the damage and damage type."
+          },
+          "Answers": {
+            "Title": "Your answers",
+            "Text": "Pick one for each attack. Point at a button to read what it does and what it costs."
+          },
+          "Chat": {
+            "Title": "Closed the window?",
+            "Text": "The same card is in chat, with the same buttons. Use whichever you like."
+          }
+        },
         "evade": {
           "Title": "Evading",
-          "Card": {
-            "Title": "The rat attacks",
-            "Text": "Its attack shows in chat. In a game it also opens in a window of its own, so you can’t miss it."
-          },
-          "Number": {
-            "Title": "What you’re up against",
-            "Text": "The number to beat, then the damage if it hits."
-          },
           "Evade": {
             "Title": "Try to Evade",
-            "Text": "Press <b>Evade</b>. It uses one Action, which then covers every attack on you this round."
+            "Text": "Press <b>Evade</b>. It uses one Action, which covers every attack you Evade this round. If the button says <b>Free Evade</b>, it uses none."
           },
           "Roll": {
             "Title": "Roll it",
@@ -2715,32 +2747,101 @@
           },
           "Result": {
             "Title": "How it went",
-            "Text": "The card now says whether the bite missed. A hit does its damage once everyone has answered. Fail badly, and it hurts more."
+            "Text": "Your answer replaces the buttons. Click it to see the dice. Fail badly, and the hit hurts more."
+          },
+          "Star": {
+            "Title": "Reroll with AI Favor",
+            "Text": "This star spends 1 AI Favor to roll again. It only shows if you have some, and it’s gone once damage is rolled."
           }
         },
-        "other": {
-          "Title": "Other answers",
-          "Again": {
-            "Title": "The other rat bites",
-            "Text": "Same card, new attack. You don’t have to Evade."
+        "several": {
+          "Title": "More than one attack",
+          "Both": {
+            "Title": "Two attacks, one card",
+            "Text": "Both rats went for you. Attacks on the same crawler share a card."
+          },
+          "Single": {
+            "Title": "One at a time",
+            "Text": "Each attack has its own buttons, so you can Evade one and Tank another."
           },
           "Block": {
             "Title": "Block",
-            "Text": "With a shield equipped and the Shield Block skill, you can roll to Block. The hit still lands, for half the damage."
+            "Text": "Shows when you have a shield equipped and the Shield Block skill. The hit still lands, for half the damage."
+          },
+          "All": {
+            "Title": "All at once",
+            "Text": "These answer every attack you haven’t answered yet. The number is how many that is."
           },
           "Tank": {
-            "Title": "Tank",
-            "Text": "Take the hit and keep your Action for your own turn. Press it."
+            "Title": "Tank all",
+            "Text": "Tanking means taking the hit. There’s no roll, and you keep your Action. Press <b>Tank all</b>."
           },
           "Tanked": {
-            "Title": "You took it",
-            "Text": "The card shows your answer. Your GM applies the damage."
-          },
-          "Friends": {
-            "Title": "Helping a friend",
-            "Text": "When a friend is attacked, their card has <b>Catch</b>, to take the hit for them, and <b>Taunt</b>, to make the mob attack you instead. Both still work on an attack they Tanked, until its damage is rolled."
+            "Title": "Both answered",
+            "Text": "Every attack now shows your answer. Your GM rolls the damage next."
           }
         },
+        "friend": {
+          "Title": "Helping a friend",
+          "Lines": {
+            "Title": "How everyone’s doing",
+            "Text": "The bottom of the card says how many attacks each of the others is facing, and how it’s going."
+          },
+          "Name": {
+            "Title": "Open their card",
+            "Text": "Click your friend’s name."
+          },
+          "Theirs": {
+            "Title": "Your friend’s card",
+            "Text": "On someone else’s card, players only get the buttons that help. Each one uses your Interrupt."
+          },
+          "Taunt": {
+            "Title": "Taunt",
+            "Text": "Roll to make the mob attack you instead. If it works, the attack moves to your card, and you can still Evade it."
+          },
+          "Catch": {
+            "Title": "Catch",
+            "Text": "Take the hit for your friend, with no roll. Your token has to be selected first. We’ve done that, so press <b>Catch</b>."
+          },
+          "Caught": {
+            "Title": "You caught it",
+            "Text": "The attack is yours now, and your friend’s safe. You can also Catch or Taunt an attack your friend is Tanking."
+          }
+        },
+        "save": {
+          "Title": "Fixing a near miss",
+          "Line": {
+            "Title": "A near miss",
+            "Text": "Your friend’s Evade failed by a little, and their line says so. Click their name."
+          },
+          "Missed": {
+            "Title": "So close",
+            "Text": "One more point and they’d have Evaded it."
+          },
+          "Intervene": {
+            "Title": "Intervene",
+            "Text": "It rolls 1d6 and adds it to their Evade, for your Interrupt. It only shows when that could be enough. Press it."
+          },
+          "Saved": {
+            "Title": "Saved",
+            "Text": "The card shows what you added and the new result."
+          }
+        },
+        "damage": {
+          "Title": "When damage is rolled",
+          "Rolled": {
+            "Title": "The damage",
+            "Text": "Your GM rolled it, and each attack shows its total, unless the roll was secret. Click one to see the dice. Your GM applies it to you."
+          },
+          "Late": {
+            "Title": "Too late to change it",
+            "Text": "Once damage is rolled, the buttons are gone: no Catch, Taunt, Intervene or reroll. Help your friends before then."
+          }
+        }
+      },
+      "Defend": {
+        "Title": "Healing and Debuffs",
+        "Summary": "Drink a potion, then see what a debuff and 0 health look like.",
         "heal": {
           "Title": "Getting better",
           "Health": {
@@ -3971,6 +4072,7 @@
         "notYours": "Only the player who rolled it, or the GM, can reroll this.",
         "natural1": "A Natural 1 can’t be rerolled with AI Favor.",
         "rerolled": "This roll was already rerolled with AI Favor.",
+        "damageRolled": "It’s too late to reroll: the attack’s damage is rolled.",
         "noFavor": "{name} has no AI Favor to spend."
       }
     },
@@ -4082,7 +4184,8 @@
           "freeEvade": "Roll your free Evade against each of the {count} attacks on this card that give one (Disadvantaged attacks, and those you Taunted at Taunt Rank 5). The roll dialog opens for the first only.",
           "block": "Roll Shield Block against each of the {count} attacks on this card you haven't answered that a shield can block. The roll dialog opens for the first only.",
           "tank": "Tank each of the {count} attacks on this card you haven't answered."
-        }
+        },
+        "WindowTitle": "Declared attacks against {targets}"
       },
       "FavorReroll": "Spend AI Favor to reroll this roll",
       "ShowRoll": "Click to show or hide the roll",
@@ -5315,6 +5418,21 @@
       "SpaceTrainingLevels": {
         "Name": "Personal Space training counts toward levels",
         "Hint": "On: each skill trained in a Personal Space training room also adds the room's hours toward the crawler's next level, as grinding hours do. Off: training only fills skill grinding logs."
+      },
+      "PartyStatus": {
+        "Name": "Party status on attack cards",
+        "Hint": "Attack cards say how many attacks were declared against each of the other crawlers, and how that’s going. Click a name to open that crawler’s card."
+      },
+      "StrictPhases": {
+        "Name": "Strict combat phases",
+        "Hint": "Keeps answers to attacks, Actions, and mob damage to their own phase. Warn asks first. Lock refuses players; the GM is asked instead. With either, the Crawler Reaction Phase doesn’t move on by itself while an attack is unanswered or a near miss can still be fixed.",
+        "off": "Off",
+        "warn": "Warn",
+        "lock": "Lock"
+      },
+      "PhaseCards": {
+        "Name": "Phase cards in chat",
+        "Hint": "Posts a card in chat each time the round or phase changes. The combat tracker always shows the phase."
       }
     },
     "Info": {
@@ -5723,7 +5841,9 @@
         "foeType": "Undead, Beast",
         "foeRace": "Goblin, Elf",
         "foeSize": "Large, Huge",
-        "foeTags": "Flying, Armored"
+        "foeTags": "Flying, Armored",
+        "takenAmount": "5, 1d6 or 20",
+        "takenTypes": "Ice"
       },
       "Summary": {
         "damageBonus": "Adds {amount}{types} damage to {attacks}{health}.",
@@ -5760,6 +5880,19 @@
         "Health": {
           "hurt": " while below full health",
           "half": " while at half health or less"
+        },
+        "NoFoes": "This does nothing yet. Say which enemies it counts against.",
+        "Taken": {
+          "add": "{hits} from {foes} deal {amount} more damage to whoever has this{health}{only}.",
+          "percent": "{hits} from {foes} deal {amount}% more{types} damage to whoever has this{health}.",
+          "double": "{hits} from {foes} deal double{types} damage to whoever has this{health}.",
+          "Only": " if they deal {types} damage",
+          "Anyone": "anyone",
+          "Hits": {
+            "all": "Hits",
+            "melee": "Melee hits",
+            "ranged": "Ranged hits"
+          }
         }
       },
       "Field": {
@@ -5818,6 +5951,11 @@
         "ignoresDr": "Ignores DR",
         "attackerHealth": "Attacker's health",
         "against": "Against",
+        "takenHow": "How much more",
+        "takenAmount": "Amount",
+        "takenFrom": "From",
+        "takenTypes": "Only these damage types",
+        "ownerHealth": "Your health",
         "foeKind": "Kind of enemy",
         "foeType": "Enemy type",
         "foeRace": "Enemy race",
@@ -5874,6 +6012,7 @@
         "hotlist": "Hotlist Slots",
         "resistance": "Damage Type Resistance",
         "vulnerability": "Damage Type Vulnerability",
+        "damageTaken": "Extra Damage Taken",
         "immunity": "Damage Type Immunity",
         "conditionImmunity": "Condition Immunity",
         "skillRank": "Enhanced Skill Rank",
@@ -5938,6 +6077,7 @@
         "explodingDamage": "Exploding damage",
         "attackBonus": "Attack bonus",
         "slotCap": "Health slot cap",
+        "damageTaken": "Extra damage taken",
         "magicDamageCap": "Magic damage cap",
         "areaDamageHalf": "Half area damage",
         "evadeFailGuard": "No extra damage on failed Evades",
@@ -6073,6 +6213,11 @@
         "any": "Anyone",
         "halfLevel": "A foe of at least half your level",
         "level": "A foe of at least your level"
+      },
+      "TakenHow": {
+        "add": "Add damage",
+        "percent": "Add a percentage",
+        "double": "Double damage"
       }
     },
     "Browser": {
@@ -8457,6 +8602,7 @@
       "TauntHint": "Spend your Interrupt and roll Taunt (CHA, or CHA at Disadvantage without the skill) against the mob's INT Difficulty. On a success the attack turns on you, and you can still Evade; an Amazing success takes one more attack, a Critical two more. Select your own token first.",
       "TauntOutOfRange": "{mob} is {feet} ft away, beyond Taunt's {reach} ft reach. Taunt anyway?",
       "TooLate": "It's too late to take this attack: it has been answered or its damage is rolled.",
+      "TooLateIntervene": "It’s too late to Intervene: the attack’s damage is rolled.",
       "TauntMoreTitle": "Taunt more attacks",
       "TauntMoreHint": "Your Taunt can take {count} more attack(s) this round. Pick them:",
       "TauntMoreChoice": "{mob}: {attack} on {target}",
@@ -8467,8 +8613,8 @@
       "TriedSkill": "{name} tries {skill} untrained: it's on the sheet at Rank 0, marked, and can be learned at the next upkeep.",
       "CatcherDr": "Catcher: +{dr} DR against this hit.",
       "CatcherDrNoDebuffs": "Catcher: +{dr} DR against this hit, and its Debuffs don't land.",
-      "Caught": "Caught the hit meant for {from}",
-      "Taunted": "Taunted the mob away from {from}",
+      "Caught": "Caught for {from}.",
+      "Taunted": "Taunted off {from}.",
       "TauntedOnto": "Taunted onto {to}'s card.",
       "TauntFailed": "{name} attempted to taunt {mob} but it failed.",
       "TauntCheck": "Taunt {total} · {outcome}",
@@ -8771,7 +8917,12 @@
         "limit": "How often the rule can go off.",
         "uses": "How many times it can go off within that limit. Normally 1.",
         "with": "Only go off for attacks made with these, separated by commas: the name of a weapon, skill or spell, or Weapon, Melee, Ranged or Unarmed. Blank means any.",
-        "foe": "Only go off when the other side is strong enough."
+        "foe": "Only go off when the other side is strong enough.",
+        "takenHow": "Whether hits deal more damage by an amount, by a percentage, or double.",
+        "takenAmount": "For Add damage: a number or dice, such as 5 or 1d6. F is the floor, and RANK is the Rank of the skill, spell or condition the rule is on. For Add a percentage: the percentage, such as 20.",
+        "takenFrom": "Who the hit has to come from. Only certain enemies shows boxes to say which.",
+        "takenTypes": "Leave it blank for any damage. Otherwise the hit needs at least one of these types. With a percentage or double, only those types’ share of the hit is raised.",
+        "ownerHealth": "Under More options. The rule counts only while whoever has it is in this state."
       },
       "Option": {
         "stat": {
@@ -8990,6 +9141,15 @@
           "healed": "You get health back.",
           "dying": "You drop to 0 and start Dying.",
           "cleanUp": "Clean Up comes around at the end of the round."
+        },
+        "takenHow": {
+          "add": "Adds the amount to the damage before DR and shields.",
+          "percent": "Adds that share of the damage before DR and shields, rounded down.",
+          "double": "Doubles what gets past DR, the way a vulnerability does."
+        },
+        "takenFrom": {
+          "none": "It counts for hits from anyone.",
+          "some": "It counts only for hits from the enemies you describe."
         }
       },
       "Rule": {
@@ -9596,6 +9756,29 @@
             }
           }
         },
+        "damageTaken": {
+          "Title": "Extra Damage Taken",
+          "Summary": "Take more damage from certain enemies.",
+          "About": "Makes hits from the enemies you choose hurt more. Choose them by kind, type, race, size or tags, and every box you fill in has to match. Use it for a tattoo or item that angers someone, or for a race with a natural enemy. It is worked out when the damage is applied, for each target on its own, and the damage card says how much came from it. Damage from a debuff is not changed. Stacks multiply an amount or a percentage, but not double.",
+          "Example": {
+            "1": {
+              "Title": "An insulting tattoo",
+              "Text": "On a tattoo. Every hit from an Orc deals 5 more damage."
+            },
+            "2": {
+              "Title": "Natural prey",
+              "Text": "On a race. Hits from Beasts deal double damage, after DR. Creatures word their type differently, so it lists all three."
+            },
+            "3": {
+              "Title": "A marked trophy",
+              "Text": "On a necklace. Bosses and Elites that are Undead deal 20% more damage with melee hits."
+            },
+            "4": {
+              "Title": "Chilled to the bone",
+              "Text": "On a spell that leaves a debuff. For 1 hour, hits that deal Ice damage deal 1d6 more, whoever they come from."
+            }
+          }
+        },
         "immunity": {
           "Title": "Damage Type Immunity",
           "Summary": "Take no damage from a damage type.",
@@ -10196,6 +10379,45 @@
             }
           }
         }
+      }
+    },
+    "PartyStatus": {
+      "One": "{count} attack declared against {name}.",
+      "Many": "{count} attacks declared against {name}.",
+      "None": "No attacks declared against {names}.",
+      "OpenCard": "Open {name}’s attack card",
+      "NoCard": "That crawler’s attack card isn’t in the chat log any more.",
+      "Facts": {
+        "near": "A near miss someone could fix.",
+        "open": "Still answering.",
+        "tanked": "Tanking, and no damage rolled yet.",
+        "hit": "Hit, and nothing will change it.",
+        "clear": "Avoided everything."
+      }
+    },
+    "StrictPhases": {
+      "Title": "Out of phase",
+      "Anyway": "Do it anyway",
+      "Wait": "Wait",
+      "Refuse": {
+        "answer": "Current phase: {phase}. Attacks are answered in the {belongs}.",
+        "action": "Current phase: {phase}. Actions wait for the {belongs}.",
+        "interrupt": "Current phase: {phase}. Interrupts are for the Crawler Reaction Phase and the Crawler Action Phase."
+      },
+      "Ask": {
+        "answer": "Current phase: {phase}. Attacks are answered in the {belongs}.",
+        "action": "Current phase: {phase}. Actions belong in the {belongs}.",
+        "interrupt": "Current phase: {phase}. Interrupts belong in the Crawler Reaction Phase or the Crawler Action Phase.",
+        "damage": "Current phase: {phase}. Mob damage is rolled in Mob Actions Resolution."
+      },
+      "Pending": {
+        "unanswered": "Still answering: {names}",
+        "near": "A near miss someone could fix: {names}"
+      },
+      "MoveOn": {
+        "Title": "Move on?",
+        "Ask": "Move on to {next}? Any attack left unanswered counts as tanked.",
+        "Yes": "Move on"
       }
     }
   }

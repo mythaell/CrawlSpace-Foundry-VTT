@@ -116,6 +116,9 @@ export function rerollRefusal(message: any) {
   const actor = ChatMessage.getSpeakerActor(message?.speaker)
   if (!roll || actor?.type !== 'crawler' || !actor.isOwner) return t('Reroll.noD20')
   if (!message.isOwner && !game.user.isGM) return t('Reroll.notYours')
+  // An answer to a mob's attack: too late once that attack's damage is rolled, as a reroll wouldn't take it back.
+  const { kind, combatId, declarationId } = message.flags?.crawlspace ?? {}
+  if (kind === 'defense' && game.combats.get(combatId)?.crawl?.declarations.some((entry: any) => entry.id === declarationId && entry.damageRolled)) return t('Reroll.damageRolled')
   const block = rerollBlock({ natural: naturalD20(roll), favor: favorOf(actor), rerolled: !!message.flags?.crawlspace?.aiFavorReroll })
   return block ? t(`Reroll.${block}`, { name: actor.name }) : ''
 }

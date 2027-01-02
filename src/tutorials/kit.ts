@@ -180,11 +180,12 @@ export const FIGHT_SETUPS: Record<string, (context: TutorialContext) => unknown>
     await FIGHT_SETUPS.begun(context)
     await until(() => declared(context).length > 0, context.pressed ? 4000 : 0)
     if (!declared(context).length) {
-      const [crawler, ...mobs] = context.tokens.map((token: any) => context.combat.combatants.find((entry: any) => entry.tokenId === token.id))
+      const [crawler, ...mobs] = context.tokens.slice(0, 3).map((token: any) => context.combat.combatants.find((entry: any) => entry.tokenId === token.id))
       await context.combat.declareAttacks(mobs.map((mob: any) => ({ mobCombatantId: mob.id, attackId: mob.actor.system.attacks[0].id })), [crawler.id])
     }
     ui.sidebar.changeTab('chat', 'primary')
     await until(() => document.querySelector(cardSelector(context)))
+    if (game.settings.get('crawlspace', 'partyStatus') !== false) await until(() => document.querySelector(`${cardSelector(context)} .crawl-party-status`), 1500)
   },
   /** Every attack answered by standing there and taking it. */
   answered: async (context) => {

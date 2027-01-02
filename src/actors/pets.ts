@@ -6,6 +6,7 @@
 import { STATS } from '../config'
 import { penaltyModifiers, rollCheck } from '../dice/rolls'
 import { useAction } from '../combat/economy'
+import { actorPhaseGate } from '../combat/strict-phases'
 import { findCompendiumEntry } from '../import/fill-damage'
 import { DAY_SECONDS } from '../rules/time'
 import { addToOwnStat } from '../rules/base-stats'
@@ -60,6 +61,7 @@ export const hasFollowerEvade = (actor: any) => actor?.type === 'minion' || (act
  * Interrupt, once a round however many attacks it answers (combat/economy.ts), as a crawler's Evade does.
  */
 export async function followerEvade(actor: any, options: { fast?: boolean } = {}) {
+  if (!(await actorPhaseGate(actor, 'interrupt'))) return null
   const result = await rollCheck(actor, {
     label: game.i18n.localize('CRAWLSPACE.Pet.Evade'),
     kind: 'evade',

@@ -85,6 +85,8 @@ import { CrawlCombat } from './combat/combat'
 import { DeclareSelectedApp, registerDeclareSelected } from './combat/declare-selected'
 import { reviveSelected } from './combat/revive-selected'
 import { registerDeclarationCards } from './chat/declaration-popout'
+import { registerPartyStatus } from './combat/party-status'
+import { registerStrictPhases } from './combat/strict-phases'
 import { createCombatTracker } from './combat/tracker'
 import { CrawlerSheet, MobSheet, NpcSheet } from './sheets/actor-sheets'
 import { MerchantSheet } from './sheets/merchant-sheet'
@@ -446,6 +448,8 @@ Hooks.once('init', () => {
   registerScrollPicker()
   registerChatPopout()
   registerDeclarationCards()
+  registerPartyStatus()
+  registerStrictPhases()
   registerDeclareSelected()
   registerMessenger()
   registerFlavorTooltip()

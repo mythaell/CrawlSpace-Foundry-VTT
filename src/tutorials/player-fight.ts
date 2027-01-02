@@ -1,5 +1,5 @@
 /**
- * The two Fighting tutorials: a player's real turn, and answering a real attack, in the practice room (stage.ts). Each
+ * The fighting tutorials: a player's real turn, then healing and debuffs, in the practice room (stage.ts). Each
  * setup brings the fight to where its step needs it, whether the user pressed the steps before or skipped them.
  */
 import type { TutorialContext } from '../rules/tutorials'
@@ -133,37 +133,8 @@ export const TURN_TARGETS = {
   spellCard: () => cardAt(attackCard('Spell')),
 }
 
-// ---------- Answering an attack ----------
+// ---------- Hurt, and healing ----------
 
-const declared = (context: TutorialContext) => context.combat?.crawl.declarations?.[0]
-const answer = (context: TutorialContext) => declared(context)?.targets?.[0]?.response
-export const attackOn = (context: TutorialContext, inside = '') => `#chat [data-message-id="${declared(context)?.messageId ?? 'none'}"] ${inside}`.trim()
-const defend = (context: TutorialContext, kind: string) => () => query(attackOn(context, `[data-kind="${kind}"]`))
-
-/** A bite from one of the rats that nobody has answered: the first for Evade, the second for Tank. */
-async function bitten(context: TutorialContext, which: number) {
-  await closeRolls()
-  if (context.bite !== which || !declared(context)) {
-    context.bite = which
-    const before = declared(context)?.id
-    await act('bite', which)
-    await until(() => declared(context)?.messageId && declared(context).id !== before, 8000)
-  }
-  await showChat(game.messages.get(declared(context)?.messageId))
-}
-async function answered(context: TutorialContext, which: number, kind: string) {
-  if (context.bite !== which) await bitten(context, which)
-  if (context.pressed) await until(() => answer(context), kind === 'tank' ? 3000 : 5000)
-  if (!answer(context)) {
-    if (kind === 'tank') defend(context, kind)()?.click()
-    else {
-      const app = await rollWindow(context, defend(context, kind))
-      app?.element.querySelector('button[data-action="roll"]')?.click()
-    }
-    await until(() => answer(context), 5000)
-  }
-  await showChat(game.messages.get(declared(context)?.messageId))
-}
 const healed = () => lastCard('healing')
 const setHealth = async ({ crawler }: TutorialContext, value: number) => {
   if (crawler.system.health.value === value) return
@@ -172,11 +143,6 @@ const setHealth = async ({ crawler }: TutorialContext, value: number) => {
 }
 
 export const DEFEND_SETUPS: Record<string, (context: TutorialContext) => unknown> = {
-  bitten: (context) => bitten(context, 0),
-  evading: (context) => context.bite !== 0 && bitten(context, 0),
-  evaded: (context) => answered(context, 0, 'evade'),
-  bittenAgain: (context) => bitten(context, 1),
-  tanked: (context) => answered(context, 1, 'tank'),
   hurt: (context) => setHealth(context, 60),
   dying: (context) => setHealth(context, 0),
   /** Hurt, selected, and the potion ready on the hotlist. */
@@ -210,7 +176,6 @@ export const DEFEND_SETUPS: Record<string, (context: TutorialContext) => unknown
     await until(() => crawler.effects.some((effect: any) => effect.statuses?.has('burned')))
   },
 }
-export const evadeRoll = (context: TutorialContext) => rollWindow(context, defend(context, 'evade'))
 export const DEFEND_TARGETS = {
   potion: () => potionSlot,
   healButton: () => `${cardAt(healed())} [data-crawl-action="apply-heal"]`,

@@ -35,6 +35,7 @@ import { afterSpellCast } from '../actors/spell-automation'
 import { applyTableUpgrade, tableUpgradeOf } from '../actors/crafting'
 import { noteFavorUse } from '../combat/ai-favor'
 import { useAction } from '../combat/economy'
+import { actorPhaseGate } from '../combat/strict-phases'
 import { useCountsAsAction } from '../rules/action-economy'
 import { healsOnlySelf } from '../rules/heal-self'
 import { isTactics } from '../rules/tactics'
@@ -176,6 +177,8 @@ export class CrawlItem extends Item {
     // A potion kept as plain loot becomes the consumable it is, and that is used.
     const consumable = await consumableFromLoot(this)
     if (consumable) return consumable.use(options)
+    // Strict phases: what counts as an Action belongs in the Crawler Action Phase.
+    if (this.actor && !options.noAction && this.#countsAsAction() && !(await actorPhaseGate(this.actor, 'action'))) return null
     const result = await this.#use(options)
     // "On use" rules on this item (effects/trigger-events.ts) fire once it has been used.
     if (result && this.actor) await fireTriggers(this.actor, ['onUse'], { timing: 'before', afterPhase: false, sources: [this.name] })

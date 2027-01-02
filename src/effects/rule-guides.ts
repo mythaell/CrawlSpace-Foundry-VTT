@@ -183,6 +183,12 @@ export const RULE_GUIDES: Record<string, GuideExample[]> = {
     { effect: { applies: 'target', kind: 'debuff', duration: '1 minute' }, rules: [{ values: { value: 'Electric' } }] },
     { effect: { duration: '1 round' }, rules: [{ values: { value: 'All' }, trigger: { when: 'rollCritFail' } }] },
   ],
+  damageTaken: [
+    { rules: [{ values: { how: 'add', value: '5', against: 'some', foeRace: 'Orc' } }] },
+    { rules: [{ values: { how: 'double', against: 'some', foeType: 'Beast, Beastly, Animal' } }] },
+    { rules: [{ values: { how: 'percent', value: '20', against: 'some', foeKind: 'bossOrElite', foeType: 'Undead', scope: 'melee' } }] },
+    { effect: { applies: 'target', kind: 'debuff', duration: '1 hour' }, rules: [{ values: { how: 'add', value: '1d6', against: '', types: 'Ice' } }] },
+  ],
   immunity: [
     { rules: [{ values: { value: 'Fire' } }] },
     { rules: [{ values: { value: 'Poison' } }] },

@@ -1,11 +1,11 @@
 /**
- * What a Damage Bonus, Attack Bonus or Exploding Damage rule does, in one plain sentence for the top of its form, and
+ * What a Damage Bonus, Attack Bonus, Exploding Damage or Extra Damage Taken rule does, in one plain sentence for the top of its form, and
  * which of its fields matter for what is filled in. Pure: `t` looks text up under CRAWLSPACE.Rules.Summary.
  */
 type Values = Record<string, any>
 type Text = (key: string, data?: Record<string, unknown>) => string
 
-export const ATTACK_RULES = ['damageBonus', 'attackBonus', 'explodingDamage']
+export const ATTACK_RULES = ['damageBonus', 'attackBonus', 'explodingDamage', 'damageTaken']
 
 const text = (value: unknown) => String(value ?? '').trim()
 const words = (value: unknown) => text(value).split(/[,;\n]/).map((word) => word.trim()).filter(Boolean)
@@ -19,6 +19,8 @@ export function idleFields(values: Values): string[] {
     // The enemies it counts against, until that is wanted.
     ...(values.against === 'some' ? [] : ['foeKind', 'foeType', 'foeRace', 'foeSize', 'foeTags']),
     ...(usesRank(values) || text(values.rankOf) ? [] : ['rankOf']),
+    // Double needs no amount (Extra Damage Taken).
+    ...(values.how === 'double' ? ['value'] : []),
   ]
 }
 
@@ -47,18 +49,43 @@ function attacks(values: Values, t: Text) {
   return tags.length ? t('Tagged', { attacks: covered, tags: either(tags, t) }) : covered
 }
 
-/** " against bosses that are Undead and Huge": '' when it counts against anyone. */
-function foes(values: Values, t: Text) {
+/** "bosses that are Undead and Huge": '' when it counts against anyone. */
+function foeNames(values: Values, t: Text) {
   if (values.against !== 'some') return ''
   const traits = ['foeType', 'foeRace', 'foeSize', 'foeTags'].map((key) => either(words(values[key]), t)).filter(Boolean)
   const kind = text(values.foeKind)
   if (!kind && !traits.length) return ''
   const who = t(`Foe.${kind || 'any'}`)
-  return t('Against', { foes: traits.length ? t('Tagged', { attacks: who, tags: traits.length > 1 ? t('And', { first: traits.slice(0, -1).join(', '), last: traits[traits.length - 1] }) : traits[0] }) : who })
+  return traits.length ? t('Tagged', { attacks: who, tags: traits.length > 1 ? t('And', { first: traits.slice(0, -1).join(', '), last: traits[traits.length - 1] }) : traits[0] }) : who
+}
+
+/** " against bosses that are Undead and Huge". */
+function foes(values: Values, t: Text) {
+  const names = foeNames(values, t)
+  return names ? t('Against', { foes: names }) : ''
+}
+
+/** Extra Damage Taken: "Melee attacks from Elites that are Undead deal 1d6 more damage to the bearer." */
+function takenSummary(values: Values, t: Text) {
+  const names = foeNames(values, t)
+  if (values.against === 'some' && !names) return t('NoFoes')
+  const amount = text(values.value).replace(/^\+/, '').replace(/\s*%$/, '')
+  if (values.how !== 'double' && !amount) return t('NoDamage')
+  const types = either(words(values.types), t)
+  const health = values.health === 'hurt' || values.health === 'half' ? t(`Health.${values.health}`) : ''
+  return t(`Taken.${['percent', 'double'].includes(values.how) ? values.how : 'add'}`, {
+    amount,
+    hits: t(`Taken.Hits.${values.scope === 'melee' || values.scope === 'ranged' ? values.scope : 'all'}`),
+    foes: names || t('Taken.Anyone'),
+    types: types ? ` ${types}` : '',
+    only: types ? t('Taken.Only', { types }) : '',
+    health,
+  })
 }
 
 /** The sentence, or what is still missing. */
 export function attackRuleSummary(id: string, values: Values, t: Text): string {
+  if (id === 'damageTaken') return takenSummary(values, t)
   const made = attacks(values, t)
   if (!made) return t('NoAttacks')
   const covered = made + foes(values, t)

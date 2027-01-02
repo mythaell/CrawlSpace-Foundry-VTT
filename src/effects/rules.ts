@@ -12,6 +12,7 @@ import { formConfig } from '../rules/forms.ts'
 import { MOVEMENT_RULES } from '../rules/action-economy.ts'
 import { DIE_LADDER, DIE_TARGETS } from '../rules/die-size.ts'
 import { AGAINST_KINDS, againstOf } from '../rules/attack-foes.ts'
+import { TAKEN_HOW } from '../rules/damage-taken.ts'
 import { ATTACK_RULES, attackRuleSummary, idleFields } from '../rules/damage-rule-text.ts'
 import { readableChange, storedChange } from './change-json.ts'
 import { REWARD_KINDS } from './benefit-rules.ts'
@@ -49,6 +50,8 @@ type Field = {
     | 'foe'
     | 'against'
     | 'foeKind'
+    | 'takenHow'
+    | 'takenFrom'
     | 'foeType'
     | 'foeRace'
     | 'foeSize'
@@ -208,17 +211,22 @@ const foeValues = (d: Values): Values => {
   return { against: against ? 'some' : '', foeKind: against?.kind ?? '', foeType: against?.type ?? '', foeRace: against?.race ?? '', foeSize: against?.size ?? '', foeTags: against?.tags ?? '' }
 }
 
+/** What the enemies a rule counts against have to be. */
+const FOE_FIELDS: Field[] = [
+  field('foeKind', 'foeKind', 'foeKind'),
+  { ...field('foeType', 'foeType', 'foeType'), hint: 'foeType' },
+  { ...field('foeRace', 'foeRace', 'foeRace'), hint: 'foeRace' },
+  { ...field('foeSize', 'foeSize', 'foeSize'), hint: 'foeSize' },
+  { ...field('foeTags', 'foeTags', 'text'), hint: 'foeTags' },
+]
+
 /** Which attacks a Damage or Attack Bonus or Exploding Damage covers. */
 const WHICH_ATTACKS: Field[] = [
   field('scope', 'whichAttacks', 'damageScope'),
   { ...field('target', 'attackNames', 'attackNames'), hint: 'attackNames' },
   { ...field('tags', 'onlyTags', 'damageTypes'), hint: 'onlyTags' },
   field('against', 'against', 'against'),
-  field('foeKind', 'foeKind', 'foeKind'),
-  { ...field('foeType', 'foeType', 'foeType'), hint: 'foeType' },
-  { ...field('foeRace', 'foeRace', 'foeRace'), hint: 'foeRace' },
-  { ...field('foeSize', 'foeSize', 'foeSize'), hint: 'foeSize' },
-  { ...field('foeTags', 'foeTags', 'text'), hint: 'foeTags' },
+  ...FOE_FIELDS,
 ]
 const RANK_OF: Field = { ...field('rankOf', 'rankOf', 'skillOrSpell'), hint: 'rankOf' }
 const HEALTH: Field = { ...field('health', 'attackerHealth', 'healthWhen'), more: true }
@@ -244,6 +252,21 @@ const SPLIT_SPECIALS: RuleType[] = [
     [{ ...field('value', 'extraToHit', 'text'), hint: 'extraToHit' }, RANK_OF, ...WHICH_ATTACKS, HEALTH],
     (d) => ({ target: d.target ?? '', value: d.value ?? '', scope: d.damageScope ?? '', health: healthOnly(d.when), tags: d.tags ?? '', rankOf: d.rankOf ?? '', ...foeValues(d) }),
     (v) => ({ target: String(v.target ?? '').trim(), value: String(v.value ?? '').trim(), damageScope: v.scope || '', ...narrowing(v) }),
+  ),
+  // Some enemies' hits hurt the bearer more (rules/damage-taken.ts), worked out when the damage is applied.
+  specialRule(
+    'damageTaken',
+    [
+      field('how', 'takenHow', 'takenHow'),
+      { ...field('value', 'takenAmount', 'text'), hint: 'takenAmount' },
+      field('against', 'takenFrom', 'takenFrom'),
+      ...FOE_FIELDS,
+      field('scope', 'hitsFrom', 'slotCapScope'),
+      { ...field('types', 'takenTypes', 'damageTypes'), hint: 'takenTypes' },
+      { ...field('health', 'ownerHealth', 'healthWhen'), more: true },
+    ],
+    (d) => ({ how: d.how || 'add', value: d.value ?? '', scope: d.scope || 'all', types: (Array.isArray(d.damageTypes) ? d.damageTypes : []).join(', '), health: healthOnly(d.when), ...foeValues(d) }),
+    (v) => ({ target: '', how: v.how || 'add', value: String(v.value ?? '').trim(), scope: v.scope || 'all', damageTypes: splitTypes(v.types), ...narrowing({ health: v.health, against: v.against, foeKind: v.foeKind, foeType: v.foeType, foeRace: v.foeRace, foeSize: v.foeSize, foeTags: v.foeTags }) }),
   ),
   // Hits of a kind take at most this many health slots, unless the attack was good enough (a Goblin's Spunk).
   specialRule(
@@ -333,7 +356,7 @@ export const CATEGORIES: { id: string; rules: string[] }[] = [
   { id: 'stats', rules: ['statBonus', 'baseStatBonus', 'statModifier', 'statPercent', 'modLoss', 'evade', 'move', 'step', 'movementLimit'] },
   { id: 'skillsSpells', rules: ['skillRank', 'baseSkillRank', 'spellRank', 'baseSpellRank', 'range', 'rankCap', 'rollMode', 'dieSize', 'inherentSpell'] },
   { id: 'attacks', rules: ['attackBonus', 'damageBonus', 'explodingDamage', 'armorPiercing'] },
-  { id: 'damageResponse', rules: ['dr', 'resistance', 'vulnerability', 'immunity', 'conditionImmunity', 'magicDamageCap', 'areaDamageHalf', 'evadeFailGuard', 'slotCap'] },
+  { id: 'damageResponse', rules: ['dr', 'resistance', 'vulnerability', 'damageTaken', 'immunity', 'conditionImmunity', 'magicDamageCap', 'areaDamageHalf', 'evadeFailGuard', 'slotCap'] },
   { id: 'health', rules: ['healthBonus', 'conditionShield', 'regenPerRound'] },
   { id: 'mana', rules: ['mana', 'manaPerRound'] },
   { id: 'special', rules: ['applyCondition', 'reduceCondition', 'rollCheck', 'reward', 'note', 'adoptForm', 'hotlist', 'extraActions', 'cleanupDamage', 'lightOrb', 'darkOrb', 'raiseMinion', 'clockworkCopies', 'custom'] },
@@ -541,6 +564,7 @@ function defaults(rule: RuleType): Values {
   if (rule.id === 'damageBonus') Object.assign(values, { scope: 'weapon', value: '1', pierce: 'no' })
   if (rule.id === 'explodingDamage') values.scope = 'weapon'
   if (rule.id === 'attackBonus') Object.assign(values, { scope: 'all', value: '1' })
+  if (rule.id === 'damageTaken') Object.assign(values, { how: 'add', value: '1', scope: 'all', against: 'some' })
   if (rule.id === 'slotCap') Object.assign(values, { value: 1, scope: 'melee', unless: 'amazing' })
   if (rule.id === 'rollCheck') Object.assign(values, { skill: '', atLeast: 'amazing', award: 'popularity', amount: '1' })
   if (rule.id === 'reward') Object.assign(values, { award: 'popularity', amount: '1' })
@@ -583,6 +607,8 @@ const OPTIONS: Record<string, () => { value: string; label: string }[]> = {
   checkTier: () => ['success', 'amazing', 'critical'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.CheckTier.${value}`) })),
   rewardKind: () => REWARD_KINDS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.RewardKind.${value}`) })),
   against: () => ['', 'some'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Against.${value || 'anyone'}`) })),
+  takenFrom: () => ['', 'some'].map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Against.${value || 'anyone'}`) })),
+  takenHow: () => TAKEN_HOW.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.TakenHow.${value}`) })),
   foeKind: () => AGAINST_KINDS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.FoeKind.${value || 'any'}`) })),
   limit: () => TRIGGER_LIMITS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Limit.${value || 'none'}`) })),
   foe: () => FOE_LEVELS.map((value) => ({ value, label: game.i18n.localize(`CRAWLSPACE.Rules.Foe.${value || 'any'}`) })),

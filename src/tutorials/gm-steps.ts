@@ -223,14 +223,18 @@ export const GM_STEPS: Tutorial[] = [
         id: 'react',
         steps: [
           { id: 'Card', sidebar: 'chat', setup: 'declared', target: (context) => context.card('') },
-          { id: 'Answers', sidebar: 'chat', setup: 'declared', target: (context) => context.card('.defend-buttons'), optional: true },
+          { id: 'Numbers', sidebar: 'chat', setup: 'declared', target: (context) => context.card('.damage-tags') },
+          { id: 'Answers', sidebar: 'chat', setup: 'declared', target: (context) => context.card('.declaration .defend-buttons'), optional: true },
+          { id: 'Party', sidebar: 'chat', setup: 'declared', target: (context) => context.card('.crawl-party-status'), optional: true },
           { id: 'Tank', sidebar: 'chat', setup: 'declared', target: (context) => context.card('[data-kind="tank"]'), press: true, optional: true },
         ],
       },
       {
         id: 'resolve',
         steps: [
+          { id: 'Wait', sidebar: 'chat', setup: 'answered', target: (context) => context.card('') },
           { id: 'Roll', sidebar: 'chat', setup: 'answered', target: (context) => context.card('[data-crawl-action="declaration-damage-all"]'), press: true, optional: true },
+          { id: 'Each', sidebar: 'chat', setup: 'rolled', target: (context) => context.card('.declaration-damage-badge'), optional: true },
           { id: 'Apply', sidebar: 'chat', setup: 'rolled', target: (context) => context.card('.card-apply') },
         ],
       },

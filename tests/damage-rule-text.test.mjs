@@ -38,6 +38,17 @@ test('a rule with something missing says so', () => {
   assert.equal(says({ scope: 'all' }, 'attackBonus'), words.NoBonus)
 })
 
+test('Extra Damage Taken says who hurts more, and by how much', () => {
+  const taken = (values) => says({ how: 'add', value: '5', scope: 'all', against: 'some', ...values }, 'damageTaken')
+  assert.equal(taken({ foeRace: 'Orc' }), 'Hits from enemies that are Orc deal 5 more damage to whoever has this.')
+  assert.equal(taken({ how: 'percent', value: '20%', foeKind: 'boss', scope: 'melee' }), 'Melee hits from bosses deal 20% more damage to whoever has this.')
+  assert.equal(taken({ how: 'double', value: '', against: '', types: 'Fire, Ice' }), 'Hits from anyone deal double Fire or Ice damage to whoever has this.')
+  assert.equal(taken({ against: '', types: 'Ice', health: 'half' }), 'Hits from anyone deal 5 more damage to whoever has this while at half health or less if they deal Ice damage.')
+  assert.equal(taken({}), words.NoFoes)
+  assert.equal(taken({ foeKind: 'boss', value: '' }), words.NoDamage)
+  assert.ok(idleFields({ how: 'double' }).includes('value'))
+})
+
 test('fields that make no difference are hidden', () => {
   const foes = ['foeKind', 'foeType', 'foeRace', 'foeSize', 'foeTags']
   const idle = (values) => idleFields(values).filter((name) => !foes.includes(name))

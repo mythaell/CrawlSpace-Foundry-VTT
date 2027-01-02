@@ -33,7 +33,7 @@ function helperActor() {
 }
 
 /** The most this user's helper can add with Intervene (1d6, or a bigger die from Die Size effects). */
-export const interveneReach = () => dieReach(actorDieFormula(helperActor(), '1d6', ['Intervene']))
+export const interveneReach = (actor: any = helperActor()) => dieReach(actorDieFormula(actor, '1d6', ['Intervene']))
 
 /** Roll the Intervene die for a helper, spend their Interrupt, and post the die. Null when no helper or cancelled. */
 async function rollIntervene(rollerUuid: string, forName: string, onCard = false) {
@@ -139,8 +139,11 @@ export async function interveneOnDefense(message: any, combatantId: string, decl
   const flags = message.flags?.crawlspace ?? {}
   const combat = game.combats.get(flags.combatId)
   const id = declarationId ?? flags.declarationId
-  const target = combat?.crawl.declarations.find((entry: any) => entry.id === id)?.targets.find((entry: any) => entry.combatantId === combatantId)
+  const declaration = combat?.crawl.declarations.find((entry: any) => entry.id === id)
+  const target = declaration?.targets.find((entry: any) => entry.combatantId === combatantId)
   if (!combat || !target) return
+  // The damage is rolled: nothing left to save, so no Interrupt is spent.
+  if (declaration.damageRolled) return ui.notifications.warn(t('TooLateIntervene'))
   const rolled = await rollIntervene(target.actorUuid, target.name, true)
   if (!rolled) return
   return combatAction(combat, 'interveneDefense', id, combatantId, rolled.helper.name, rolled.value)

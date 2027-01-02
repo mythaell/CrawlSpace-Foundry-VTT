@@ -121,11 +121,11 @@ const RUNTIME: Record<string, Runtime> = {
   },
   'gm-combat': {
     start: async (context) => {
-      if (!(await openStage(context, { fight: true }))) return false
+      if (!(await openStage(context, { fight: true, friend: true }))) return false
       context.card = (inside: string) => `${cardSelector(context)} ${inside}`.trim()
     },
     setups: FIGHT_SETUPS,
-    spots: { all: (context) => tokensRect(context) },
+    spots: { all: (context) => tokensRect(context, 0, 4) },
     windows: { declare: () => appWith('#crawl-declare-selected', () => DeclareSelectedApp.open()) },
   },
   'gm-boss': {

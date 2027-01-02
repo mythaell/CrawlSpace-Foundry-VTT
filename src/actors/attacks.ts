@@ -1,6 +1,7 @@
 import { spellCastChoices } from './cast-options'
 import { countUse } from '../effects/game-stats'
 import { useAction } from '../combat/economy'
+import { actorPhaseGate } from '../combat/strict-phases'
 import { noteFavorUse } from '../combat/ai-favor'
 import { loadedAmmo, withAmmoDamage } from '../rules/ammunition'
 import { recordUse } from './item-value'
@@ -381,6 +382,8 @@ export function previewAttack(actor: any, row: AttackRow) {
 export async function attackWithRow(actor: any, row: AttackRow, options: { fast?: boolean; noAction?: boolean } = {}) {
   const source = actor.items.get(row.sourceId)
   if (source?.system?.broken) return ui.notifications.warn(game.i18n.format('CRAWLSPACE.Warn.Broken', { name: source.name }))
+  // Strict phases: an attack belongs in the Crawler Action Phase.
+  if (!options.noAction && !(await actorPhaseGate(actor, 'action'))) return null
   // A scroll casts its spell (which rolls this attack) and is used up.
   if (scrollSpell(source)) {
     const cast = await source.use({ ...options, noAction: true })

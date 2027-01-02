@@ -1,4 +1,5 @@
 import { answerUpkeepRequest } from '../apps/upkeep'
+import { damageGate, phaseGate } from '../combat/strict-phases'
 import { areaItemFor, placeArea, placeMobArea, splashMultiplier } from '../effects/areas'
 import { undoAward } from '../apps/awards'
 import { chooseForm } from '../actors/forms'
@@ -102,10 +103,20 @@ function cardDamages(flags: any): CardDamage[] {
     })
 }
 
+/** Strict phases (combat/strict-phases.ts): the buttons that answer an attack, help with a roll, or roll mob damage. */
+const ANSWER_ACTIONS = new Set(['defend', 'defend-all', 'intervene-defense', 'intervene-taunt', 'catch-hit', 'taunt-hit'])
+async function inPhase(action: string | undefined, flags: any) {
+  if (action === 'intervene') return phaseGate('interrupt', game.combat)
+  if (ANSWER_ACTIONS.has(action ?? '')) return phaseGate('answer', game.combats.get(flags.combatId))
+  if (action === 'declaration-damage' || action === 'declaration-damage-all') return damageGate(game.combats.get(flags.combatId))
+  return true
+}
+
 async function onAction(message: any, button: HTMLElement): Promise<unknown> {
   const flags = message.flags?.crawlspace ?? {}
   const action = button.dataset.crawlAction
   const total = Number(message.rolls?.[0]?.total) || 0
+  if (!(await inPhase(action, flags))) return
   switch (action) {
     case 'repair-item': {
       const actor = ChatMessage.getSpeakerActor(message.speaker)
@@ -384,6 +395,7 @@ export function registerChatHandlers() {
     // Catch and Taunt take an attack meant for someone else: a player sees them while they own a crawler in the fight
     // that the attack doesn't target.
     if (message.flags?.crawlspace?.kind === 'declaration') {
+      html.classList.add('crawl-attack-message')
       // Click a result to show its roll on the card (chat/card-rolls.ts).
       activateCardRolls(message, html)
       // The apply row is gone from a player's copy when the damage was rolled in secret, and these go with it.
@@ -398,6 +410,12 @@ export function registerChatHandlers() {
         const targets = (declaration?.targets ?? []).map((target: any) => target.combatantId)
         if (!showsRedirect(game.user.isGM, owned, targets.length ? targets : [button.dataset.target ?? ''])) button.remove()
       }
+      // Evade, Block, Blade Clap and Tank answer for your own crawler: on someone else's card only Catch, Taunt and
+      // Intervene are yours to use.
+      for (const button of html.querySelectorAll<HTMLElement>('[data-crawl-action="defend"], [data-crawl-action="defend-all"]'))
+        if (!fromUuidSync(button.dataset.actor ?? '')?.isOwner) button.remove()
+      for (const row of html.querySelectorAll('.declaration-answer-all li, .declaration-targets .defend-buttons')) if (!row.querySelector('button')) row.remove()
+      for (const list of html.querySelectorAll('.declaration-answer-all')) if (!list.children.length) list.remove()
       // AI Favor rerolls only for the player who rolled it, or the GM.
       for (const button of html.querySelectorAll<HTMLElement>('[data-crawl-action="favor-reroll"]'))
         if (rerollRefusal(game.messages.get(button.dataset.rollMessage ?? ''))) button.remove()

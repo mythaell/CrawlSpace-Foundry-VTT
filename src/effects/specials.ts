@@ -5,6 +5,7 @@
 import { resolveFormulaTokens } from '../rules/core.ts'
 import { namedRank, tagsCover } from '../rules/attack-tags.ts'
 import { foesMatch, type Against } from '../rules/attack-foes.ts'
+import { doubleTaken, percentTaken, takenApplies, type TakenHit } from '../rules/damage-taken.ts'
 import { healthAllows, slotCapFor } from '../rules/hit-limits.ts'
 import { durationSeconds } from '../rules/time.ts'
 export { durationSeconds } from '../rules/time.ts'
@@ -37,6 +38,8 @@ export type Special = {
   /** Health Slot Cap: which hits it covers (melee, ranged, all) and what result gets past it. */
   scope?: string
   unless?: string
+  /** Extra Damage Taken: add, percent or double (rules/damage-taken.ts). */
+  how?: string
 }
 
 export type DamageKind = 'skill' | 'spell' | undefined
@@ -133,6 +136,23 @@ export function attackBonus(actor: any, sources: string[], weapon: boolean, kind
     total += Math.floor(Number.isFinite(value) ? value : 0) * Math.max(1, Number(special.stacks) || 1)
   }
   return total
+}
+
+/** What a hit's Extra Damage Taken rules do to it: formulas and points to add, and vulnerabilities for this hit only. */
+export function extraDamageTaken(actor: any, hit: TakenHit & { amount: number }) {
+  const added: { source: string; formula: string }[] = []
+  const doubled: { source: string; responses: ReturnType<typeof doubleTaken> }[] = []
+  for (const special of specialsOf(actor, 'damageTaken')) {
+    if (!takenApplies(special, hit) || !healthWhen(actor, special.when)) continue
+    if (special.how === 'double') doubled.push({ source: special.source, responses: doubleTaken(special) })
+    else if (special.how === 'percent') added.push({ source: special.source, formula: String(percentTaken(special, hit.amount, hit.types)) })
+    else if (String(special.value ?? '').trim()) {
+      const formula = resolveFormulaTokens(String(special.value), { rank: ownerRank(actor, special, 0), floor: Number(actor?.system?.details?.floor ?? actor?.system?.floor) || 0 }).replace(/^\+/, '')
+      const stacks = Math.max(1, Number(special.stacks) || 1)
+      added.push({ source: special.source, formula: stacks > 1 ? `${stacks}*(${formula})` : formula })
+    }
+  }
+  return { added, doubled }
 }
 
 /** The most health slots a hit with these sources and damage tier may take from this actor (Spunk), or null. */

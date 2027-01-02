@@ -38,7 +38,7 @@ test('every target has to match, and there has to be one', () => {
 test('the form saves only what was filled in, and reads it back', () => {
   assert.equal(againstOf({ against: '', foeKind: 'boss' }), null)
   assert.deepEqual(againstOf({ against: 'some', foeKind: 'boss', foeTags: ' ' }), { kind: 'boss' })
-  for (const id of ['damageBonus', 'attackBonus', 'explodingDamage']) {
+  for (const id of ['damageBonus', 'attackBonus', 'explodingDamage', 'damageTaken']) {
     const rule = ruleById(id)
     const read = rule.read(rule.write({ scope: 'all', value: '1', against: 'some', foeType: 'Undead', foeSize: 'Huge' }))
     assert.deepEqual([read.against, read.foeKind, read.foeType, read.foeSize], ['some', '', 'Undead', 'Huge'], id)

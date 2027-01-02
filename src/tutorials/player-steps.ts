@@ -157,31 +157,76 @@ export const PLAYER_STEPS: Tutorial[] = [
     ],
   },
   {
-    id: 'defend',
+    id: 'attack-cards',
     group: 'player',
     icon: 'fa-solid fa-shield-halved',
-    key: 'CRAWLSPACE.Tutorial.Defend',
+    key: 'CRAWLSPACE.Tutorial.AttackCards',
     chapters: [
+      {
+        id: 'card',
+        steps: [
+          { id: 'Window', window: 'mine', setup: 'one' },
+          { id: 'Attack', window: 'mine', setup: 'one', target: '.declaration .card-title' },
+          { id: 'Numbers', window: 'mine', setup: 'one', target: '.damage-tags' },
+          { id: 'Answers', window: 'mine', setup: 'one', target: '.declaration .defend-buttons' },
+          { id: 'Chat', sidebar: 'chat', setup: 'log', target: (context) => context.cardInChat(context) },
+        ],
+      },
       {
         id: 'evade',
         steps: [
-          { id: 'Card', setup: 'bitten', target: (context) => context.attack(context) },
-          { id: 'Number', setup: 'bitten', target: (context) => context.attack(context, '.damage-tags') },
-          { id: 'Evade', setup: 'bitten', target: (context) => context.attack(context, '[data-kind="evade"]'), press: true },
+          { id: 'Evade', window: 'mine', setup: 'one', target: '[data-kind="evade"]', press: true },
           { id: 'Roll', window: 'roll', setup: 'evading', target: 'button[data-action="roll"]', press: true },
-          { id: 'Result', setup: 'evaded', target: (context) => context.attack(context) },
+          { id: 'Result', window: 'mine', setup: 'evaded', target: '.declaration-targets .outcome' },
+          { id: 'Star', window: 'mine', setup: 'evaded', target: '.favor-reroll', optional: true },
         ],
       },
       {
-        id: 'other',
+        id: 'several',
         steps: [
-          { id: 'Again', setup: 'bittenAgain', target: (context) => context.attack(context) },
-          { id: 'Block', setup: 'bittenAgain', target: (context) => context.attack(context, '[data-kind="block"]'), optional: true },
-          { id: 'Tank', setup: 'bittenAgain', target: (context) => context.attack(context, '[data-kind="tank"]'), press: true },
-          { id: 'Tanked', setup: 'tanked', target: (context) => context.attack(context) },
-          { id: 'Friends', setup: 'tanked', target: (context) => context.attack(context) },
+          { id: 'Both', window: 'mine', setup: 'both' },
+          { id: 'Single', window: 'mine', setup: 'both', target: '.declaration .defend-buttons' },
+          { id: 'Block', window: 'mine', setup: 'both', target: '.declaration [data-kind="block"]', optional: true },
+          { id: 'All', window: 'mine', setup: 'both', target: '.declaration-answer-all' },
+          { id: 'Tank', window: 'mine', setup: 'both', target: '.declaration-answer-all [data-kind="tank"]', press: true },
+          { id: 'Tanked', window: 'mine', setup: 'tanked', target: '.declaration-targets .outcome', span: true },
         ],
       },
+      {
+        id: 'friend',
+        steps: [
+          { id: 'Lines', window: 'mine', setup: 'party', target: '.crawl-party-status', optional: true },
+          { id: 'Name', window: 'mine', setup: 'party', target: '.crawl-party-status [data-party-card]', press: true, optional: true },
+          { id: 'Theirs', window: 'friend', setup: 'party' },
+          { id: 'Taunt', window: 'friend', setup: 'party', target: '[data-crawl-action="taunt-hit"]' },
+          { id: 'Catch', window: 'friend', setup: 'party', target: '[data-crawl-action="catch-hit"]', press: true },
+          { id: 'Caught', window: 'friend', setup: 'caught', target: '.declaration-targets li' },
+        ],
+      },
+      {
+        id: 'save',
+        steps: [
+          { id: 'Line', window: 'mine', setup: 'near', target: '.crawl-party-status .party-near [data-party-card]', press: true, optional: true },
+          { id: 'Missed', window: 'friend', setup: 'near', target: '.declaration-targets .outcome' },
+          { id: 'Intervene', window: 'friend', setup: 'near', target: '[data-crawl-action="intervene-defense"]', press: true },
+          { id: 'Saved', window: 'friend', setup: 'saved', target: '.declaration-targets li' },
+        ],
+      },
+      {
+        id: 'damage',
+        steps: [
+          { id: 'Rolled', window: 'mine', setup: 'rolled', target: '.declaration-damage-badge', optional: true },
+          { id: 'Late', window: 'mine', setup: 'rolled', target: '.declaration-targets' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'defend',
+    group: 'player',
+    icon: 'fa-solid fa-heart-pulse',
+    key: 'CRAWLSPACE.Tutorial.Defend',
+    chapters: [
       {
         id: 'heal',
         steps: [
